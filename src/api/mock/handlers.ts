@@ -25,7 +25,10 @@ import type {
   FeverLogInput,
   HospitalSummary,
   Lab,
+  NotificationPreferences,
+  PasswordChangeInput,
   PreventionChecklist,
+  ProfileInput,
   TriageAnswers,
   TriageOutcome,
   TriageResult,
@@ -130,6 +133,17 @@ let store = createStore(new Date());
  */
 export type DemoRole = DemoAccountId;
 
+export class ProfileError extends Error {
+  constructor(readonly code: 'WRONG_PASSWORD') {
+    super(code);
+    this.name = 'ProfileError';
+  }
+}
+
+/** Demo account password (SIMULATED), checked when changing it. */
+const INITIAL_PASSWORD = 'Passw0rd!';
+let accountPassword = INITIAL_PASSWORD;
+
 function activateDemoAccount(id: DemoAccountId) {
   const account = DEMO_ACCOUNTS[id];
   currentUser.userId = account.userId;
@@ -218,6 +232,15 @@ function activeLabs(): Lab[] {
 /** Tests call this between cases so in-memory changes do not leak. */
 export function resetMockState() {
   currentUser.alertDivisions = [];
+  currentUser.districtId = 'dhaka';
+  currentUser.email = 'ayesha.rahman@example.com';
+  currentUser.phone = '01711000000';
+  currentUser.language = 'en';
+  currentUser.notificationPrefs = {
+    appointmentReminders: true,
+    donorRequests: true,
+    reportUpdates: true,
+  };
   activateDemoAccount('citizen');
   staff = createStaff();
   store = createStore(new Date());
@@ -225,6 +248,7 @@ export function resetMockState() {
   chatHistory = [];
   chatFeedback = new Map();
   community = createCommunityStore(hospitals, currentUser, () => new Date());
+  accountPassword = INITIAL_PASSWORD;
 }
 
 export { MockApiError, setMockDelay };
@@ -605,4 +629,33 @@ export const mockApi = {
     mutate<PreventionChecklist>(() =>
       health.saveChecklist(currentUser.userId, checked, new Date()),
     ),
+
+  updateProfile: (input: ProfileInput) =>
+    mutate<User>(() => {
+      currentUser.name = { en: input.name, bn: input.name };
+      currentUser.email = input.email;
+      currentUser.phone = input.phone;
+      currentUser.divisionId = input.divisionId;
+      currentUser.districtId = input.districtId;
+      return me();
+    }),
+
+  changePassword: (input: PasswordChangeInput) =>
+    mutate<{ ok: true }>(() => {
+      if (input.currentPassword !== accountPassword) throw new ProfileError('WRONG_PASSWORD');
+      accountPassword = input.newPassword;
+      return { ok: true };
+    }),
+
+  updateNotificationPrefs: (prefs: NotificationPreferences) =>
+    mutate<User>(() => {
+      currentUser.notificationPrefs = { ...prefs };
+      return me();
+    }),
+
+  updateLanguage: (language: User['language']) =>
+    mutate<User>(() => {
+      currentUser.language = language;
+      return me();
+    }),
 };

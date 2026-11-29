@@ -9,7 +9,10 @@ import type {
   DonorRequestInput,
   MisuseReason,
   FeverLogInput,
+  NotificationPreferences,
+  PasswordChangeInput,
   PreventionChecklist,
+  ProfileInput,
   TriageAnswers,
   TriageOutcome,
   TrendPeriod,
@@ -344,6 +347,38 @@ export function useCreateBreedingReport() {
   return useMutation({
     mutationFn: (input: BreedingReportInput) => api.createBreedingReport(input),
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.breedingReports }),
+  });
+}
+
+/* ---------- Profile and health record (Phase 11) ---------- */
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ProfileInput) => api.updateProfile(input),
+    onSuccess: (user) => queryClient.setQueryData(queryKeys.me, user),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: PasswordChangeInput) => api.changePassword(input),
+  });
+}
+
+export function useUpdateNotificationPrefs() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (prefs: NotificationPreferences) => api.updateNotificationPrefs(prefs),
+    onSuccess: (user) => queryClient.setQueryData(queryKeys.me, user),
+  });
+}
+
+export function useUpdateLanguage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (language: User['language']) => api.updateLanguage(language),
+    onSuccess: (user) => queryClient.setQueryData(queryKeys.me, user),
   });
 }
 

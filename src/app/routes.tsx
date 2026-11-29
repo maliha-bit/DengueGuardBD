@@ -29,6 +29,7 @@ const pages = {
   labs: lazyPage(() => import('@/features/labs/LabsPage')),
   myReports: lazyPage(() => import('@/features/reports/MyReportsPage')),
   newReport: lazyPage(() => import('@/features/reports/NewReportPage')),
+  profile: lazyPage(() => import('@/features/profile/ProfilePage')),
   placeholder: lazyPage<{ page: PlaceholderKey }>(async () => ({
     default: (await import('@/features/placeholder/PlaceholderPage')).PlaceholderPage,
   })),
@@ -51,6 +52,7 @@ const BUILT_PAGES: NavKey[] = [
   'donors',
   'labs',
   'reportSite',
+  'profile',
 ];
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter(
@@ -170,6 +172,7 @@ export const routes: RouteObject[] = [
       { path: 'reports', element: page(pages.myReports) },
       { path: 'reports/new', element: page(pages.newReport) },
       { path: 'report', element: <Navigate to="/reports/new" replace /> },
+      { path: 'profile', element: page(pages.profile) },
       { path: 'offline', element: <OfflinePage /> },
       ...placeholderRoutes,
       { path: '*', element: page(pages.notFound) },

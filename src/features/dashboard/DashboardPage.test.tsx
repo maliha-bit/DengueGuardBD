@@ -104,13 +104,7 @@ describe('Dashboard (/)', () => {
   });
 });
 
-describe('Placeholder routes', () => {
-  it.each([['/profile', 'Profile']])('%s renders inside the shell', (path, title) => {
-    renderApp(path);
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
-    expect(screen.getByText('Coming in a later phase')).toBeInTheDocument();
-  });
-
+describe('Unknown routes', () => {
   it('unknown paths show the not-found page', () => {
     renderApp('/nope');
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
