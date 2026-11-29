@@ -1146,6 +1146,79 @@
       "statusLabel": "Status"
     }
   },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Manage your account, security, notifications and health record.",
+    "loginMessage": "Log in to view and edit your profile.",
+    "account": {
+      "title": "Account details",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "division": "Division",
+      "district": "District",
+      "language": "Language",
+      "save": "Save changes",
+      "saved": "Profile updated.",
+      "saveError": "Couldn't save your profile. Try again.",
+      "errors": {
+        "name": "Enter your name.",
+        "email": "Enter a valid email address.",
+        "phone": "Enter a valid Bangladeshi mobile number.",
+        "district": "Choose a district."
+      }
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "save": "Update password",
+      "saved": "Password updated.",
+      "wrong": "Current password is incorrect.",
+      "saveError": "Couldn't update your password. Try again.",
+      "errors": {
+        "current": "Enter your current password.",
+        "new": "Password must be at least 8 characters.",
+        "confirm": "Passwords do not match."
+      }
+    },
+    "notifications": {
+      "title": "Notification preferences",
+      "appointmentReminders": "Appointment reminders",
+      "appointmentRemindersHint": "Get reminded before upcoming appointments.",
+      "donorRequests": "Donor requests",
+      "donorRequestsHint": "Get notified when someone requests blood or platelets.",
+      "reportUpdates": "Breeding-site report updates",
+      "reportUpdatesHint": "Get notified when a report you filed changes status.",
+      "saveError": "Couldn't save your preferences. Try again."
+    },
+    "healthRecord": {
+      "title": "Health record",
+      "subtitle": "A summary of your symptom checks, fever log and prevention checklist.",
+      "staffNotice": "Health records are shown for citizen accounts, not staff accounts.",
+      "triage": {
+        "title": "Last symptom check",
+        "emptyTitle": "No symptom check yet",
+        "emptyMessage": "You haven't used the symptom checker yet.",
+        "cta": "Check symptoms"
+      },
+      "feverLog": {
+        "title": "Fever log",
+        "emptyTitle": "No fever log entries yet",
+        "emptyMessage": "Track your temperature and fluids while recovering at home.",
+        "latest": "Latest: {{date}} · {{temp}}°C",
+        "entryCount_one": "{{count}} entry logged",
+        "entryCount_other": "{{count}} entries logged",
+        "cta": "Open fever log"
+      },
+      "checklist": {
+        "title": "Prevention checklist",
+        "progress": "{{done}} / {{total}} done",
+        "cta": "Open home care guide"
+      }
+    }
+  },
   "userMenu": {
     "title": "Account",
     "profile": "Open profile",

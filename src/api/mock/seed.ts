@@ -248,7 +248,16 @@ export const currentUser: User = {
   name: { en: 'Ayesha Rahman', bn: 'আয়েশা রহমান' },
   role: 'citizen',
   divisionId: 'dhaka',
+  districtId: 'dhaka',
+  email: 'ayesha.rahman@example.com',
+  phone: '01711000000',
+  language: 'en',
   alertDivisions: [],
+  notificationPrefs: {
+    appointmentReminders: true,
+    donorRequests: true,
+    reportUpdates: true,
+  },
 };
 
 export function notifications(now: Date): Notification[] {

@@ -28,7 +28,10 @@ import type {
   FeverLogInput,
   HospitalSummary,
   Lab,
+  NotificationPreferences,
+  PasswordChangeInput,
   PreventionChecklist,
+  ProfileInput,
   TriageAnswers,
   TriageOutcome,
   TriageResult,
@@ -240,4 +243,18 @@ export const api = {
     USE_MOCK
       ? mockApi.saveChecklist(checked)
       : send('/me/prevention-checklist', 'PUT', { checked }),
+
+  updateProfile: (input: ProfileInput): Promise<User> =>
+    USE_MOCK ? mockApi.updateProfile(input) : send('/me/profile', 'PUT', input),
+
+  changePassword: (input: PasswordChangeInput): Promise<{ ok: true }> =>
+    USE_MOCK ? mockApi.changePassword(input) : send('/me/password', 'PUT', input),
+
+  updateNotificationPrefs: (prefs: NotificationPreferences): Promise<User> =>
+    USE_MOCK
+      ? mockApi.updateNotificationPrefs(prefs)
+      : send('/me/notification-prefs', 'PUT', prefs),
+
+  updateLanguage: (language: User['language']): Promise<User> =>
+    USE_MOCK ? mockApi.updateLanguage(language) : send('/me/language', 'PUT', { language }),
 };

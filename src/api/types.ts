@@ -34,18 +34,44 @@ export type Role = 'citizen' | 'donor' | 'hospital_staff' | 'lab_staff' | 'autho
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 
+export interface NotificationPreferences {
+  appointmentReminders: boolean;
+  donorRequests: boolean;
+  reportUpdates: boolean;
+}
+
 /** USER */
 export interface User {
   userId: string;
   name: LocalizedText;
   role: Role;
   divisionId: DivisionId;
+  districtId: string;
+  email: string;
+  phone: string;
+  /** UI language, kept with the account (also mirrored in i18next). */
+  language: 'en' | 'bn';
   /** Divisions the user receives risk-change alerts for. */
   alertDivisions: DivisionId[];
+  notificationPrefs: NotificationPreferences;
   /** Staff accounts only: an admin must approve them before they see their portal. */
   approvalStatus?: ApprovalStatus;
   /** Staff accounts only: the hospital or lab they work for. */
   organisationId?: string;
+}
+
+/** Editable account fields (UC: edit profile). Name is plain text (a person's own name). */
+export interface ProfileInput {
+  name: string;
+  email: string;
+  phone: string;
+  divisionId: DivisionId;
+  districtId: string;
+}
+
+export interface PasswordChangeInput {
+  currentPassword: string;
+  newPassword: string;
 }
 
 /** FORECAST — one division, one target day. */
