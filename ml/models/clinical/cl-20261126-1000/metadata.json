@@ -1,0 +1,61 @@
+{
+  "task": "clinical_screening_research",
+  "algorithm": "gradient_boosting",
+  "params": {
+    "n_estimators": 200,
+    "learning_rate": 0.1,
+    "max_depth": 2
+  },
+  "seed": 42,
+  "trained_at": "2026-11-26T19:22:21.162127+00:00",
+  "n_rows": 1000,
+  "features": [
+    "age",
+    "fever_duration_days",
+    "body_temperature_c",
+    "platelet_count",
+    "wbc_count",
+    "headache",
+    "retro_orbital_pain",
+    "myalgia",
+    "rash",
+    "gender",
+    "area",
+    "area_type",
+    "house_type",
+    "joint_pain"
+  ],
+  "metrics_test": {
+    "accuracy": 0.985,
+    "precision": 0.9814814814814815,
+    "recall": 0.9906542056074766,
+    "f1": 0.986046511627907,
+    "roc_auc": 0.998794091046126,
+    "confusion_matrix": {
+      "labels": [
+        0,
+        1
+      ],
+      "matrix": [
+        [
+          91,
+          2
+        ],
+        [
+          1,
+          106
+        ]
+      ]
+    },
+    "n": 200
+  },
+  "research_only": true,
+  "version": "cl-20261126-1000",
+  "runtime_versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0"
+  }
+}
