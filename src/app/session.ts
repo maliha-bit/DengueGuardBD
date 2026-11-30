@@ -1,13 +1,20 @@
 import { createContext, useContext } from 'react';
+import type { LoginInput, RegisterInput, User } from '@/api/types';
 
 /**
- * Mock session until the auth phase. The demo user starts logged in;
- * add `?as=guest` to the URL to start as a guest.
+ * Mock mode: the demo user starts logged in; add `?as=guest` to the URL to start as a guest,
+ * and `signIn`/`signOut` just flip that flag. Real mode: `isLoggedIn` reflects whether a JWT
+ * is stored, `signIn` is a no-op placeholder (real sign-in needs credentials — see
+ * `loginWithCredentials`), and `signOut`/`loginWithCredentials`/`registerAccount` talk to the
+ * backend.
  */
 export interface SessionValue {
   isLoggedIn: boolean;
+  user: User | null;
   signIn: () => void;
   signOut: () => void;
+  loginWithCredentials: (input: LoginInput) => Promise<void>;
+  registerAccount: (input: RegisterInput) => Promise<void>;
 }
 
 export const SessionContext = createContext<SessionValue | null>(null);
