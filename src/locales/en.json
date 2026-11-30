@@ -1,4 +1,42 @@
 {
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "subtitle": "Welcome back to DengueGuard BD",
+      "email": "Email",
+      "emailError": "Enter a valid email address.",
+      "password": "Password",
+      "passwordError": "Enter your password.",
+      "submit": "Log in",
+      "invalidCredentials": "Incorrect email or password.",
+      "error": "Couldn't log in. Try again.",
+      "registerPrompt": "Don't have an account?",
+      "registerLink": "Create one"
+    },
+    "register": {
+      "title": "Create an account",
+      "subtitle": "Join DengueGuard BD",
+      "name": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "phone": "Phone",
+      "division": "Division",
+      "district": "District",
+      "language": "Language",
+      "submit": "Create account",
+      "emailTaken": "That email is already registered.",
+      "error": "Couldn't create your account. Try again.",
+      "errors": {
+        "name": "Enter your name.",
+        "email": "Enter a valid email address.",
+        "password": "Password must be at least 8 characters.",
+        "phone": "Enter a valid Bangladeshi mobile number.",
+        "district": "Choose a district."
+      },
+      "loginPrompt": "Already have an account?",
+      "loginLink": "Log in"
+    }
+  },
   "common": {
     "appName": "DengueGuard BD",
     "loading": "Loading…",

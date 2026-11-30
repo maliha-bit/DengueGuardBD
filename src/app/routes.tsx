@@ -30,6 +30,8 @@ const pages = {
   myReports: lazyPage(() => import('@/features/reports/MyReportsPage')),
   newReport: lazyPage(() => import('@/features/reports/NewReportPage')),
   profile: lazyPage(() => import('@/features/profile/ProfilePage')),
+  login: lazyPage(() => import('@/features/auth/LoginPage')),
+  register: lazyPage(() => import('@/features/auth/RegisterPage')),
   placeholder: lazyPage<{ page: PlaceholderKey }>(async () => ({
     default: (await import('@/features/placeholder/PlaceholderPage')).PlaceholderPage,
   })),
@@ -173,6 +175,8 @@ export const routes: RouteObject[] = [
       { path: 'reports/new', element: page(pages.newReport) },
       { path: 'report', element: <Navigate to="/reports/new" replace /> },
       { path: 'profile', element: page(pages.profile) },
+      { path: 'login', element: page(pages.login) },
+      { path: 'register', element: page(pages.register) },
       { path: 'offline', element: <OfflinePage /> },
       ...placeholderRoutes,
       { path: '*', element: page(pages.notFound) },
