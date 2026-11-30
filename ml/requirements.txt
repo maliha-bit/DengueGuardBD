@@ -1,0 +1,10 @@
+# ML + database dependencies for DengueGuard BD (kept separate from any backend requirements file).
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+joblib>=1.3
+openpyxl>=3.1
+# Only needed when DENGUEGUARD_DATABASE_URL points to PostgreSQL / Neon:
+psycopg[binary]>=3.1
+# Tests:
+pytest>=7
