@@ -248,3 +248,73 @@ describe('triage wiring', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('endpoints with no backend route stay on mock', () => {
+  it('never touch fetch when USE_MOCK is false', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch');
+    const { api } = await import('./client');
+    // allSettled: some mock calls use seeded demo state unrelated to this test (e.g. booking a
+    // slot that isn't actually free) and may reject on their own business logic -- that's fine,
+    // this test only cares that none of them ever reached fetch.
+    await Promise.allSettled([
+      api.getBedSummary('dhaka'),
+      api.getCaseTrend('dhaka', 'weekly'),
+      api.getDivisionDrivers('dhaka'),
+      api.getPreventionTip(),
+      api.getNotifications(),
+      api.setAlertSubscription('dhaka', true),
+      api.getNextAppointment(),
+      api.getAppointments(),
+      api.bookAppointment('slot-1', 'Rafi'),
+      api.cancelAppointment('appt-1'),
+      api.rescheduleAppointment('appt-1', 'slot-2'),
+      api.getLabs(),
+      api.sendChatMessage('hello', { divisionId: 'dhaka', uiLang: 'en' }),
+      api.getChatHistory(),
+      api.saveChatHistory([]),
+      api.clearChatHistory(),
+      api.sendChatFeedback('msg-1', 'up'),
+      api.getDonors(),
+      api.getMyDonorProfile(),
+      api.saveDonorProfile({
+        bloodGroup: 'O+',
+        donationType: 'whole_blood',
+        districtId: 'gazipur',
+        lastDonationDate: null,
+        phone: '01700000000',
+        shareAfterAccept: true,
+      }),
+      api.setDonorAvailability(true),
+      api.getMyDonorRequests(),
+      api.createDonorRequest({
+        donorId: 'd-1',
+        patientBloodGroup: 'O+',
+        hospitalId: 'h-1',
+        unitsNeeded: 1,
+        neededBy: '2026-12-01T00:00:00Z',
+        contactPhone: '01700000000',
+        note: '',
+      }),
+      api.markDonorRequestFulfilled('req-1'),
+      api.getDonorInbox(),
+      api.respondToDonorRequest('req-1', true),
+      api.reportDonorMisuse('req-1', 'spam', ''),
+      api.getMyBreedingReports(),
+      api.createBreedingReport({
+        photoUrl: null,
+        location: [23.81, 90.41],
+        areaName: 'Area',
+        siteType: 'drain',
+        note: '',
+      }),
+      api.changePassword({ currentPassword: 'a', newPassword: 'b' }),
+      api.updateNotificationPrefs({
+        appointmentReminders: true,
+        donorRequests: true,
+        reportUpdates: true,
+      }),
+    ]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});

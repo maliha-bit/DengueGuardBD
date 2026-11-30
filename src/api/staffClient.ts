@@ -38,8 +38,8 @@ import type {
 
 export const staffApi = {
   /* hospital staff */
-  getStaffHospital: (): Promise<StaffHospital | null> =>
-    USE_MOCK ? mock.getStaffHospital() : http('/staff/hospital'),
+  // No bare GET /staff/hospital route on the backend yet.
+  getStaffHospital: (): Promise<StaffHospital | null> => mock.getStaffHospital(),
   updateBeds: (input: BedUpdateInput): Promise<BedAvailability> =>
     USE_MOCK ? mock.updateBeds(input) : send('/staff/hospital/beds', 'PUT', input),
   getStaffDoctors: (): Promise<StaffDoctor[]> =>
@@ -50,110 +50,85 @@ export const staffApi = {
       : doctorId
         ? send(`/staff/hospital/doctors/${doctorId}`, 'PUT', input)
         : send('/staff/hospital/doctors', 'POST', input),
+  // No PUT .../doctors/{id}/active route; the backend has separate activate/deactivate
+  // endpoints instead, not yet wired here.
   setDoctorActive: (doctorId: string, active: boolean): Promise<StaffDoctor> =>
-    USE_MOCK
-      ? mock.setDoctorActive(doctorId, active)
-      : send(`/staff/hospital/doctors/${doctorId}/active`, 'PUT', { active }),
+    mock.setDoctorActive(doctorId, active),
   saveSchedule: (doctorId: string, schedule: WeeklyScheduleDay[]): Promise<StaffDoctor> =>
     USE_MOCK
       ? mock.saveSchedule(doctorId, schedule)
       : send(`/staff/hospital/doctors/${doctorId}/schedule`, 'PUT', { schedule }),
-  getPublishedSlots: (): Promise<PublishedSlot[]> =>
-    USE_MOCK ? mock.getPublishedSlots() : http('/staff/hospital/slots'),
+  // No GET /staff/hospital/slots, POST .../slots/preview or POST .../slots routes; the backend
+  // only has a single POST /slots/generate that creates immediately (no preview step).
+  getPublishedSlots: (): Promise<PublishedSlot[]> => mock.getPublishedSlots(),
   previewSlots: (
     input: SlotGeneratorInput,
-  ): Promise<{ drafts: SlotDraft[]; overlaps: SlotDraft[] }> =>
-    USE_MOCK ? mock.previewSlots(input) : send('/staff/hospital/slots/preview', 'POST', input),
-  publishSlots: (input: SlotGeneratorInput): Promise<PublishedSlot[]> =>
-    USE_MOCK ? mock.publishSlots(input) : send('/staff/hospital/slots', 'POST', input),
-  getHospitalAppointments: (): Promise<HospitalAppointment[]> =>
-    USE_MOCK ? mock.getHospitalAppointments() : http('/staff/hospital/appointments/today'),
+  ): Promise<{ drafts: SlotDraft[]; overlaps: SlotDraft[] }> => mock.previewSlots(input),
+  publishSlots: (input: SlotGeneratorInput): Promise<PublishedSlot[]> => mock.publishSlots(input),
+  // No hospital-staff appointments routes on the backend yet.
+  getHospitalAppointments: (): Promise<HospitalAppointment[]> => mock.getHospitalAppointments(),
   setAppointmentStatus: (
     appointmentId: string,
     status: 'completed' | 'missed',
-  ): Promise<HospitalAppointment> =>
-    USE_MOCK
-      ? mock.setAppointmentStatus(appointmentId, status)
-      : send(`/staff/hospital/appointments/${appointmentId}/status`, 'PUT', { status }),
+  ): Promise<HospitalAppointment> => mock.setAppointmentStatus(appointmentId, status),
 
   /* lab staff */
-  getStaffLab: (): Promise<Lab | null> => (USE_MOCK ? mock.getStaffLab() : http('/staff/lab')),
-  publishLab: (input: LabListingInput): Promise<Lab> =>
-    USE_MOCK ? mock.publishLab(input) : send('/staff/lab', 'PUT', input),
+  // No lab-staff router on the backend yet.
+  getStaffLab: (): Promise<Lab | null> => mock.getStaffLab(),
+  publishLab: (input: LabListingInput): Promise<Lab> => mock.publishLab(input),
 
   /* health authority */
-  getAuthorityReports: (): Promise<AuthorityReport[]> =>
-    USE_MOCK ? mock.getAuthorityReports() : http('/authority/breeding-reports'),
+  // No authority router on the backend yet.
+  getAuthorityReports: (): Promise<AuthorityReport[]> => mock.getAuthorityReports(),
   setReportStatus: (
     reportId: string,
     status: BreedingReportStatus,
     note: string,
-  ): Promise<AuthorityReport> =>
-    USE_MOCK
-      ? mock.setReportStatus(reportId, status, note)
-      : send(`/authority/breeding-reports/${reportId}/status`, 'PUT', { status, note }),
-  getTasks: (): Promise<PreventionTask[]> =>
-    USE_MOCK ? mock.getTasks() : http('/authority/tasks'),
-  createTask: (input: PreventionTaskInput): Promise<PreventionTask> =>
-    USE_MOCK ? mock.createTask(input) : send('/authority/tasks', 'POST', input),
+  ): Promise<AuthorityReport> => mock.setReportStatus(reportId, status, note),
+  getTasks: (): Promise<PreventionTask[]> => mock.getTasks(),
+  createTask: (input: PreventionTaskInput): Promise<PreventionTask> => mock.createTask(input),
   moveTask: (taskId: string, status: PreventionTaskStatus): Promise<PreventionTask> =>
-    USE_MOCK
-      ? mock.moveTask(taskId, status)
-      : send(`/authority/tasks/${taskId}/status`, 'PUT', { status }),
-  logExport: (what: string): Promise<{ ok: true }> =>
-    USE_MOCK ? mock.logExport(what) : send('/audit/exports', 'POST', { what }),
+    mock.moveTask(taskId, status),
+  // No /audit/exports route on the backend yet.
+  logExport: (what: string): Promise<{ ok: true }> => mock.logExport(what),
 
   /* administrator */
-  getSignups: (): Promise<StaffSignup[]> => (USE_MOCK ? mock.getSignups() : http('/admin/signups')),
+  // Backend's pending-staff list (GET /admin/staff/pending) and approve/reject actions return a
+  // UserRead shape with no idDocument/submittedAt/organisation fields StaffSignup needs, so this
+  // stays on mock rather than a shape adapter beyond this phase's scope.
+  getSignups: (): Promise<StaffSignup[]> => mock.getSignups(),
   decideSignup: (signupId: string, approve: boolean, reason: string): Promise<StaffSignup> =>
-    USE_MOCK
-      ? mock.decideSignup(signupId, approve, reason)
-      : send(`/admin/signups/${signupId}/${approve ? 'approve' : 'reject'}`, 'POST', { reason }),
-  getDirectoryHospitals: (): Promise<DirectoryHospital[]> =>
-    USE_MOCK ? mock.getDirectoryHospitals() : http('/admin/hospitals'),
-  getDirectoryLabs: (): Promise<DirectoryLab[]> =>
-    USE_MOCK ? mock.getDirectoryLabs() : http('/admin/labs'),
-  getDirectoryUsers: (): Promise<DirectoryUser[]> =>
-    USE_MOCK ? mock.getDirectoryUsers() : http('/admin/users'),
-  getDirectoryDonors: (): Promise<DirectoryDonor[]> =>
-    USE_MOCK ? mock.getDirectoryDonors() : http('/admin/donors'),
+    mock.decideSignup(signupId, approve, reason),
+  // No admin-directory router on the backend yet.
+  getDirectoryHospitals: (): Promise<DirectoryHospital[]> => mock.getDirectoryHospitals(),
+  getDirectoryLabs: (): Promise<DirectoryLab[]> => mock.getDirectoryLabs(),
+  getDirectoryUsers: (): Promise<DirectoryUser[]> => mock.getDirectoryUsers(),
+  getDirectoryDonors: (): Promise<DirectoryDonor[]> => mock.getDirectoryDonors(),
   editDirectoryItem: (
     kind: DirectoryKind,
     id: string,
     input: DirectoryEditInput,
-  ): Promise<{ id: string }> =>
-    USE_MOCK
-      ? mock.editDirectoryItem(kind, id, input)
-      : send(`/admin/${kind}s/${id}`, 'PUT', input),
+  ): Promise<{ id: string }> => mock.editDirectoryItem(kind, id, input),
   setDirectoryActive: (
     kind: DirectoryKind,
     id: string,
     active: boolean,
-  ): Promise<{ id: string }> =>
-    USE_MOCK
-      ? mock.setDirectoryActive(kind, id, active)
-      : send(`/admin/${kind}s/${id}/active`, 'PUT', { active }),
-  getKnowledgeSources: (): Promise<KnowledgeSource[]> =>
-    USE_MOCK ? mock.getKnowledgeSources() : http('/admin/knowledge-sources'),
+  ): Promise<{ id: string }> => mock.setDirectoryActive(kind, id, active),
+  // No knowledge-sources router on the backend yet.
+  getKnowledgeSources: (): Promise<KnowledgeSource[]> => mock.getKnowledgeSources(),
   saveKnowledgeSource: (
     sourceId: string | null,
     input: KnowledgeSourceInput,
-  ): Promise<KnowledgeSource> =>
-    USE_MOCK
-      ? mock.saveKnowledgeSource(sourceId, input)
-      : sourceId
-        ? send(`/admin/knowledge-sources/${sourceId}`, 'PUT', input)
-        : send('/admin/knowledge-sources', 'POST', input),
+  ): Promise<KnowledgeSource> => mock.saveKnowledgeSource(sourceId, input),
   removeKnowledgeSource: (sourceId: string): Promise<{ sourceId: string }> =>
-    USE_MOCK
-      ? mock.removeKnowledgeSource(sourceId)
-      : send(`/admin/knowledge-sources/${sourceId}`, 'DELETE'),
+    mock.removeKnowledgeSource(sourceId),
+  // Backend route is /admin/forecasts/runs (plural "forecasts"), not /admin/forecast/runs.
   getForecastJobs: (): Promise<ForecastJob[]> =>
-    USE_MOCK ? mock.getForecastJobs() : http('/admin/forecast/runs'),
+    USE_MOCK ? mock.getForecastJobs() : http('/admin/forecasts/runs'),
+  // Backend route is /admin/forecasts/run (singular "run"), not /admin/forecast/runs.
   startForecastRun: (): Promise<ForecastJob> =>
-    USE_MOCK ? mock.startForecastRun() : send('/admin/forecast/runs', 'POST'),
-  getAnalytics: (): Promise<Analytics | null> =>
-    USE_MOCK ? mock.getAnalytics() : http('/admin/analytics'),
-  getAuditTrail: (): Promise<AuditEntry[]> =>
-    USE_MOCK ? mock.getAuditTrail() : http('/admin/audit'),
+    USE_MOCK ? mock.startForecastRun() : send('/admin/forecasts/run', 'POST'),
+  // No admin analytics/audit routes on the backend yet.
+  getAnalytics: (): Promise<Analytics | null> => mock.getAnalytics(),
+  getAuditTrail: (): Promise<AuditEntry[]> => mock.getAuditTrail(),
 };

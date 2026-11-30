@@ -253,27 +253,27 @@ export const api = {
   getLatestForecast: (): Promise<ForecastRun> =>
     USE_MOCK ? mockApi.getLatestForecast() : http('/forecasts/latest'),
 
+  // No /divisions/{id}/beds/summary route on the backend yet.
   getBedSummary: (divisionId: DivisionId): Promise<BedSummary | null> =>
-    USE_MOCK ? mockApi.getBedSummary(divisionId) : http(`/divisions/${divisionId}/beds/summary`),
+    mockApi.getBedSummary(divisionId),
 
-  getNextAppointment: (): Promise<Appointment | null> =>
-    USE_MOCK ? mockApi.getNextAppointment() : http('/appointments/next'),
+  // No /appointments/next route on the backend yet (no citizen booking router at all).
+  getNextAppointment: (): Promise<Appointment | null> => mockApi.getNextAppointment(),
 
-  getNotifications: (): Promise<Notification[]> =>
-    USE_MOCK ? mockApi.getNotifications() : http('/notifications'),
+  // No /notifications route on the backend yet.
+  getNotifications: (): Promise<Notification[]> => mockApi.getNotifications(),
 
+  // No /divisions/{id}/cases route on the backend yet.
   getCaseTrend: (divisionId: DivisionId, period: TrendPeriod): Promise<CaseTrend> =>
-    USE_MOCK
-      ? mockApi.getCaseTrend(divisionId, period)
-      : http(`/divisions/${divisionId}/cases?period=${period}`),
+    mockApi.getCaseTrend(divisionId, period),
 
+  // No /divisions/{id}/drivers route on the backend yet.
   getDivisionDrivers: (divisionId: DivisionId): Promise<DivisionDrivers> =>
-    USE_MOCK ? mockApi.getDivisionDrivers(divisionId) : http(`/divisions/${divisionId}/drivers`),
+    mockApi.getDivisionDrivers(divisionId),
 
+  // No /me/alerts route on the backend yet.
   setAlertSubscription: (divisionId: DivisionId, enabled: boolean): Promise<User> =>
-    USE_MOCK
-      ? mockApi.setAlertSubscription(divisionId, enabled)
-      : send(`/me/alerts/${divisionId}`, enabled ? 'PUT' : 'DELETE'),
+    mockApi.setAlertSubscription(divisionId, enabled),
 
   getHospitals: async (): Promise<HospitalSummary[]> => {
     if (USE_MOCK) return mockApi.getHospitals();
@@ -300,26 +300,20 @@ export const api = {
       ? mockApi.getSlots(doctorId, isoDate)
       : http(`/doctors/${doctorId}/slots?date=${isoDate}`),
 
-  getAppointments: (): Promise<Appointment[]> =>
-    USE_MOCK ? mockApi.getAppointments() : http('/appointments'),
+  // No citizen appointment-booking router on the backend yet.
+  getAppointments: (): Promise<Appointment[]> => mockApi.getAppointments(),
 
   bookAppointment: (slotId: string, patientName: string): Promise<Appointment> =>
-    USE_MOCK
-      ? mockApi.bookAppointment(slotId, patientName)
-      : send('/appointments', 'POST', { slotId, patientName }),
+    mockApi.bookAppointment(slotId, patientName),
 
   cancelAppointment: (appointmentId: string): Promise<Appointment> =>
-    USE_MOCK
-      ? mockApi.cancelAppointment(appointmentId)
-      : send(`/appointments/${appointmentId}/cancel`, 'POST'),
+    mockApi.cancelAppointment(appointmentId),
 
   rescheduleAppointment: (appointmentId: string, slotId: string): Promise<Appointment> =>
-    USE_MOCK
-      ? mockApi.rescheduleAppointment(appointmentId, slotId)
-      : send(`/appointments/${appointmentId}/reschedule`, 'POST', { slotId }),
+    mockApi.rescheduleAppointment(appointmentId, slotId),
 
-  getPreventionTip: (): Promise<PreventionTip | null> =>
-    USE_MOCK ? mockApi.getPreventionTip() : http('/prevention/tip-of-the-day'),
+  // No /prevention/tip-of-the-day route on the backend yet.
+  getPreventionTip: (): Promise<PreventionTip | null> => mockApi.getPreventionTip(),
 
   // No backend GET for triage history yet.
   getLastTriageResult: (): Promise<TriageResult | null> => mockApi.getLastTriageResult(),
@@ -365,74 +359,60 @@ export const api = {
   deleteFeverLogEntry: (entryId: string): Promise<{ entryId: string }> =>
     USE_MOCK ? mockApi.deleteFeverLogEntry(entryId) : send(`/feverlogs/${entryId}`, 'DELETE'),
 
-  getLabs: (): Promise<Lab[]> => (USE_MOCK ? mockApi.getLabs() : http('/labs')),
+  // No /labs router on the backend yet.
+  getLabs: (): Promise<Lab[]> => mockApi.getLabs(),
 
+  // No chatbot router on the backend yet (schema exists, no route).
   sendChatMessage: (text: string, ctx: ChatContext): Promise<ChatReply> =>
-    USE_MOCK ? mockApi.sendChatMessage(text, ctx) : send('/chat', 'POST', { text, ...ctx }),
+    mockApi.sendChatMessage(text, ctx),
 
-  getChatHistory: (): Promise<ChatMessage[]> =>
-    USE_MOCK ? mockApi.getChatHistory() : http('/me/chat'),
+  getChatHistory: (): Promise<ChatMessage[]> => mockApi.getChatHistory(),
 
   saveChatHistory: (messages: ChatMessage[]): Promise<{ count: number }> =>
-    USE_MOCK ? mockApi.saveChatHistory(messages) : send('/me/chat', 'PUT', { messages }),
+    mockApi.saveChatHistory(messages),
 
-  clearChatHistory: (): Promise<{ count: number }> =>
-    USE_MOCK ? mockApi.clearChatHistory() : send('/me/chat', 'DELETE'),
+  clearChatHistory: (): Promise<{ count: number }> => mockApi.clearChatHistory(),
 
   sendChatFeedback: (
     messageId: string,
     feedback: ChatFeedback | null,
-  ): Promise<{ messageId: string }> =>
-    USE_MOCK
-      ? mockApi.sendChatFeedback(messageId, feedback)
-      : send(`/chat/messages/${messageId}/feedback`, 'PUT', { feedback }),
+  ): Promise<{ messageId: string }> => mockApi.sendChatFeedback(messageId, feedback),
 
-  getDonors: (): Promise<DonorListing[]> => (USE_MOCK ? mockApi.getDonors() : http('/donors')),
+  // No donors router on the backend yet (schema exists, no route).
+  getDonors: (): Promise<DonorListing[]> => mockApi.getDonors(),
 
-  getMyDonorProfile: (): Promise<DonorProfile | null> =>
-    USE_MOCK ? mockApi.getMyDonorProfile() : http('/me/donor-profile'),
+  getMyDonorProfile: (): Promise<DonorProfile | null> => mockApi.getMyDonorProfile(),
 
   saveDonorProfile: (input: DonorProfileInput): Promise<DonorProfile> =>
-    USE_MOCK ? mockApi.saveDonorProfile(input) : send('/me/donor-profile', 'PUT', input),
+    mockApi.saveDonorProfile(input),
 
   setDonorAvailability: (available: boolean): Promise<DonorProfile> =>
-    USE_MOCK
-      ? mockApi.setDonorAvailability(available)
-      : send('/me/donor-profile/availability', 'PUT', { available }),
+    mockApi.setDonorAvailability(available),
 
-  getMyDonorRequests: (): Promise<DonorRequest[]> =>
-    USE_MOCK ? mockApi.getMyDonorRequests() : http('/me/donor-requests'),
+  getMyDonorRequests: (): Promise<DonorRequest[]> => mockApi.getMyDonorRequests(),
 
   createDonorRequest: (input: DonorRequestInput): Promise<DonorRequest> =>
-    USE_MOCK ? mockApi.createDonorRequest(input) : send('/donor-requests', 'POST', input),
+    mockApi.createDonorRequest(input),
 
   markDonorRequestFulfilled: (requestId: string): Promise<DonorRequest> =>
-    USE_MOCK
-      ? mockApi.markDonorRequestFulfilled(requestId)
-      : send(`/donor-requests/${requestId}/fulfilled`, 'POST'),
+    mockApi.markDonorRequestFulfilled(requestId),
 
-  getDonorInbox: (): Promise<DonorRequest[]> =>
-    USE_MOCK ? mockApi.getDonorInbox() : http('/me/donor-inbox'),
+  getDonorInbox: (): Promise<DonorRequest[]> => mockApi.getDonorInbox(),
 
   respondToDonorRequest: (requestId: string, accept: boolean): Promise<DonorRequest> =>
-    USE_MOCK
-      ? mockApi.respondToDonorRequest(requestId, accept)
-      : send(`/donor-requests/${requestId}/${accept ? 'accept' : 'decline'}`, 'POST'),
+    mockApi.respondToDonorRequest(requestId, accept),
 
   reportDonorMisuse: (
     requestId: string,
     reason: MisuseReason,
     note: string,
-  ): Promise<{ requestId: string }> =>
-    USE_MOCK
-      ? mockApi.reportDonorMisuse(requestId, reason, note)
-      : send(`/donor-requests/${requestId}/misuse`, 'POST', { reason, note }),
+  ): Promise<{ requestId: string }> => mockApi.reportDonorMisuse(requestId, reason, note),
 
-  getMyBreedingReports: (): Promise<BreedingReport[]> =>
-    USE_MOCK ? mockApi.getMyBreedingReports() : http('/me/breeding-reports'),
+  // No breeding-reports router on the backend yet (schema/model exist, no route).
+  getMyBreedingReports: (): Promise<BreedingReport[]> => mockApi.getMyBreedingReports(),
 
   createBreedingReport: (input: BreedingReportInput): Promise<BreedingReport> =>
-    USE_MOCK ? mockApi.createBreedingReport(input) : send('/breeding-reports', 'POST', input),
+    mockApi.createBreedingReport(input),
 
   getChecklist: (): Promise<PreventionChecklist> =>
     USE_MOCK ? mockApi.getChecklist() : http('/checklist/me'),
@@ -451,13 +431,13 @@ export const api = {
           districtId: input.districtId,
         }).then(mapProfileToUser),
 
+  // No password-change route on the backend yet.
   changePassword: (input: PasswordChangeInput): Promise<{ ok: true }> =>
-    USE_MOCK ? mockApi.changePassword(input) : send('/me/password', 'PUT', input),
+    mockApi.changePassword(input),
 
+  // Backend User model has no notificationPrefs field yet.
   updateNotificationPrefs: (prefs: NotificationPreferences): Promise<User> =>
-    USE_MOCK
-      ? mockApi.updateNotificationPrefs(prefs)
-      : send('/me/notification-prefs', 'PUT', prefs),
+    mockApi.updateNotificationPrefs(prefs),
 
   updateLanguage: (language: User['language']): Promise<User> =>
     USE_MOCK
