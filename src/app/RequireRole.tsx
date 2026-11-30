@@ -8,6 +8,7 @@ import { isStaffRole, PORTAL_PATH } from '@/lib/access';
 import { useLocale } from '@/lib/useLocale';
 import { usePortalAccess } from './portalAccess';
 import { useSession } from './session';
+import { useLoginAction } from './useLoginAction';
 
 /**
  * Route guard for staff portals: the user must be logged in, have one of `roles` and (for
@@ -15,7 +16,8 @@ import { useSession } from './session';
  */
 export function RequireRole({ roles, children }: { roles: Role[]; children: ReactNode }) {
   const { t } = useLocale();
-  const { signIn, isLoggedIn } = useSession();
+  const { isLoggedIn } = useSession();
+  const { login, labelKey } = useLoginAction();
   const { user, access } = usePortalAccess(roles);
 
   if (isLoggedIn && user.isPending) return <SkeletonCard className="mt-8" />;
@@ -42,8 +44,8 @@ export function RequireRole({ roles, children }: { roles: Role[]; children: Reac
       title: t('session.requiredTitle'),
       message: t('staff.gate.loginMessage'),
       action: (
-        <Button leadingIcon={LogIn} onClick={signIn}>
-          {t('session.logInDemo')}
+        <Button leadingIcon={LogIn} onClick={login}>
+          {t(labelKey)}
         </Button>
       ),
     },

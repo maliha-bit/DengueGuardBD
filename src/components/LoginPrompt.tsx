@@ -1,5 +1,6 @@
 import { LogIn } from 'lucide-react';
-import { useSession } from '@/app/session';
+import { USE_MOCK } from '@/api/client';
+import { useLoginAction } from '@/app/useLoginAction';
 import { Button, Modal } from '@/components/ui';
 import { useLocale } from '@/lib/useLocale';
 
@@ -21,7 +22,7 @@ export function LoginPrompt({
   onLoggedIn?: () => void;
 }) {
   const { t } = useLocale();
-  const { signIn } = useSession();
+  const { login, labelKey } = useLoginAction();
   return (
     <Modal
       open={open}
@@ -37,11 +38,13 @@ export function LoginPrompt({
           <Button
             leadingIcon={LogIn}
             onClick={() => {
-              signIn();
-              onLoggedIn?.();
+              login();
+              // Real mode navigates to /login instead of signing in; the caller's action only
+              // makes sense once mock mode's instant signIn() has actually happened.
+              if (USE_MOCK) onLoggedIn?.();
             }}
           >
-            {t('session.logInDemo')}
+            {t(labelKey)}
           </Button>
         </>
       }

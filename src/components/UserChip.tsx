@@ -6,6 +6,7 @@ import { DEMO_ACCOUNT_IDS, DEMO_ACCOUNTS, type DemoAccountId } from '@/api/mock/
 import { useCurrentUser, useSetDemoRole } from '@/api/queries';
 import type { Role } from '@/api/types';
 import { useSession } from '@/app/session';
+import { useLoginAction } from '@/app/useLoginAction';
 import { Button, buttonClasses, Sheet, Skeleton, useToast } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useLocale } from '@/lib/useLocale';
@@ -26,7 +27,8 @@ function accountOf(userId: string, role: Role): DemoAccountId {
 /** Avatar initials + name + role; opens the user menu. Guests see "Log in". */
 export function UserChip() {
   const { t, l } = useLocale();
-  const { isLoggedIn, signIn } = useSession();
+  const { isLoggedIn } = useSession();
+  const { login } = useLoginAction();
   const toast = useToast();
   const { data: user, isPending, isError } = useCurrentUser();
   const [open, setOpen] = useState(false);
@@ -38,8 +40,8 @@ export function UserChip() {
         size="sm"
         leadingIcon={LogIn}
         onClick={() => {
-          signIn();
-          toast({ message: t('session.loggedIn') });
+          login();
+          if (USE_MOCK) toast({ message: t('session.loggedIn') });
         }}
       >
         {t('session.logIn')}

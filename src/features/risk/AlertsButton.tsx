@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Bell, BellRing, LogIn } from 'lucide-react';
 import { useAlertSubscription, useCurrentUser } from '@/api/queries';
 import type { DivisionId } from '@/api/types';
+import { USE_MOCK } from '@/api/client';
 import { useSession } from '@/app/session';
+import { useLoginAction } from '@/app/useLoginAction';
 import { Button, Modal, useToast } from '@/components/ui';
 import { useLocale } from '@/lib/useLocale';
 
@@ -15,7 +17,8 @@ export function AlertsButton({
   divisionName: string;
 }) {
   const { t } = useLocale();
-  const { isLoggedIn, signIn } = useSession();
+  const { isLoggedIn } = useSession();
+  const { login, labelKey } = useLoginAction();
   const toast = useToast();
   const user = useCurrentUser();
   const subscription = useAlertSubscription();
@@ -64,12 +67,14 @@ export function AlertsButton({
             <Button
               leadingIcon={LogIn}
               onClick={() => {
-                signIn();
+                login();
                 setPromptOpen(false);
-                save(true);
+                // Real mode navigates to /login instead of signing in; saving the subscription
+                // only makes sense once mock mode's instant signIn() has actually happened.
+                if (USE_MOCK) save(true);
               }}
             >
-              {t('riskMap.loginAction')}
+              {USE_MOCK ? t('riskMap.loginAction') : t(labelKey)}
             </Button>
           </>
         }
