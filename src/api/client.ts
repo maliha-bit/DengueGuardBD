@@ -4,6 +4,7 @@
  */
 import { mockApi } from './mock/handlers';
 import type { DemoAccountId } from './mock/staffStore';
+import { clearTokens, getAccessToken, notifyUnauthorized } from './tokenStore';
 import type {
   Appointment,
   BreedingReport,
@@ -44,7 +45,7 @@ import type {
 } from './types';
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
-const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1';
 
 export class ApiError extends Error {
   constructor(
@@ -55,10 +56,28 @@ export class ApiError extends Error {
   }
 }
 
-export async function http<T>(path: string): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, { credentials: 'include' });
-  if (!response.ok) throw new ApiError(response.statusText, response.status);
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  const token = getAccessToken();
+  return {
+    ...extra,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+async function handleResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    if (response.status === 401) {
+      clearTokens();
+      notifyUnauthorized();
+    }
+    throw new ApiError(response.statusText, response.status);
+  }
   return (await response.json()) as T;
+}
+
+export async function http<T>(path: string): Promise<T> {
+  const response = await fetch(`${BASE_URL}${path}`, { headers: authHeaders() });
+  return handleResponse<T>(response);
 }
 
 export async function send<T>(
@@ -68,12 +87,10 @@ export async function send<T>(
 ): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
-    credentials: 'include',
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    headers: authHeaders(body ? { 'Content-Type': 'application/json' } : undefined),
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!response.ok) throw new ApiError(response.statusText, response.status);
-  return (await response.json()) as T;
+  return handleResponse<T>(response);
 }
 
 export const api = {
