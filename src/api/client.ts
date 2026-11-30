@@ -321,13 +321,35 @@ export const api = {
   getPreventionTip: (): Promise<PreventionTip | null> =>
     USE_MOCK ? mockApi.getPreventionTip() : http('/prevention/tip-of-the-day'),
 
-  getLastTriageResult: (): Promise<TriageResult | null> =>
-    USE_MOCK ? mockApi.getLastTriageResult() : http('/me/triage/latest'),
+  // No backend GET for triage history yet.
+  getLastTriageResult: (): Promise<TriageResult | null> => mockApi.getLastTriageResult(),
 
-  saveTriageResult: (outcome: TriageOutcome, answers: TriageAnswers): Promise<TriageResult> =>
-    USE_MOCK
-      ? mockApi.saveTriageResult(outcome, answers)
-      : send('/me/triage', 'POST', { outcome, answers }),
+  /**
+   * The backend recomputes the outcome itself from the answers (keep `features/triage/rules.ts`
+   * in sync with it) and returns no resultId/userId/createdAt, so those are synthesized here;
+   * `outcome` in the returned TriageResult is this function's own parameter, matching what the
+   * UI already showed, not whatever the backend computed.
+   */
+  saveTriageResult: async (
+    outcome: TriageOutcome,
+    answers: TriageAnswers,
+  ): Promise<TriageResult> => {
+    if (USE_MOCK) return mockApi.saveTriageResult(outcome, answers);
+    await send('/triage/assess', 'POST', {
+      ageGroup: answers.ageGroup,
+      feverDays: answers.feverDays,
+      symptoms: answers.symptoms,
+      warningSigns: answers.warningSigns,
+      riskFactors: answers.riskFactors,
+    });
+    return {
+      resultId: crypto.randomUUID(),
+      userId: '',
+      answers,
+      outcome,
+      createdAt: new Date().toISOString(),
+    };
+  },
 
   getFeverLog: (): Promise<FeverLogEntry[]> =>
     USE_MOCK ? mockApi.getFeverLog() : http('/feverlogs'),

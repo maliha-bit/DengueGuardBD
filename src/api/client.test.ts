@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TriageAnswers } from './types';
 import { ApiError, http } from './client';
 import { getAccessToken, onUnauthorized, setTokens } from './tokenStore';
 
@@ -184,5 +185,66 @@ describe('fever log and checklist paths', () => {
     const { api } = await import('./client');
     await api.getChecklist();
     expect(fetchSpy.mock.calls[0]![0]).toContain('/checklist/me');
+  });
+});
+
+describe('triage wiring', () => {
+  const sampleAnswers: TriageAnswers = {
+    ageGroup: 'adult',
+    feverDays: 'threeToFive',
+    symptoms: ['headache'],
+    warningSigns: [],
+    riskFactors: [],
+  };
+
+  it('posts only the answers (not the client-computed outcome) to /triage/assess', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({
+        outcome: 'doctor',
+        ruleId: 'r1',
+        reasons: [],
+        nextSteps: [],
+        disclaimer: { en: '', bn: '' },
+        saved: true,
+      }),
+    );
+    const { api } = await import('./client');
+    await api.saveTriageResult('doctor', sampleAnswers);
+    const init = fetchSpy.mock.calls[0]![1] as RequestInit;
+    const body = JSON.parse(init.body as string);
+    expect(body).toEqual({
+      ageGroup: sampleAnswers.ageGroup,
+      feverDays: sampleAnswers.feverDays,
+      symptoms: sampleAnswers.symptoms,
+      warningSigns: sampleAnswers.warningSigns,
+      riskFactors: sampleAnswers.riskFactors,
+    });
+  });
+
+  it('synthesizes a TriageResult from the assess response for the query cache', async () => {
+    vi.resetModules();
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({
+        outcome: 'monitor',
+        ruleId: null,
+        reasons: [],
+        nextSteps: [],
+        disclaimer: { en: '', bn: '' },
+        saved: true,
+      }),
+    );
+    const { api } = await import('./client');
+    const result = await api.saveTriageResult('monitor', sampleAnswers);
+    expect(result).toMatchObject({ outcome: 'monitor', answers: sampleAnswers });
+    expect(result.resultId).toBeTruthy();
+  });
+
+  it('getLastTriageResult stays on mock even when USE_MOCK is false', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch');
+    const { api } = await import('./client');
+    await api.getLastTriageResult();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
