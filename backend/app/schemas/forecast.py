@@ -3,7 +3,7 @@ from typing import Any
 
 from pydantic import model_validator
 
-from app.models.enums import ForecastJobStatus, RiskLevel
+from app.models.enums import ForecastJobStatus, RiskLevel, TrendDirection
 from app.schemas.common import CamelModel
 
 
@@ -25,6 +25,39 @@ class ForecastRead(CamelModel):
                 "target_date": obj.target_date,
                 "predicted_cases": obj.predicted_cases,
                 "risk_level": obj.risk_level,
+                "generated_at": obj.generated_at,
+            }
+        return obj
+
+
+class ForecastRunDetail(CamelModel):
+    """The latest run: all divisions, or one — GET /forecasts/latest, /forecasts/{division}."""
+
+    generated_at: datetime | str
+    days: list[date | str]
+    forecasts: list[ForecastRead]
+
+
+class ForecastSummaryItem(CamelModel):
+    """One row per division — GET /forecasts/summary."""
+
+    division_id: str
+    target_date: date | str
+    predicted_cases: int
+    risk_level: RiskLevel | str
+    trend: TrendDirection | str
+    generated_at: datetime | str
+
+    @model_validator(mode="before")
+    @classmethod
+    def _assemble(cls, obj: Any) -> Any:
+        if hasattr(obj, "predicted_cases") and not isinstance(obj, dict):
+            return {
+                "division_id": obj.division_id,
+                "target_date": obj.target_date,
+                "predicted_cases": obj.predicted_cases,
+                "risk_level": obj.risk_level,
+                "trend": obj.trend,
                 "generated_at": obj.generated_at,
             }
         return obj

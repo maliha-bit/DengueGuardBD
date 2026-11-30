@@ -10,6 +10,8 @@ from app.routers import (
     doctors,
     emergency,
     feverlogs,
+    forecasts,
+    geo,
     health,
     homecare,
     hospital_staff,
@@ -57,3 +59,5 @@ app.include_router(homecare.router, prefix="/api/v1")
 app.include_router(checklist.router, prefix="/api/v1")
 app.include_router(feverlogs.router, prefix="/api/v1")
 app.include_router(emergency.router, prefix="/api/v1")
+app.include_router(geo.router, prefix="/api/v1")
+app.include_router(forecasts.router, prefix="/api/v1")

@@ -4,9 +4,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
 from app.deps import require_role
-from app.models.enums import STAFF_ROLES, ApprovalStatus, AuditAction, Role
+from app.ml import forecast_adapter
+from app.models.enums import STAFF_ROLES, ApprovalStatus, AuditAction, ForecastJobStatus, Role
+from app.models.forecast import ForecastRun
 from app.models.user import User
 from app.schemas.auth import RejectRequest
+from app.schemas.forecast import ForecastRunRead
 from app.schemas.user import UserRead
 from app.services import audit
 
@@ -69,3 +72,37 @@ async def reject_staff(
     )
     await db.commit()
     return target
+
+
+@router.post("/forecasts/run", response_model=ForecastRunRead)
+async def trigger_forecast_run(
+    current_user: User = Depends(require_role(Role.admin)), db: AsyncSession = Depends(get_db)
+) -> ForecastRun:
+    outcome = await forecast_adapter.run_forecast(db, current_user)
+    if outcome.run.status == ForecastJobStatus.failed:
+        await audit.log(
+            db, current_user, AuditAction.forecast_run,
+            "Forecast run failed", "পূর্বাভাস রান ব্যর্থ হয়েছে",
+        )
+        await db.commit()
+        raise HTTPException(502, detail="forecast run failed")
+
+    divisions = ", ".join(outcome.ok_divisions)
+    await audit.log(
+        db, current_user, AuditAction.forecast_run,
+        f"Ran forecast ({len(outcome.ok_divisions)} divisions)",
+        f"পূর্বাভাস রান করা হয়েছে ({len(outcome.ok_divisions)} বিভাগ)",
+        details=divisions or None,
+    )
+    await db.commit()
+    return outcome.run
+
+
+@router.get("/forecasts/runs", response_model=list[ForecastRunRead])
+async def list_forecast_runs(
+    current_user: User = Depends(require_role(Role.admin)), db: AsyncSession = Depends(get_db)
+) -> list[ForecastRun]:
+    result = await db.execute(
+        select(ForecastRun).order_by(ForecastRun.started_at.desc()).limit(50)
+    )
+    return list(result.scalars().all())
