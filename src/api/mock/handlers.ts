@@ -409,18 +409,22 @@ export const mockApi = {
    * Mock has no real accounts: any credentials sign in as the demo citizen,
    * mirroring the existing "Log in (demo)" button.
    */
-  login: (_input: LoginInput) =>
-    mutate<User>(() => {
+  login: (input: LoginInput) => {
+    void input;
+    return mutate<User>(() => {
       activateDemoAccount('citizen');
       return me();
-    }),
+    });
+  },
 
   /** Mock cannot create a real account either: signs the demo citizen in. */
-  register: (_input: RegisterInput) =>
-    mutate<User>(() => {
+  register: (input: RegisterInput) => {
+    void input;
+    return mutate<User>(() => {
       activateDemoAccount('citizen');
       return me();
-    }),
+    });
+  },
 
   getLatestForecast: () =>
     respond<ForecastRun>(() => buildForecastRun(new Date()), {
