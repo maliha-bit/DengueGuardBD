@@ -166,3 +166,23 @@ describe('hospitals wiring', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('fever log and checklist paths', () => {
+  it('fever log calls hit /feverlogs, not /me/fever-log', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(okJsonResponse([]));
+    const { api } = await import('./client');
+    await api.getFeverLog();
+    expect(fetchSpy.mock.calls[0]![0]).toContain('/feverlogs');
+  });
+
+  it('checklist calls hit /checklist/me, not /me/prevention-checklist', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({ checked: [], updatedAt: null }),
+    );
+    const { api } = await import('./client');
+    await api.getChecklist();
+    expect(fetchSpy.mock.calls[0]![0]).toContain('/checklist/me');
+  });
+});

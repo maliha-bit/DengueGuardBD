@@ -330,18 +330,18 @@ export const api = {
       : send('/me/triage', 'POST', { outcome, answers }),
 
   getFeverLog: (): Promise<FeverLogEntry[]> =>
-    USE_MOCK ? mockApi.getFeverLog() : http('/me/fever-log'),
+    USE_MOCK ? mockApi.getFeverLog() : http('/feverlogs'),
 
   addFeverLogEntry: (input: FeverLogInput): Promise<FeverLogEntry> =>
-    USE_MOCK ? mockApi.addFeverLogEntry(input) : send('/me/fever-log', 'POST', input),
+    USE_MOCK ? mockApi.addFeverLogEntry(input) : send('/feverlogs', 'POST', input),
 
   updateFeverLogEntry: (entryId: string, input: FeverLogInput): Promise<FeverLogEntry> =>
     USE_MOCK
       ? mockApi.updateFeverLogEntry(entryId, input)
-      : send(`/me/fever-log/${entryId}`, 'PUT', input),
+      : send(`/feverlogs/${entryId}`, 'PUT', input),
 
   deleteFeverLogEntry: (entryId: string): Promise<{ entryId: string }> =>
-    USE_MOCK ? mockApi.deleteFeverLogEntry(entryId) : send(`/me/fever-log/${entryId}`, 'DELETE'),
+    USE_MOCK ? mockApi.deleteFeverLogEntry(entryId) : send(`/feverlogs/${entryId}`, 'DELETE'),
 
   getLabs: (): Promise<Lab[]> => (USE_MOCK ? mockApi.getLabs() : http('/labs')),
 
@@ -413,12 +413,10 @@ export const api = {
     USE_MOCK ? mockApi.createBreedingReport(input) : send('/breeding-reports', 'POST', input),
 
   getChecklist: (): Promise<PreventionChecklist> =>
-    USE_MOCK ? mockApi.getChecklist() : http('/me/prevention-checklist'),
+    USE_MOCK ? mockApi.getChecklist() : http('/checklist/me'),
 
   saveChecklist: (checked: string[]): Promise<PreventionChecklist> =>
-    USE_MOCK
-      ? mockApi.saveChecklist(checked)
-      : send('/me/prevention-checklist', 'PUT', { checked }),
+    USE_MOCK ? mockApi.saveChecklist(checked) : send('/checklist/me', 'PUT', { checked }),
 
   updateProfile: (input: ProfileInput): Promise<User> =>
     USE_MOCK
