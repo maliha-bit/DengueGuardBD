@@ -35,6 +35,7 @@ import type {
   FeverLogInput,
   HospitalSummary,
   Lab,
+  LocalizedText,
   LoginInput,
   NotificationPreferences,
   PasswordChangeInput,
@@ -90,7 +91,7 @@ export async function http<T>(path: string): Promise<T> {
 
 export async function send<T>(
   path: string,
-  method: 'PUT' | 'POST' | 'DELETE',
+  method: 'PUT' | 'PATCH' | 'POST' | 'DELETE',
   body?: unknown,
 ): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
@@ -101,10 +102,45 @@ export async function send<T>(
   return handleResponse<T>(response);
 }
 
+interface ProfileReadShape {
+  userId: string;
+  name: LocalizedText;
+  email: string;
+  phone: string;
+  role: User['role'];
+  divisionId: DivisionId;
+  districtId: string;
+  alertDivisions: DivisionId[];
+  language: User['language'];
+  approvalStatus?: User['approvalStatus'];
+  organisationId?: string;
+}
+
+/** Backend has no notificationPrefs field yet; default until that phase adds one. */
+function mapProfileToUser(profile: ProfileReadShape): User {
+  return {
+    userId: profile.userId,
+    name: profile.name,
+    role: profile.role,
+    divisionId: profile.divisionId,
+    districtId: profile.districtId,
+    email: profile.email,
+    phone: profile.phone,
+    language: profile.language,
+    alertDivisions: profile.alertDivisions,
+    notificationPrefs: { appointmentReminders: true, donorRequests: true, reportUpdates: true },
+    approvalStatus: profile.approvalStatus,
+    organisationId: profile.organisationId,
+  };
+}
+
 export const api = {
   getDivisions: (): Promise<Division[]> => (USE_MOCK ? mockApi.getDivisions() : http('/divisions')),
 
-  getCurrentUser: (): Promise<User> => (USE_MOCK ? mockApi.getCurrentUser() : http('/me')),
+  getCurrentUser: (): Promise<User> =>
+    USE_MOCK
+      ? mockApi.getCurrentUser()
+      : http<ProfileReadShape>('/users/me').then(mapProfileToUser),
 
   login: async (input: LoginInput): Promise<User> => {
     if (USE_MOCK) return mockApi.login(input);
@@ -114,7 +150,7 @@ export const api = {
       input,
     );
     setTokens(tokens);
-    return http('/me');
+    return api.getCurrentUser();
   },
 
   register: async (input: RegisterInput): Promise<User> => {
@@ -308,7 +344,15 @@ export const api = {
       : send('/me/prevention-checklist', 'PUT', { checked }),
 
   updateProfile: (input: ProfileInput): Promise<User> =>
-    USE_MOCK ? mockApi.updateProfile(input) : send('/me/profile', 'PUT', input),
+    USE_MOCK
+      ? mockApi.updateProfile(input)
+      : send<ProfileReadShape>('/users/me', 'PATCH', {
+          nameEn: input.name,
+          nameBn: input.name,
+          phone: input.phone,
+          divisionId: input.divisionId,
+          districtId: input.districtId,
+        }).then(mapProfileToUser),
 
   changePassword: (input: PasswordChangeInput): Promise<{ ok: true }> =>
     USE_MOCK ? mockApi.changePassword(input) : send('/me/password', 'PUT', input),
@@ -319,5 +363,7 @@ export const api = {
       : send('/me/notification-prefs', 'PUT', prefs),
 
   updateLanguage: (language: User['language']): Promise<User> =>
-    USE_MOCK ? mockApi.updateLanguage(language) : send('/me/language', 'PUT', { language }),
+    USE_MOCK
+      ? mockApi.updateLanguage(language)
+      : send<ProfileReadShape>('/users/me', 'PATCH', { language }).then(mapProfileToUser),
 };

@@ -12,6 +12,7 @@ import {
   useUpdateNotificationPrefs,
   useUpdateProfile,
 } from '@/api/queries';
+import { USE_MOCK } from '@/api/client';
 import type { DivisionId, NotificationPreferences, User } from '@/api/types';
 import { RequireLogin } from '@/app/RequireLogin';
 import { PageHeader } from '@/components/PageHeader';
@@ -169,6 +170,8 @@ function AccountCard({ user }: { user: User }) {
           type="email"
           label={t('profile.account.email')}
           autoComplete="email"
+          disabled={!USE_MOCK}
+          hint={!USE_MOCK ? t('profile.account.emailLocked') : undefined}
           error={err(errors.email?.message)}
           {...register('email')}
         />

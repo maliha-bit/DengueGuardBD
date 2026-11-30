@@ -1192,6 +1192,7 @@
       "title": "Account details",
       "name": "Full name",
       "email": "Email",
+      "emailLocked": "Email can't be changed yet.",
       "phone": "Phone",
       "division": "Division",
       "district": "District",
