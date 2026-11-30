@@ -166,6 +166,22 @@ describe('hospitals wiring', () => {
     await api.getDoctors('h-1');
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+
+  it('humanizes a real backend district id (no mock match) instead of showing the raw slug', async () => {
+    // Confirmed against the real backend: districts are keyed "{divisionId}-{slug}"
+    // (e.g. "dhaka-dhaka", "chattogram-coxs-bazar"), which never matches the mock's bare ids.
+    vi.resetModules();
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({
+        ...hospitalListItemFixture,
+        divisionId: 'chattogram',
+        districtId: 'chattogram-coxs-bazar',
+      }),
+    );
+    const { api } = await import('./client');
+    const result = await api.getHospital('h-1');
+    expect(result!.hospital.district).toEqual({ en: 'Coxs Bazar', bn: 'Coxs Bazar' });
+  });
 });
 
 describe('fever log and checklist paths', () => {
@@ -316,5 +332,77 @@ describe('endpoints with no backend route stay on mock', () => {
       }),
     ]);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('district ids are mock-only, never sent to the backend', () => {
+  // Mock-sourced districtIds (e.g. 'gazipur') don't exist in the backend's District table,
+  // which keys districts as '{divisionId}-{slug}' (e.g. 'dhaka-gazipur') with a different,
+  // larger set per division -- sending one causes a 422 "Invalid reference data". DivisionId
+  // does match the backend 1:1, so it's still sent.
+
+  it('register omits districtId but keeps divisionId', async () => {
+    vi.resetModules();
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(okJsonResponse({}))
+      .mockResolvedValueOnce(
+        okJsonResponse({ accessToken: 'a', refreshToken: 'r', tokenType: 'bearer' }),
+      )
+      .mockResolvedValueOnce(
+        okJsonResponse({
+          userId: 'u1',
+          name: { en: 'Rafi', bn: 'রাফি' },
+          email: 'rafi@example.com',
+          phone: '01700000000',
+          role: 'citizen',
+          divisionId: 'dhaka',
+          districtId: null,
+          alertDivisions: [],
+          language: 'en',
+        }),
+      );
+    const { api } = await import('./client');
+    await api.register({
+      name: 'Rafi',
+      email: 'rafi@example.com',
+      password: 'longenough1',
+      divisionId: 'dhaka',
+      districtId: 'gazipur',
+      language: 'en',
+    });
+    const registerCall = fetchSpy.mock.calls[0]!;
+    const body = JSON.parse((registerCall[1] as RequestInit).body as string);
+    expect(body.divisionId).toBe('dhaka');
+    expect(body.districtId).toBeUndefined();
+  });
+
+  it('updateProfile omits districtId but keeps divisionId', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({
+        userId: 'u1',
+        name: { en: 'Rafi', bn: 'রাফি' },
+        email: 'rafi@example.com',
+        phone: '01700000000',
+        role: 'citizen',
+        divisionId: 'dhaka',
+        districtId: null,
+        alertDivisions: [],
+        language: 'en',
+      }),
+    );
+    const { api } = await import('./client');
+    await api.updateProfile({
+      name: 'Rafi',
+      email: 'rafi@example.com',
+      phone: '01700000000',
+      divisionId: 'dhaka',
+      districtId: 'gazipur',
+    });
+    const init = fetchSpy.mock.calls[0]![1] as RequestInit;
+    const body = JSON.parse(init.body as string);
+    expect(body.divisionId).toBe('dhaka');
+    expect(body.districtId).toBeUndefined();
   });
 });

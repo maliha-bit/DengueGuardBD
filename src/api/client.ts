@@ -147,13 +147,28 @@ interface HospitalListResponseShape {
 }
 
 /** Backend has no /districts endpoint yet; resolve the name from the (always-mocked) divisions list. */
-async function resolveDistrictName(districtId: string): Promise<LocalizedText> {
+/** "chattogram-coxs-bazar" -> "Coxs Bazar"; "dhaka-dhaka" -> "Dhaka". */
+function humanizeDistrictId(districtId: string, divisionId: string): string {
+  const slug = districtId.startsWith(`${divisionId}-`)
+    ? districtId.slice(divisionId.length + 1)
+    : districtId;
+  return slug
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+async function resolveDistrictName(districtId: string, divisionId: string): Promise<LocalizedText> {
   const divisions = await mockApi.getDivisions();
   for (const division of divisions) {
     const district = division.districts.find((d) => d.districtId === districtId);
     if (district) return district.name;
   }
-  return { en: districtId, bn: districtId };
+  // The real backend keys districts as "{divisionId}-{slug}", a different id space than the
+  // mock's (the only source of district names until a /districts endpoint exists) -- humanize
+  // the slug instead of showing the raw id. No real bn translation is available either way.
+  const humanized = humanizeDistrictId(districtId, divisionId);
+  return { en: humanized, bn: humanized };
 }
 
 async function mapHospitalItem(item: HospitalListItemShape): Promise<HospitalSummary> {
@@ -164,7 +179,7 @@ async function mapHospitalItem(item: HospitalListItemShape): Promise<HospitalSum
       type: item.type,
       divisionId: item.divisionId,
       districtId: item.districtId,
-      district: await resolveDistrictName(item.districtId),
+      district: await resolveDistrictName(item.districtId, item.divisionId),
       address: item.address,
       phone: item.phone,
       location: item.location,
@@ -221,6 +236,9 @@ export const api = {
 
   register: async (input: RegisterInput): Promise<User> => {
     if (USE_MOCK) return mockApi.register(input);
+    // districtId is not sent: the backend keys districts as "{divisionId}-{slug}" with a
+    // different, larger set per division than the mock's (the only source of district options
+    // until a /districts endpoint exists), so a mock-sourced value would always 422.
     await send('/auth/register', 'POST', {
       nameEn: input.name,
       nameBn: input.name,
@@ -229,7 +247,6 @@ export const api = {
       phone: input.phone,
       role: 'citizen',
       divisionId: input.divisionId,
-      districtId: input.districtId,
       language: input.language,
     });
     return api.login({ email: input.email, password: input.password });
@@ -420,6 +437,7 @@ export const api = {
   saveChecklist: (checked: string[]): Promise<PreventionChecklist> =>
     USE_MOCK ? mockApi.saveChecklist(checked) : send('/checklist/me', 'PUT', { checked }),
 
+  // districtId is not sent -- same reason as `register` above.
   updateProfile: (input: ProfileInput): Promise<User> =>
     USE_MOCK
       ? mockApi.updateProfile(input)
@@ -428,7 +446,6 @@ export const api = {
           nameBn: input.name,
           phone: input.phone,
           divisionId: input.divisionId,
-          districtId: input.districtId,
         }).then(mapProfileToUser),
 
   // No password-change route on the backend yet.
