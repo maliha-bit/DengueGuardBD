@@ -1,0 +1,40 @@
+node_modules
+dist
+dev-dist
+coverage
+*.local
+.env.local
+.vite
+
+# SRS document stays local
+docs/*.pdf
+CLAUDE.md
+
+# Claude Code / Superpowers local state
+.claude/
+.superpowers/
+
+# Playwright
+playwright-report
+test-results
+blob-report
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Backend
+backend/.env
+backend/.venv
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/.env
+backend/.venv/
+backend/.pytest_cache/
+backend/.ruff_cache/
+.claude/
+.superpowers/
+playwright-report/
+test-results/

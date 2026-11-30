@@ -1,0 +1,1732 @@
+{
+  "common": {
+    "appName": "DengueGuard BD",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "moreOptions": "More options",
+    "search": "Search",
+    "notifications": "Notifications",
+    "language": "Language",
+    "english": "English",
+    "bangla": "বাংলা",
+    "switchLanguage": "Switch language",
+    "simulatedData": "Simulated data",
+    "demoBadge": "Demo – simulated data",
+    "disclaimer": "Follows DGHS/WHO guidance. Not a diagnosis.",
+    "optional": "Optional",
+    "selectPlaceholder": "Select an option",
+    "updated": "Updated {{time}}",
+    "maybeOutdated": "Possibly out of date",
+    "disclaimerShort": "Not a diagnosis. Follow DGHS guidance."
+  },
+  "risk": {
+    "low": "Low risk",
+    "medium": "Medium risk",
+    "high": "High risk"
+  },
+  "states": {
+    "emptyTitle": "Nothing here yet",
+    "emptyMessage": "There is no data to show right now.",
+    "errorTitle": "Something went wrong",
+    "errorMessage": "We couldn't load this. Check your connection and try again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you are looking for does not exist.",
+    "backHome": "Back to home"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "skipToContent": "Skip to content",
+    "newItems": "new",
+    "dashboard": "Dashboard",
+    "riskMap": "Risk map",
+    "hospitals": "Hospitals",
+    "appointments": "Appointments",
+    "symptomChecker": "Symptom checker",
+    "homeCare": "Home care",
+    "chatbot": "Chatbot",
+    "donors": "Donors",
+    "labs": "Labs",
+    "reportSite": "Report breeding site",
+    "profile": "Profile",
+    "home": "Home",
+    "risk": "Risk",
+    "more": "More",
+    "feverLog": "Fever log"
+  },
+  "topbar": {
+    "search": "Search hospitals",
+    "division": "Division",
+    "profileLabel": "{{name}}, {{role}} — open profile",
+    "notificationsUnread": "Notifications, {{count}} unread",
+    "userMenu": "{{name}}, {{role}} — open account menu"
+  },
+  "roles": {
+    "citizen": "Citizen",
+    "donor": "Donor",
+    "hospital_staff": "Hospital staff",
+    "lab_staff": "Lab staff",
+    "authority": "Health authority",
+    "admin": "Administrator"
+  },
+  "emergency": {
+    "title": "Emergency help",
+    "body": "Severe belly pain, repeated vomiting, bleeding or drowsiness? Get care now.",
+    "ambulance": "National Emergency",
+    "hotline": "Shastho Batayon",
+    "fab": "Emergency",
+    "moreHelp": "Nearest hospital & more",
+    "callTitle": "Emergency phone numbers",
+    "nearestTitle": "Nearest emergency hospital",
+    "nearestEmptyTitle": "No emergency hospital found",
+    "nearestEmptyMessage": "Call 999 and ask for the nearest hospital emergency.",
+    "inDivision": "Nearest in your division (share your location for a closer match)",
+    "kmAway": "About {{km}} km from you",
+    "locationTitle": "Share my location",
+    "shareLocation": "Share my location",
+    "locating": "Finding your location…",
+    "locationDenied": "Location access was blocked. Tell the operator your address and a nearby landmark instead.",
+    "locationUnavailable": "We couldn't get your location. Tell the operator your address and a nearby landmark instead.",
+    "locationFound": "Location found: {{lat}}, {{lng}}",
+    "locationHint": "Send this link to family or read it to the ambulance operator.",
+    "openMap": "Open in Maps",
+    "share": "Share link",
+    "shareTitle": "My location",
+    "shareText": "I need help. This is my location:",
+    "whatToDoTitle": "What to do now",
+    "whatToDo": {
+      "fluids": "Keep drinking fluids: ORS, water, soup or coconut water, in small sips.",
+      "noNsaids": "Do not take ibuprofen, aspirin or other painkillers. Paracetamol only.",
+      "goNow": "Go to the nearest hospital emergency now. Do not wait for the fever to go down.",
+      "bringRecords": "Bring any test reports and your list of medicines."
+    }
+  },
+  "notifications": {
+    "emptyTitle": "No notifications",
+    "emptyMessage": "Risk alerts and appointment updates will appear here."
+  },
+  "dashboard": {
+    "title": "Dengue Risk Overview",
+    "subtitle": "7-day forecast for your division",
+    "riskToday": {
+      "title": "Division risk today",
+      "open": "Open risk map",
+      "highUnit": "of {{total}} divisions at high risk",
+      "rising": "Divisions rising",
+      "falling": "Divisions falling",
+      "ofTotal": "{{value}} of {{total}}",
+      "emptyTitle": "No forecast yet",
+      "emptyMessage": "Today's forecast has not been published."
+    },
+    "beds": {
+      "title": "Beds near you",
+      "open": "Find a hospital bed",
+      "unit": "general beds in {{division}}",
+      "icu": "ICU",
+      "emptyTitle": "No bed data",
+      "emptyMessage": "Hospitals in {{division}} have not shared bed numbers yet.",
+      "hospitals": "Across {{count}} hospitals"
+    },
+    "appointment": {
+      "title": "Next appointment",
+      "open": "Open appointments",
+      "serial": "Serial no. {{serial}}",
+      "emptyTitle": "No upcoming appointment",
+      "emptyMessage": "Book a medicine doctor at a hospital near you.",
+      "book": "Book appointment"
+    },
+    "outlook": {
+      "title": "7-day outlook",
+      "open": "Open risk map",
+      "caption": "Risk level for each division over the next 7 days",
+      "division": "Division",
+      "today": "Today",
+      "noData": "No data",
+      "legend": "Legend",
+      "emptyTitle": "No outlook yet",
+      "emptyMessage": "The 7-day outlook will appear once the forecast is published."
+    },
+    "cases": {
+      "title": "Forecast cases",
+      "period": "Time range",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "next7": "Cases expected in the next 7 days",
+      "peakDay": "Peak day · {{day}}",
+      "thisMonth": "{{month}} (forecast)",
+      "lastMonth": "{{month}} (reported)",
+      "casesLabel": "Cases",
+      "reported": "Reported",
+      "forecast": "Forecast",
+      "caption": "{{division}} division",
+      "emptyTitle": "No case data",
+      "emptyMessage": "Case numbers for this division are not available yet."
+    },
+    "tip": {
+      "title": "Prevention tip of the day",
+      "checklist": "Open prevention checklist",
+      "emptyTitle": "No tip today",
+      "emptyMessage": "Check back tomorrow for a new tip."
+    },
+    "actions": {
+      "title": "Quick actions",
+      "symptoms": "Check symptoms",
+      "hospital": "Find hospital",
+      "lab": "Find lab",
+      "donor": "Request blood donor",
+      "report": "Report breeding site",
+      "chatbot": "Ask chatbot"
+    }
+  },
+  "pages": {
+    "comingSoonTitle": "Coming in a later phase",
+    "comingSoonMessage": "This section is planned and will be built next.",
+    "backToDashboard": "Back to dashboard",
+    "symptomChecker": {
+      "title": "Symptom checker",
+      "subtitle": "Answer a few questions to know what to do next"
+    },
+    "homeCare": {
+      "title": "Home care",
+      "subtitle": "How to care for a dengue patient at home"
+    },
+    "chatbot": {
+      "title": "Chatbot",
+      "subtitle": "Ask questions about dengue in Bangla or English"
+    },
+    "donors": {
+      "title": "Donors",
+      "subtitle": "Find blood and platelet donors near you"
+    },
+    "labs": {
+      "title": "Labs",
+      "subtitle": "Find labs for NS1, CBC and other dengue tests"
+    },
+    "reportSite": {
+      "title": "Report breeding site",
+      "subtitle": "Report standing water where mosquitoes breed"
+    },
+    "profile": {
+      "title": "Profile",
+      "subtitle": "Your account, language and notification settings"
+    }
+  },
+  "session": {
+    "logIn": "Log in",
+    "loggedIn": "Logged in as the demo citizen.",
+    "logInDemo": "Log in (demo)",
+    "requiredTitle": "Please log in"
+  },
+  "riskMap": {
+    "title": "Risk map",
+    "subtitle": "Today's dengue risk by division",
+    "viewLabel": "View",
+    "viewMap": "Map",
+    "viewList": "List",
+    "mapLabel": "Map of Bangladesh divisions coloured by dengue risk",
+    "listLabel": "Divisions sorted by risk, highest first",
+    "panelLabel": "Division details",
+    "markerLabel": "{{division}}: {{risk}}",
+    "legend": "Risk level",
+    "selectTitle": "Select a division",
+    "selectMessage": "Tap a division on the map or in the list to see its 7-day outlook.",
+    "tilesFailed": "The map couldn't load, so we're showing the list instead.",
+    "offline": "You're offline, so we're showing the list instead.",
+    "retryMap": "Try map again",
+    "emptyTitle": "No forecast yet",
+    "emptyMessage": "Today's division forecast has not been published.",
+    "todayCases": "{{count}} forecast cases today",
+    "outlook": "7-day outlook",
+    "trend": {
+      "rising": "Rising",
+      "falling": "Falling",
+      "stable": "Stable"
+    },
+    "short": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "driversTitle": "Top drivers",
+    "drivers": {
+      "rainfall": "Rainfall (7 days)",
+      "humidity": "Humidity",
+      "temperature": "Temperature",
+      "sunshine": "Sunshine"
+    },
+    "units": {
+      "mm": "mm",
+      "hours": "h/day"
+    },
+    "impact": {
+      "raises": "Raises risk",
+      "lowers": "Lowers risk"
+    },
+    "weight": {
+      "strong": "strong",
+      "moderate": "moderate",
+      "weak": "weak"
+    },
+    "driversEmptyTitle": "No driver data",
+    "driversEmptyMessage": "Weather drivers for this division are not available yet.",
+    "updated": "Forecast updated {{time}}",
+    "outOfDate": "Out of date",
+    "findHospitals": "Find hospitals here",
+    "alertsOn": "Turn on alerts",
+    "alertsActive": "Alerts on",
+    "alertsSaved": "Alerts turned on for {{division}}.",
+    "alertsRemoved": "Alerts turned off for {{division}}.",
+    "alertsError": "Couldn't save your alert settings. Try again.",
+    "loginTitle": "Log in to get alerts",
+    "loginBody": "Log in and we'll tell you when the risk in {{division}} changes.",
+    "loginAction": "Log in (demo)"
+  },
+  "hospitals": {
+    "title": "Hospitals",
+    "subtitle": "Find free general and ICU beds near you",
+    "filtersLabel": "Hospital filters",
+    "resultsLabel": "Hospitals",
+    "searchLabel": "Search by hospital name",
+    "searchPlaceholder": "e.g. Care Hospital",
+    "division": "Division",
+    "allDivisions": "All divisions",
+    "district": "District",
+    "allDistricts": "All districts",
+    "chooseDivisionFirst": "Choose a division first",
+    "icuOnly": "Has ICU beds",
+    "sort": "Sort by",
+    "sortBy": {
+      "beds": "Most beds",
+      "nearest": "Nearest",
+      "updated": "Recently updated"
+    },
+    "count_one": "{{total}} hospital",
+    "count_other": "{{total}} hospitals",
+    "distanceFrom": "Distance from {{place}}",
+    "kmAway": "{{km}} km away",
+    "generalBeds": "General beds",
+    "icuBeds": "ICU beds",
+    "free": "free",
+    "bedsOf": "{{available}} of {{total}} free",
+    "type": {
+      "government": "Government",
+      "private": "Private"
+    },
+    "call": "Call",
+    "callLabel": "Call {{name}}",
+    "directions": "Directions",
+    "directionsLabel": "Directions to {{name}} (opens Google Maps)",
+    "seeDoctors": "See doctors",
+    "noBedsTitle": "No beds free in this district",
+    "noBedsMessage": "Every hospital in {{district}} is full right now. These hospitals in nearby districts have free beds.",
+    "nearbyTitle": "Nearby districts with free beds",
+    "inDistrict": "In {{district}}",
+    "emptyTitle": "No hospitals match",
+    "emptyMessage": "Try another name or district, or turn off the ICU filter.",
+    "clearFilters": "Clear filters"
+  },
+  "hospitalDetail": {
+    "back": "All hospitals",
+    "notFoundTitle": "Hospital not found",
+    "notFoundMessage": "This hospital is not in the directory. It may have been removed.",
+    "doctorsTitle": "Medicine doctors",
+    "doctorsEmptyTitle": "No doctors listed",
+    "doctorsEmptyMessage": "This hospital has not added doctor schedules yet.",
+    "availableOn": "Available: {{days}}",
+    "choose": "Choose",
+    "chosen": "Chosen",
+    "bookTitle": "Book a time",
+    "chooseDoctorTitle": "Choose a doctor",
+    "chooseDoctorMessage": "Pick a medicine doctor to see free times for the next 7 days."
+  },
+  "booking": {
+    "dateLabel": "Date",
+    "today": "Today",
+    "off": "Off",
+    "offLabel": "doctor not available",
+    "slotsLabel": "Times on {{date}}",
+    "placesLeft": "{{left}} of {{total}} left",
+    "full": "Full",
+    "currentSlot": "Current booking",
+    "slotsEmptyTitle": "No times left",
+    "slotsEmptyMessage": "All sessions on this day have passed. Try another date.",
+    "loginTitle": "Log in to book",
+    "loginBody": "Log in to book this time. You'll come straight back to the same slot.",
+    "confirmTitle": "Confirm appointment",
+    "doctor": "Doctor",
+    "hospital": "Hospital",
+    "date": "Date",
+    "time": "Time",
+    "places": "Places left",
+    "patientName": "Patient name",
+    "patientNameHint": "As it should appear at the hospital desk",
+    "patientNameError": "Enter at least 3 letters",
+    "confirm": "Confirm booking",
+    "chooseAnother": "Choose another time",
+    "successTitle": "Appointment booked",
+    "successMessage": "Show this serial number at the hospital desk.",
+    "serial": "Serial no.",
+    "addToCalendar": "Add to calendar",
+    "viewAppointments": "My appointments",
+    "done": "Done",
+    "calendarTitle": "Doctor appointment: {{doctor}}",
+    "calendarDescription": "Serial no. {{serial}}. Booked with DengueGuard BD.",
+    "errors": {
+      "SLOT_FULL": "This slot just filled up. Please choose another time.",
+      "DUPLICATE_BOOKING": "You have already booked this slot.",
+      "TIME_CONFLICT": "You already have an appointment at this time.",
+      "SLOT_IN_PAST": "This time has already passed. Please choose another.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "appointments": {
+    "title": "My appointments",
+    "subtitle": "Your medicine-doctor visits",
+    "loginMessage": "Log in to see and manage your appointments.",
+    "tabsLabel": "Appointments",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "status": {
+      "booked": "Booked",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "missed": "Missed"
+    },
+    "serial": "Serial no. {{serial}}",
+    "cancel": "Cancel",
+    "reschedule": "Reschedule",
+    "cancelTitle": "Cancel this appointment?",
+    "cancelBody": "Your place with {{doctor}} on {{date}} will be released.",
+    "keep": "Keep appointment",
+    "confirmCancel": "Cancel appointment",
+    "cancelled": "Appointment cancelled. Your place was released.",
+    "rescheduleTitle": "Reschedule appointment",
+    "current": "Current: {{date}}",
+    "pickNewTime": "Choose a new time. Your current place is kept until the new one is booked.",
+    "moveTo": "Move to {{date}}",
+    "confirmReschedule": "Choose a new time",
+    "rescheduled": "Appointment moved to {{date}}.",
+    "keptOld": "Your original appointment is unchanged.",
+    "emptyUpcomingTitle": "No upcoming appointments",
+    "emptyUpcomingMessage": "Book a medicine doctor at a hospital near you.",
+    "findHospital": "Find a hospital",
+    "emptyPastTitle": "No past appointments",
+    "emptyPastMessage": "Visits you have had will appear here."
+  },
+  "dev": {
+    "title": "UI kit",
+    "subtitle": "Every shared component, colour token and type style in one place.",
+    "devOnly": "Development only",
+    "colors": "Colour tokens",
+    "colorsHint": "Risk colours are always paired with text and an icon.",
+    "typography": "Typography",
+    "typePageTitle": "Page title",
+    "typeCardTitle": "Card title",
+    "typeBigNumber": "Big number",
+    "typeLabel": "Label",
+    "typeBody": "Body text for paragraphs and descriptions.",
+    "buttons": "Buttons",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "ghost": "Ghost",
+    "danger": "Danger",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "disabled": "Disabled",
+    "loadingButton": "Saving",
+    "iconOnly": "Icon only",
+    "pillsBadges": "Pills and badges",
+    "today": "Today",
+    "thisWeek": "This week",
+    "monthly": "Monthly",
+    "secondaryData": "Secondary",
+    "neutral": "Neutral",
+    "dark": "Dark",
+    "emergency": "Emergency",
+    "cards": "Cards",
+    "bedsAvailable": "Beds available",
+    "beds": "beds",
+    "updatedAgo": "Updated 20 min ago",
+    "forecast": "7-day forecast",
+    "forecastCaption": "Simulated index, Dhaka division",
+    "riskIndex": "Risk index",
+    "labs": "Labs nearby",
+    "labsUnit": "labs",
+    "within": "within 5 km",
+    "donors": "Platelet donors",
+    "donorsUnit": "available",
+    "darkCard": "Accent cards",
+    "darkCardBody": "Use one or two dark or lime cards per screen for emphasis.",
+    "skeletons": "Skeletons",
+    "states": "Empty and error states",
+    "noHospitals": "No hospitals found",
+    "noHospitalsMessage": "Try a different district or remove a filter.",
+    "clearFilters": "Clear filters",
+    "retryCount": "Retry pressed {{times}} times",
+    "overlays": "Modal and sheet",
+    "openModal": "Open modal",
+    "openSheet": "Open bottom sheet",
+    "openSideSheet": "Open side sheet",
+    "modalTitle": "Confirm appointment",
+    "modalBody": "Book Dr. Example (simulated) on Tuesday at 10:30?",
+    "sheetTitle": "More",
+    "sheetBody": "On mobile, extra navigation items open in this sheet.",
+    "form": "Form fields",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "e.g. Rahim Uddin",
+    "fullNameError": "Enter at least 3 characters",
+    "phone": "Mobile number",
+    "phoneHint": "11 digits, starts with 01",
+    "phoneError": "Enter a valid Bangladeshi mobile number",
+    "division": "Division",
+    "divisionError": "Choose a division",
+    "submit": "Submit",
+    "submitted": "Form is valid (nothing was sent).",
+    "divisions": {
+      "dhaka": "Dhaka",
+      "chattogram": "Chattogram",
+      "rajshahi": "Rajshahi",
+      "khulna": "Khulna",
+      "barishal": "Barishal",
+      "sylhet": "Sylhet",
+      "rangpur": "Rangpur",
+      "mymensingh": "Mymensingh"
+    },
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "email": "Email",
+    "fontPair": "Plus Jakarta Sans / Hind Siliguri",
+    "banglaSample": "ডেঙ্গু ঝুঁকির পূর্বাভাস ০১২৩৪৫৬৭৮৯"
+  },
+  "triage": {
+    "title": "Symptom checker",
+    "subtitle": "Answer a few questions to know what to do next",
+    "progress": "Question {{current}} of {{total}}",
+    "progressLabel": "Progress",
+    "back": "Back",
+    "next": "Next",
+    "noneNext": "None of these, next",
+    "seeResult": "See result",
+    "restart": "Start again",
+    "intro": {
+      "body": "This checker uses DGHS dengue guidance to suggest a next step. It cannot tell whether you have dengue.",
+      "point1": "If someone is very unwell, call 999 now instead of using this checker.",
+      "point2": "It takes about one minute. You can go back and change any answer.",
+      "understand": "I understand",
+      "guestNote": "You're not logged in, so your result won't be saved."
+    },
+    "last": {
+      "title": "Your last check",
+      "empty": "You haven't saved a check yet.",
+      "checkedOn": "Checked {{date}}"
+    },
+    "questions": {
+      "ageGroup": {
+        "title": "How old is the person who is sick?",
+        "hint": "Choose one."
+      },
+      "feverDays": {
+        "title": "How many days have they had a fever?",
+        "hint": "Count today as a day."
+      },
+      "symptoms": {
+        "title": "Do they have any of these?",
+        "hint": "Tick all that apply."
+      },
+      "warningSigns": {
+        "title": "Do they have any of these warning signs?",
+        "hint": "Tick all that apply. Any warning sign needs emergency care."
+      },
+      "riskFactors": {
+        "title": "Does either of these apply?",
+        "hint": "Tick all that apply."
+      }
+    },
+    "options": {
+      "ageGroup": {
+        "under5": "Under 5 years",
+        "child": "5 to 14 years",
+        "adult": "15 to 59 years",
+        "senior": "60 years or older"
+      },
+      "feverDays": {
+        "none": "No fever",
+        "oneToTwo": "1 to 2 days",
+        "threeToFive": "3 to 5 days",
+        "sixPlus": "6 days or more"
+      },
+      "symptoms": {
+        "headache": "Headache",
+        "eyePain": "Pain behind the eyes",
+        "bodyAche": "Body, joint or muscle ache",
+        "rash": "Skin rash",
+        "nausea": "Nausea"
+      },
+      "warningSigns": {
+        "bellyPain": "Severe belly pain",
+        "vomiting": "Repeated vomiting",
+        "bleeding": "Bleeding from gums or nose",
+        "bloodInVomitOrStool": "Blood in vomit or stool",
+        "drowsiness": "Drowsiness or restlessness",
+        "coldClammySkin": "Cold, clammy skin",
+        "lowUrine": "Very little urine"
+      },
+      "riskFactors": {
+        "pregnancy": "Pregnant",
+        "chronicIllness": "Long-term illness (diabetes, heart, kidney or liver disease)"
+      }
+    },
+    "result": {
+      "label": "Suggested next step",
+      "nextSteps": "What to do next",
+      "reportedSigns": "Warning signs you reported",
+      "monitor": {
+        "title": "Monitor at home",
+        "summary": "No warning signs now. Rest, drink plenty and check again if anything changes."
+      },
+      "doctor": {
+        "title": "Book a doctor",
+        "summary": "See a doctor within 24 hours to check for dengue and get the right test."
+      },
+      "emergency": {
+        "title": "Go to emergency now",
+        "summary": "A warning sign can mean severe dengue. Get to a hospital emergency now."
+      }
+    },
+    "steps": {
+      "fluids": "Drink fluids often: ORS, water, soup or coconut water.",
+      "paracetamol": "For fever or pain, take paracetamol only.",
+      "logDaily": "Write down temperature and fluids every day in the fever log.",
+      "recheck": "If a warning sign appears, check again or call 999.",
+      "within24h": "Book a medicine doctor within 24 hours.",
+      "test": "Ask the doctor about an NS1 or CBC blood test.",
+      "noNsaids": "Do not take ibuprofen, aspirin or other painkillers.",
+      "call999": "Call 999 if you need an ambulance.",
+      "goNow": "Go to the nearest hospital emergency now."
+    },
+    "links": {
+      "homeCare": "Home care guide",
+      "feverLog": "Open fever log",
+      "bookDoctor": "Book a doctor",
+      "appointments": "My appointments",
+      "emergency": "Open emergency help"
+    },
+    "saved": {
+      "guest": "Not saved. Log in to keep your result.",
+      "saving": "Saving your result…",
+      "done": "Saved to your account.",
+      "error": "Couldn't save your result."
+    }
+  },
+  "homeCare": {
+    "title": "Home care",
+    "subtitle": "How to care for a dengue patient at home",
+    "doNotTake": "Do not take",
+    "openEmergency": "Emergency help",
+    "checkSymptoms": "Check symptoms",
+    "source": "Source: DGHS / WHO",
+    "reviewedOn": "Reviewed on {{date}}",
+    "sections": {
+      "hydration": {
+        "title": "Hydration",
+        "intro": "Drinking enough is the most important home treatment. Sip often through the day, even when not thirsty.",
+        "items": {
+          "ors": "ORS (oral saline), made exactly as the packet says",
+          "water": "Clean drinking water",
+          "coconut": "Coconut water",
+          "soup": "Soup, dal water or rice water",
+          "juice": "Fresh fruit juice"
+        }
+      },
+      "fever": {
+        "title": "Fever relief",
+        "intro": "Use paracetamol only. It lowers fever and pain but does not cure dengue.",
+        "items": {
+          "paracetamol": "Paracetamol is the only safe medicine for dengue fever and pain.",
+          "dose": "Never take more than the pack says. Adults: no more than 4 g (8 × 500 mg) a day. Children: dose by weight, ask a doctor.",
+          "sponge": "Sponge with normal-temperature water to cool down.",
+          "rest": "Rest in bed under a mosquito net."
+        }
+      },
+      "avoid": {
+        "title": "Medicines to avoid",
+        "intro": "These painkillers can cause dangerous bleeding in dengue.",
+        "items": {
+          "ibuprofen": "Ibuprofen",
+          "aspirin": "Aspirin",
+          "otherNsaids": "Other NSAIDs such as diclofenac or naproxen",
+          "injections": "Injections, steroids or antibiotics unless a doctor prescribes them"
+        }
+      },
+      "warning": {
+        "title": "Warning signs: go to hospital",
+        "intro": "Go to a hospital emergency straight away if you see any of these, especially when the fever goes down.",
+        "items": {
+          "bellyPain": "Severe belly pain",
+          "vomiting": "Vomiting again and again",
+          "bleeding": "Bleeding from gums or nose",
+          "drowsiness": "Blood in vomit or stool, drowsiness or restlessness",
+          "coldSkin": "Cold, clammy hands and feet",
+          "lowUrine": "Very little or no urine for 4 to 6 hours"
+        }
+      },
+      "recovery": {
+        "title": "Recovery signs",
+        "intro": "Most people get better in about a week. Keep watching until all of these are true.",
+        "items": {
+          "noFever": "No fever for 2 days without paracetamol",
+          "appetite": "Appetite is coming back",
+          "urine": "Passing urine normally",
+          "energy": "Feeling stronger each day"
+        }
+      }
+    },
+    "checklist": {
+      "title": "Prevention checklist",
+      "progress": "{{done}} of {{total}} done",
+      "report": "Report a breeding site",
+      "saveError": "Couldn't save your ticks. Try again.",
+      "savedAccount": "Ticks are saved to your account.",
+      "savedDevice": "Ticks are saved on this device. Log in to save them to your account.",
+      "items": {
+        "standingWater": "Remove standing water around the home",
+        "coverContainers": "Cover water tanks, drums and buckets",
+        "scrubContainers": "Empty and scrub containers and flower-pot trays every week",
+        "clearDrains": "Clear roof gutters, drains and old tyres",
+        "nets": "Sleep under a mosquito net, also in the daytime",
+        "repellent": "Use mosquito repellent",
+        "sleeves": "Wear long sleeves and long trousers",
+        "screens": "Use window and door screens"
+      }
+    }
+  },
+  "feverLog": {
+    "title": "Fever log",
+    "subtitle": "Track temperature, fluids and warning signs each day",
+    "loginMessage": "Log in to keep a daily fever and fluid log.",
+    "warningBanner": "Warning sign logged. Check your symptoms now",
+    "checkSymptoms": "Check symptoms",
+    "emptyTitle": "No entries yet",
+    "emptyMessage": "Add today's temperature and fluids to start your log.",
+    "added": "Entry for {{date}} saved.",
+    "updated": "Entry for {{date}} updated.",
+    "deleted": "Entry for {{date}} deleted.",
+    "saveError": "Couldn't save the entry. Try again.",
+    "deleteError": "Couldn't delete the entry. Try again.",
+    "form": {
+      "title": "Add today's entry",
+      "editTitle": "Edit entry for {{date}}",
+      "cancelEdit": "Cancel",
+      "date": "Date",
+      "unit": "Temperature unit",
+      "temperature": "Temperature ({{unit}})",
+      "tempPlaceholderC": "e.g. 38.5",
+      "tempPlaceholderF": "e.g. 101.3",
+      "tempHint": "Between {{min}} and {{max}} {{unit}}",
+      "fluids": "Fluids today (glasses)",
+      "fluidsHint": "1 glass is about 250 ml",
+      "urine": "Urine",
+      "warningSigns": "Warning signs today",
+      "warningHint": "Tick any you noticed. Leave all unticked if none.",
+      "save": "Save entry",
+      "update": "Update entry"
+    },
+    "urine": {
+      "normal": "Normal",
+      "less": "Less than usual"
+    },
+    "errors": {
+      "dateRequired": "Choose a date",
+      "dateFuture": "The date can't be in the future",
+      "dateDuplicate": "You already logged this date. Edit that entry instead.",
+      "tempRequired": "Enter a temperature",
+      "tempRange": "Enter a temperature between {{min}} and {{max}} {{unit}}",
+      "fluidsRequired": "Enter how many glasses",
+      "fluidsRange": "Enter a whole number from 0 to {{max}}"
+    },
+    "charts": {
+      "temperature": "Temperature",
+      "tempLabel": "Temperature",
+      "feverLine": "Dashed line: fever ({{value}}{{unit}})",
+      "fluids": "Fluids",
+      "glasses": "Glasses",
+      "fluidsHint": "Glasses per day"
+    },
+    "list": {
+      "title": "Past entries",
+      "glasses_one": "{{value}} glass",
+      "glasses_other": "{{value}} glasses",
+      "edit": "Edit entry for {{date}}",
+      "delete": "Delete entry for {{date}}",
+      "confirmTitle": "Delete this entry?",
+      "confirmBody": "The entry for {{date}} will be removed from your log.",
+      "confirmDelete": "Delete"
+    }
+  },
+  "chatbot": {
+    "title": "Chatbot",
+    "botName": "DengueGuard Assistant",
+    "notDiagnosis": "Not a diagnosis",
+    "newChat": "New chat",
+    "welcomeTitle": "Ask me about dengue",
+    "welcomeBody": "Symptoms, medicines, fluids, tests, prevention, beds and risk near you. Type in Bangla or English.",
+    "suggestionsLabel": "Suggested questions",
+    "suggestions": {
+      "symptoms": "What are dengue symptoms?",
+      "avoid": "Which medicines should I avoid?",
+      "water": "How much water should I drink?",
+      "ns1": "Where can I get an NS1 test?",
+      "risk": "Which division has high risk today?",
+      "beds": "Find a hospital bed near me"
+    },
+    "logLabel": "Conversation",
+    "typing": "Assistant is typing…",
+    "inputLabel": "Your question",
+    "placeholder": "Type your question…",
+    "waiting": "Waiting for a reply…",
+    "send": "Send",
+    "you": "You said",
+    "copy": "Copy answer",
+    "copied": "Answer copied.",
+    "copyFailed": "Couldn't copy. Select the text instead.",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "sourcesLabel": "Sources",
+    "sources": {
+      "dghs": "DGHS guideline",
+      "who": "WHO dengue fact sheet"
+    },
+    "fallback": "I'm not sure about that. Please talk to a doctor.",
+    "fallbackSymptoms": "Symptom checker",
+    "fallbackHospital": "Find hospital",
+    "error": "I couldn't reply just now. Check your connection and try again.",
+    "intro": {
+      "hospitals": "Here are hospitals with free beds:",
+      "risk": "Here is today's dengue risk:",
+      "labs": "Here are labs that do dengue tests:",
+      "booking": "Here is the earliest free doctor time I found:"
+    },
+    "redFlag": {
+      "title": "This may be an emergency",
+      "body": "What you describe can be a warning sign of severe dengue. Don't wait: get care now.",
+      "mentioned": "You mentioned:",
+      "openEmergency": "Open Emergency help"
+    },
+    "redFlags": {
+      "bleeding": "Bleeding (gums, nose, vomit or stool)",
+      "bellyPain": "Severe belly pain",
+      "vomiting": "Repeated vomiting",
+      "drowsiness": "Drowsiness, restlessness or confusion",
+      "breathing": "Trouble breathing",
+      "coldSkin": "Cold, clammy skin",
+      "fainting": "Fainting",
+      "lowUrine": "Very little urine"
+    },
+    "tests": {
+      "ns1": "NS1",
+      "igm_igg": "IgM/IgG",
+      "cbc": "CBC"
+    },
+    "tools": {
+      "hospitalsTitle": "Free beds in {{division}}",
+      "allHospitals": "See all hospitals",
+      "noHospitals": "No hospitals found here",
+      "beds": "General beds free: {{general}} · ICU free: {{icu}}",
+      "riskTitle": "Division risk today",
+      "riskTopTitle": "Highest risk today",
+      "viewOnMap": "View on map",
+      "labsTitle": "Dengue tests in {{division}}",
+      "allLabs": "See all labs",
+      "noLabs": "No labs found here",
+      "testPrice": "{{test}} · ৳{{price}}",
+      "homeCollection": "Home sample collection",
+      "bookingTitle": "Doctor appointment",
+      "noSlots": "No free doctor times in the next 7 days here.",
+      "bookingNote": "Nothing is booked until you confirm.",
+      "bookThis": "Book this time",
+      "otherTimes": "Other times"
+    }
+  },
+  "timeline": {
+    "done": "done",
+    "current": "current step",
+    "upcoming": "not yet",
+    "failed": "stopped"
+  },
+  "donors": {
+    "title": "Donors",
+    "subtitle": "Find blood and platelet donors near you",
+    "tabsLabel": "Donor pages",
+    "tabs": {
+      "find": "Find donors",
+      "requests": "My requests",
+      "profile": "Donor profile",
+      "inbox": "Donor inbox"
+    },
+    "filtersLabel": "Donor filters",
+    "bloodGroup": "Blood group",
+    "anyGroup": "Any blood group",
+    "donationType": "Donation type",
+    "anyType": "Any type",
+    "types": {
+      "whole_blood": "Whole blood",
+      "platelets": "Platelets",
+      "both": "Whole blood and platelets"
+    },
+    "district": "District",
+    "availableNow": "Available now",
+    "emptyTitle": "No donors yet",
+    "emptyMessage": "No donors have registered in the app yet.",
+    "noMatchTitle": "No donors match",
+    "noMatchMessage": "Try another blood group or district, or turn off \"Available now\".",
+    "resultsLabel": "Donors",
+    "count_one": "{{total}} donor",
+    "count_other": "{{total}} donors",
+    "loginTitle": "Log in to send a request",
+    "loginBody": "Log in to request this donor. Their contact stays hidden until they accept.",
+    "cardLabel": "Donor, {{group}}, {{district}}",
+    "available": "Available",
+    "notAvailable": "Not available",
+    "lastActive": "Last active",
+    "lastActiveAgo": "Active {{time}}",
+    "phone": "Phone",
+    "phoneHidden": "hidden until accepted",
+    "requestButton": "Request",
+    "request": {
+      "title": "Request a {{group}} donor",
+      "privacy": "The donor sees your request and the hospital. You get their phone number only if they accept.",
+      "send": "Send request",
+      "patientGroup": "Patient blood group",
+      "units": "Units needed",
+      "hospital": "Hospital",
+      "hospitalPlaceholder": "Choose a hospital",
+      "neededBy": "Needed by",
+      "contact": "Your contact number",
+      "contactHint": "Shared with the donor only after they accept",
+      "note": "Note for the donor",
+      "sentTitle": "Request sent",
+      "sentBody": "We'll show the donor's contact in My requests as soon as they accept.",
+      "unavailable": "This donor is not available right now. Please choose another donor.",
+      "error": "Something went wrong. Please try again.",
+      "errors": {
+        "hospital": "Choose a hospital",
+        "units": "Enter a whole number from 1 to {{max}}",
+        "neededBy": "Choose when the blood is needed",
+        "neededByPast": "Choose a time in the future",
+        "neededByFar": "Choose a time within {{days}} days",
+        "phone": "Enter a valid mobile number (11 digits, starts with 01)",
+        "note": "Keep the note under 300 characters"
+      }
+    },
+    "myRequests": {
+      "title": "My requests",
+      "subtitle": "Requests you sent to donors",
+      "loginMessage": "Log in to see your donor requests.",
+      "emptyTitle": "No requests yet",
+      "emptyMessage": "Find a donor and send a request when someone needs blood or platelets.",
+      "cardLabel": "Request for {{group}} blood",
+      "toDonor": "{{group}} donor in {{district}}",
+      "details": "Patient {{group}} · {{units}} unit(s) · needed by {{time}}",
+      "donorContact": "Donor's contact",
+      "contactHidden": "The donor's contact appears here once they accept.",
+      "markFulfilled": "Mark as donated",
+      "fulfilledToast": "Marked as donated. Thank you!"
+    },
+    "status": {
+      "sent": "Sent",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "fulfilled": "Donated",
+      "expired": "Expired"
+    },
+    "timeline": {
+      "label": "Request status",
+      "waiting": "Waiting for the donor",
+      "outcome": "Donated or expired"
+    },
+    "profile": {
+      "title": "Donor profile",
+      "subtitle": "Become a blood or platelet donor and choose when you're available",
+      "loginMessage": "Log in to become a donor or update your donor profile.",
+      "staffTitle": "Not available for staff accounts",
+      "staffMessage": "Switch to a citizen account to register as a donor.",
+      "createTitle": "Become a donor",
+      "editTitle": "Your donor details",
+      "lastDonation": "Last donation date",
+      "lastDonationHint": "Leave empty if you have never donated",
+      "phone": "Mobile number",
+      "shareAfterAccept": "Share my contact only after I accept",
+      "shareAfterAcceptHint": "People who request you see a masked number until you accept their request.",
+      "save": "Save changes",
+      "become": "Become a donor",
+      "saved": "Donor profile saved.",
+      "welcome": "Thank you! You're now registered as a donor.",
+      "saveError": "Couldn't save. Please try again.",
+      "errors": {
+        "district": "Choose your district",
+        "phone": "Enter a valid mobile number (11 digits, starts with 01)",
+        "dateFuture": "The date can't be in the future"
+      }
+    },
+    "consent": {
+      "title": "Before you become a donor",
+      "points": {
+        "hidden": "Your phone number stays hidden. Others see only a masked number such as 01XXX-XXX-123.",
+        "accept": "Your contact is shared with a requester only after you accept their request.",
+        "availability": "You choose when you are available and can turn it off at any time.",
+        "stop": "You can decline any request, and report misuse."
+      },
+      "agree": "I agree",
+      "continue": "Continue"
+    },
+    "recovery": {
+      "again": "You can donate again on {{date}}",
+      "explain": "Your body needs time to recover after a donation, so availability stays off until then."
+    },
+    "availability": {
+      "title": "Availability",
+      "label": "Available to donate",
+      "on": "Available",
+      "off": "Not available",
+      "onHint": "People can send you requests.",
+      "offHint": "You won't get new requests until you turn this on."
+    },
+    "inbox": {
+      "title": "Donor inbox",
+      "subtitle": "Requests from people who need blood or platelets",
+      "loginMessage": "Log in to see requests sent to you.",
+      "notDonorTitle": "You're not a donor yet",
+      "notDonorMessage": "Become a donor to receive requests from people who need blood or platelets.",
+      "becomeDonor": "Become a donor",
+      "emptyTitle": "No requests yet",
+      "emptyMessage": "New requests will appear here.",
+      "cardLabel": "Request for {{group}} at {{hospital}}",
+      "details": "{{units}} unit(s) · needed by {{time}}",
+      "from": "From {{name}}",
+      "requesterContact": "Requester's contact",
+      "accept": "Accept",
+      "decline": "Decline",
+      "acceptedToast": "Request accepted. You can now call the requester.",
+      "declinedToast": "Request declined."
+    },
+    "eligibility": {
+      "title": "Can you donate?",
+      "body": "Please check before you accept.",
+      "check": "I feel well, haven't donated recently, and meet the donation rules.",
+      "confirm": "Accept request",
+      "recovering": "You are still in your recovery period after your last donation, so you can't accept requests yet."
+    },
+    "misuse": {
+      "button": "Report misuse",
+      "title": "Report misuse",
+      "body": "Tell us if this request looks fake, abusive or asks for money. Our team will review it.",
+      "reason": "Reason",
+      "reasonError": "Choose a reason",
+      "note": "What happened?",
+      "submit": "Send report",
+      "sent": "Thank you. Your report was sent for review.",
+      "reasons": {
+        "fake": "Looks fake",
+        "spam": "Spam or repeated requests",
+        "abusive": "Rude or abusive",
+        "payment": "Asked for money",
+        "other": "Something else"
+      }
+    }
+  },
+  "labs": {
+    "title": "Labs",
+    "subtitle": "Find labs for NS1, IgM/IgG and CBC tests",
+    "mapLabel": "Map of labs",
+    "guideTitle": "Which test?",
+    "guide": "NS1 is most useful in the first 1–5 days of fever; IgM/IgG after day 5. Ask a doctor which test you need.",
+    "filtersLabel": "Lab filters",
+    "district": "District",
+    "test": "Test",
+    "anyTest": "Any test",
+    "homeCollection": "Home sample collection",
+    "openNow": "Open now",
+    "emptyTitle": "No labs listed",
+    "emptyMessage": "Lab information is not available right now.",
+    "noMatchTitle": "No labs match",
+    "noMatchMessage": "Try another district or test, or remove a filter.",
+    "resultsLabel": "Labs",
+    "count_one": "{{total}} lab",
+    "count_other": "{{total}} labs",
+    "open24": "Open 24 hours",
+    "openBadge": "Open now",
+    "closedBadge": "Closed now",
+    "hours": "Hours: {{hours}}",
+    "testsCaption": "Tests and prices at {{name}}",
+    "price": "Price",
+    "priceOne": "৳{{price}}",
+    "priceRange": "৳{{min}}–{{max}}",
+    "asReported": "Prices as reported by the lab (simulated data).",
+    "updated": "Updated {{time}}"
+  },
+  "reports": {
+    "loginMessage": "Log in to report breeding sites and follow what happens next.",
+    "siteTypes": {
+      "standing_water": "Standing water",
+      "drain": "Blocked drain",
+      "tyres": "Old tyres",
+      "construction": "Construction site",
+      "other": "Other"
+    },
+    "status": {
+      "submitted": "Submitted",
+      "under_review": "Under review",
+      "action_taken": "Action taken",
+      "rejected": "Rejected",
+      "outcome": "Action taken or rejected"
+    },
+    "form": {
+      "title": "Report a breeding site",
+      "subtitle": "Show the city where mosquitoes are breeding",
+      "mapLabel": "Map: tap to place the pin",
+      "pin": "Reported location",
+      "locationTitle": "Location",
+      "locationHint": "Tap the map where the site is, or use your current location.",
+      "useMyLocation": "Use my location",
+      "picked": "Pin at {{lat}}, {{lng}}",
+      "notPicked": "No location chosen yet",
+      "locationDenied": "We couldn't get your location. Tap the map to place the pin instead.",
+      "detailsTitle": "Details",
+      "photo": "Photo",
+      "photoHint": "JPG or PNG, up to {{max}} MB",
+      "photoErrors": {
+        "type": "Choose a JPG or PNG photo",
+        "size": "This photo is larger than {{max}} MB. Choose a smaller one."
+      },
+      "preview": "Photo preview",
+      "removePhoto": "Remove photo",
+      "area": "Area or road name",
+      "areaPlaceholder": "e.g. Road 7, Dhanmondi",
+      "siteType": "What did you see?",
+      "note": "Note",
+      "submit": "Submit report",
+      "privacy": "Your name is not shown to the public. City teams see the photo, location and note.",
+      "saveError": "Couldn't send the report. Please try again.",
+      "errors": {
+        "location": "Choose the location on the map or use your location",
+        "area": "Enter the area or road name (at least 3 letters)",
+        "note": "Keep the note under 300 characters"
+      }
+    },
+    "success": {
+      "title": "Report sent",
+      "body": "Thank you for helping stop dengue. We'll update the status as the team reviews it.",
+      "reference": "Reference number",
+      "another": "Report another site"
+    },
+    "list": {
+      "title": "My reports",
+      "subtitle": "Breeding sites you reported and what happened next",
+      "new": "Report a site",
+      "emptyTitle": "No reports yet",
+      "emptyMessage": "Seen standing water or a blocked drain? Report it so the city can clear it.",
+      "photoAlt": "Photo of the site at {{area}}",
+      "noPhoto": "No photo",
+      "meta": "{{date}} · Ref. {{reference}}",
+      "timelineLabel": "Report status",
+      "statusLabel": "Status"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Manage your account, security, notifications and health record.",
+    "loginMessage": "Log in to view and edit your profile.",
+    "account": {
+      "title": "Account details",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "division": "Division",
+      "district": "District",
+      "language": "Language",
+      "save": "Save changes",
+      "saved": "Profile updated.",
+      "saveError": "Couldn't save your profile. Try again.",
+      "errors": {
+        "name": "Enter your name.",
+        "email": "Enter a valid email address.",
+        "phone": "Enter a valid Bangladeshi mobile number.",
+        "district": "Choose a district."
+      }
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "save": "Update password",
+      "saved": "Password updated.",
+      "wrong": "Current password is incorrect.",
+      "saveError": "Couldn't update your password. Try again.",
+      "errors": {
+        "current": "Enter your current password.",
+        "new": "Password must be at least 8 characters.",
+        "confirm": "Passwords do not match."
+      }
+    },
+    "notifications": {
+      "title": "Notification preferences",
+      "appointmentReminders": "Appointment reminders",
+      "appointmentRemindersHint": "Get reminded before upcoming appointments.",
+      "donorRequests": "Donor requests",
+      "donorRequestsHint": "Get notified when someone requests blood or platelets.",
+      "reportUpdates": "Breeding-site report updates",
+      "reportUpdatesHint": "Get notified when a report you filed changes status.",
+      "saveError": "Couldn't save your preferences. Try again."
+    },
+    "healthRecord": {
+      "title": "Health record",
+      "subtitle": "A summary of your symptom checks, fever log and prevention checklist.",
+      "staffNotice": "Health records are shown for citizen accounts, not staff accounts.",
+      "triage": {
+        "title": "Last symptom check",
+        "emptyTitle": "No symptom check yet",
+        "emptyMessage": "You haven't used the symptom checker yet.",
+        "cta": "Check symptoms"
+      },
+      "feverLog": {
+        "title": "Fever log",
+        "emptyTitle": "No fever log entries yet",
+        "emptyMessage": "Track your temperature and fluids while recovering at home.",
+        "latest": "Latest: {{date}} · {{temp}}°C",
+        "entryCount_one": "{{count}} entry logged",
+        "entryCount_other": "{{count}} entries logged",
+        "cta": "Open fever log"
+      },
+      "checklist": {
+        "title": "Prevention checklist",
+        "progress": "{{done}} / {{total}} done",
+        "cta": "Open home care guide"
+      }
+    }
+  },
+  "userMenu": {
+    "title": "Account",
+    "profile": "Open profile",
+    "demoRole": "Demo role",
+    "demoHint": "Development only. Each role is a separate test account, so you can try both sides of a flow (citizen and donor, staff and admin).",
+    "later": "Later phase",
+    "switched": "Demo role: {{role}}",
+    "switchError": "Couldn't switch the role. Try again.",
+    "logOut": "Log out (demo)",
+    "newSignup": "Hospital staff — new sign-up"
+  },
+  "staff": {
+    "nav": {
+      "hospitalOverview": "Overview",
+      "beds": "Beds",
+      "doctors": "Doctors",
+      "schedule": "Weekly schedule",
+      "slots": "Slot generator",
+      "appointments": "Today's appointments",
+      "labListing": "Lab listing",
+      "authorityOverview": "Overview",
+      "reports": "Breeding reports",
+      "tasks": "Prevention tasks",
+      "approvals": "Approvals",
+      "directories": "Directories",
+      "knowledge": "Knowledge sources",
+      "forecast": "Forecast",
+      "analytics": "Analytics",
+      "audit": "Audit trail"
+    },
+    "gate": {
+      "goHome": "Go to my home page",
+      "loginMessage": "Log in with a staff account to open this portal.",
+      "pendingTitle": "Waiting for admin approval",
+      "pendingMessage": "Your staff account was received. An administrator checks your ID document before you can use this portal. We'll let you know when it's approved.",
+      "rejectedTitle": "Sign-up not approved",
+      "rejectedMessage": "An administrator did not approve this staff account. Contact your organisation or the DengueGuard team.",
+      "wrongRoleTitle": "No access to this portal",
+      "wrongRoleMessage": "This portal is for: {{roles}}. In the demo, switch the role from the account menu."
+    },
+    "common": {
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "editNamed": "Edit {{name}}",
+      "deactivate": "Deactivate",
+      "deactivateNamed": "Deactivate {{name}}",
+      "activate": "Activate",
+      "all": "All",
+      "from": "From",
+      "to": "To"
+    },
+    "table": {
+      "actions": "Actions",
+      "pagination": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{pages}}"
+    },
+    "stepper": {
+      "decrease": "Decrease {{label}}",
+      "increase": "Increase {{label}}"
+    },
+    "export": {
+      "csv": "Export CSV",
+      "done": "Downloaded {{file}}"
+    },
+    "errors": {
+      "generic": "Couldn't save. Check your connection and try again.",
+      "NOT_FOUND": "This item no longer exists. Refresh the page.",
+      "INVALID_BEDS": "Bed numbers must be between 0 and the ward total.",
+      "INVALID_SCHEDULE": "Fix the time ranges: they must not overlap and must end after they start.",
+      "SLOT_OVERLAP": "Some slots overlap slots that are already published. Change the dates or times.",
+      "NO_SLOTS": "No slots fit the schedule in these dates.",
+      "INVALID_STATUS": "This change isn't allowed from the current status.",
+      "JOB_RUNNING": "A forecast run is already in progress.",
+      "OWN_ACCOUNT": "You can't deactivate your own account.",
+      "FORBIDDEN": "Your account can't do this."
+    },
+    "form": {
+      "errors": {
+        "required": "This is required.",
+        "tooShort": "This is too short.",
+        "tooLong": "This is too long.",
+        "phone": "Enter a valid phone number (digits only, 6–14).",
+        "url": "Enter a full web address starting with https://",
+        "date": "Choose a valid date.",
+        "number": "Enter a whole number.",
+        "priceOrder": "The highest price can't be lower than the lowest price.",
+        "timeOrder": "Each time range must end after it starts and must not overlap another.",
+        "dateOrder": "The end date can't be before the start date.",
+        "range": "Enter a number from 1 to 50.",
+        "tooManyDays": "Choose 14 days or fewer.",
+        "pastDate": "Choose today or a later date."
+      }
+    },
+    "hospital": {
+      "notFound": "We couldn't find your hospital.",
+      "overview": {
+        "title": "Hospital overview",
+        "subtitle": "Beds, appointments and the dengue forecast for planning.",
+        "generalBeds": "General beds free",
+        "icuBeds": "ICU beds free",
+        "ofTotal": "of {{total}} beds",
+        "updateBeds": "Update beds",
+        "todayAppointments": "Waiting today",
+        "waiting": "of {{total}} appointments",
+        "openAppointments": "Open today's list",
+        "forecastTitle": "{{division}} forecast",
+        "forecastCases": "{{value}} cases expected today"
+      }
+    },
+    "beds": {
+      "title": "Update beds",
+      "subtitle": "Tap − or + and save. Citizens see the new numbers straight away.",
+      "general": "General beds available",
+      "icu": "ICU beds available",
+      "ofTotal": "of {{total}}",
+      "save": "Save beds",
+      "saved": "Beds saved. Citizens now see the new numbers.",
+      "lastUpdated": "Last updated {{time}}",
+      "hint": "Update at least every 6 hours. Older numbers are marked \"possibly out of date\" for citizens.",
+      "errors": {
+        "notWhole": "Enter a whole number.",
+        "negative": "Can't be below 0.",
+        "overTotal": "Can't be more than {{total}}."
+      }
+    },
+    "doctors": {
+      "title": "Doctors",
+      "subtitle": "Add, edit or deactivate the doctors who take dengue appointments.",
+      "add": "Add doctor",
+      "addTitle": "Add a doctor",
+      "editTitle": "Edit doctor",
+      "listTitle": "Doctor list",
+      "emptyTitle": "No doctors yet",
+      "name": "Name",
+      "specialty": "Specialty",
+      "phone": "Phone",
+      "saved": "Doctor saved.",
+      "deactivateTitle": "Deactivate this doctor?",
+      "deactivateBody": "{{name}} will no longer get new appointments. Existing bookings stay.",
+      "deactivated": "{{name}} deactivated.",
+      "activated": "{{name}} is active again."
+    },
+    "schedule": {
+      "title": "Weekly schedule",
+      "subtitle": "Days and time ranges when each doctor sees patients.",
+      "cardTitle": "Schedule",
+      "doctor": "Doctor",
+      "off": "Day off",
+      "start": "{{day}} start time",
+      "end": "{{day}} end time",
+      "addRange": "Add time",
+      "addRangeFor": "Add time: {{day}}",
+      "removeRange": "Remove a time range on {{day}}",
+      "save": "Save schedule",
+      "saved": "Schedule saved for {{name}}."
+    },
+    "slots": {
+      "title": "Slot generator",
+      "subtitle": "Create appointment slots from a doctor's weekly schedule.",
+      "formTitle": "New slots",
+      "doctor": "Doctor",
+      "from": "From",
+      "to": "To",
+      "length": "Slot length",
+      "minutes": "{{value}} minutes",
+      "capacity": "Places per slot",
+      "preview": "Preview slots",
+      "previewTitle": "Preview: {{value}} slots",
+      "noneTitle": "No slots in these dates",
+      "noneMessage": "The doctor has no schedule on these days. Change the dates or the weekly schedule.",
+      "overlapError": "{{value}} slots overlap slots that are already published. They are marked below. Change the dates or times before publishing.",
+      "overlapLabel": "overlaps a published slot",
+      "publish": "Publish slots",
+      "published": "{{value}} slots published.",
+      "publishedTitle": "Upcoming published slots",
+      "publishedEmpty": "No upcoming slots published yet.",
+      "places": "{{booked}} of {{capacity}} booked"
+    },
+    "appointments": {
+      "title": "Today's appointments",
+      "listTitle": "Appointment list",
+      "emptyTitle": "No appointments today",
+      "emptyMessage": "New bookings for today will appear here.",
+      "serial": "Serial",
+      "patient": "Patient",
+      "time": "Time",
+      "doctor": "Doctor",
+      "complete": "Completed",
+      "completeNamed": "Mark serial {{serial}} completed",
+      "missed": "Missed",
+      "missedNamed": "Mark serial {{serial}} missed",
+      "missedTitle": "Mark as missed?",
+      "missedBody": "Serial {{serial}} ({{name}}) will be marked as missed. This can't be undone.",
+      "markedCompleted": "Serial {{serial}} marked completed.",
+      "markedMissed": "Serial {{serial}} marked missed."
+    },
+    "lab": {
+      "title": "Lab listing",
+      "subtitle": "Keep your tests, prices and hours up to date for citizens.",
+      "notFound": "We couldn't find your lab.",
+      "infoTitle": "Lab information",
+      "name": "Lab name (English)",
+      "nameBn": "Lab name (Bangla)",
+      "address": "Address",
+      "phone": "Phone",
+      "homeCollection": "Home sample collection",
+      "homeCollectionHint": "Citizens can filter for labs that collect samples at home.",
+      "hoursTitle": "Opening hours",
+      "hoursFor": "Hours on {{day}}",
+      "opens": "{{day}} opening time",
+      "closes": "{{day}} closing time",
+      "kind": {
+        "hours": "Open",
+        "allDay": "Open 24 hours",
+        "closed": "Closed"
+      },
+      "testsTitle": "Tests and prices (BDT)",
+      "offers": "We offer {{test}}",
+      "priceMin": "{{test}} lowest price",
+      "priceMax": "{{test}} highest price",
+      "oneTest": "Offer at least one test.",
+      "publish": "Publish listing",
+      "published": "Listing published. Citizens now see the update.",
+      "lastPublished": "Last published {{time}}",
+      "previewTitle": "How citizens will see it",
+      "previewHint": "Preview of {{name}} in the lab search, with today's hours."
+    },
+    "authority": {
+      "title": "Health authority dashboard",
+      "subtitle": "Today's dengue risk, breeding reports and prevention work.",
+      "highRisk": "High-risk divisions today",
+      "divisions": "divisions",
+      "newReports": "New breeding reports",
+      "toReview": "to review",
+      "openTasks": "Open tasks",
+      "overdueTasks": "Overdue tasks",
+      "tasksUnit": "tasks",
+      "alertsTitle": "Risk alerts",
+      "noAlertsTitle": "No risk alerts today",
+      "noAlertsMessage": "All divisions are at low risk in the latest forecast.",
+      "createTask": "Create task",
+      "createTaskFor": "Create task: {{division}}",
+      "defaultTaskTitle": "Prevention drive in {{division}}"
+    },
+    "reports": {
+      "title": "Breeding reports",
+      "subtitle": "Citizen reports of possible mosquito breeding sites.",
+      "filters": "Report filters",
+      "division": "Division",
+      "district": "District",
+      "mapLabel": "Map of breeding reports",
+      "tableTitle": "Reports ({{value}})",
+      "tableCaption": "Breeding reports",
+      "emptyTitle": "No reports yet",
+      "noMatch": "No reports match these filters",
+      "area": "Area",
+      "reference": "Reference",
+      "date": "Reported",
+      "siteType": "Site type",
+      "location": "Location",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "citizenNote": "Citizen's note",
+      "statusNote": "Authority note",
+      "open": "Open",
+      "openNamed": "Open report {{area}}",
+      "newStatus": "New status",
+      "note": "Note to the citizen",
+      "noteHint": "Required when rejecting a report.",
+      "saveStatus": "Save status",
+      "statusSaved": "{{reference}} is now: {{status}}",
+      "closed": "This report is closed. No further status changes.",
+      "reject": "Reject report",
+      "rejectTitle": "Reject this report?",
+      "rejectBody": "The citizen will see that the report for {{area}} was rejected, with your note."
+    },
+    "tasks": {
+      "title": "Prevention tasks",
+      "subtitle": "Plan and track field work. Tasks past their due date move to Overdue.",
+      "new": "New task",
+      "newTitle": "New prevention task",
+      "taskTitle": "Title",
+      "area": "Area",
+      "division": "Division",
+      "team": "Assigned team",
+      "dueDate": "Due date",
+      "linkedReport": "Linked report",
+      "noReport": "No linked report",
+      "create": "Create task",
+      "created": "Task created: {{title}}",
+      "emptyTitle": "No tasks yet",
+      "emptyMessage": "Create a task from a risk alert or with New task.",
+      "columnEmpty": "No tasks",
+      "due": "Due {{date}}",
+      "columns": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "overdue": "Overdue"
+      },
+      "moves": {
+        "open": "Reopen",
+        "in_progress": "Start",
+        "completed": "Complete",
+        "cancelled": "Cancel task"
+      },
+      "moveNamed": "{{action}}: {{title}}",
+      "moved": "{{title}} moved to {{column}}.",
+      "cancelTitle": "Cancel this task?",
+      "cancelBody": "\"{{title}}\" will move to Cancelled. You can reopen it later."
+    },
+    "approvals": {
+      "title": "Pending approvals",
+      "subtitle": "Check staff sign-ups before they can use a portal.",
+      "pendingTitle": "Waiting for a decision",
+      "noPending": "No sign-ups are waiting.",
+      "decidedTitle": "Recent decisions",
+      "emptyTitle": "No sign-up requests",
+      "name": "Name",
+      "role": "Role",
+      "organisation": "Organisation",
+      "idDocument": "ID document",
+      "submitted": "Submitted",
+      "approve": "Approve",
+      "approveNamed": "Approve {{name}}",
+      "approved": "{{name}} approved. They can now use their portal.",
+      "reject": "Reject",
+      "rejectNamed": "Reject {{name}}",
+      "rejectTitle": "Reject {{name}}?",
+      "rejectBody": "Tell the applicant why. They will see this reason.",
+      "reason": "Reason",
+      "rejected": "{{name}} rejected.",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "directories": {
+      "title": "Directories",
+      "subtitle": "Hospitals, labs, users and donors in the system.",
+      "kindLabel": "Directory",
+      "kinds": {
+        "hospital": "Hospitals",
+        "lab": "Labs",
+        "user": "Users",
+        "donor": "Donors"
+      },
+      "detail": {
+        "hospital": "Type",
+        "lab": "Type",
+        "user": "Role",
+        "donor": "Blood group"
+      },
+      "types": {
+        "government": "Government",
+        "private": "Private"
+      },
+      "filters": "Directory filters",
+      "searchPlaceholder": "Name or phone",
+      "division": "Division",
+      "role": "Role",
+      "name": "Name",
+      "nameEn": "Name (English)",
+      "nameBn": "Name (Bangla)",
+      "phone": "Phone",
+      "count": "{{value}} results",
+      "tableCaption": "{{kind}} directory",
+      "emptyTitle": "Nothing in this directory yet",
+      "noMatch": "Nothing matches these filters",
+      "editTitle": "Edit {{name}}",
+      "donorPhoneHint": "Donor phones are hidden in the directory. Enter the new number.",
+      "saved": "{{name}} saved.",
+      "deactivateTitle": "Deactivate?",
+      "deactivateBody": "{{name}} will be hidden from citizens until it is activated again.",
+      "deactivated": "{{name}} deactivated.",
+      "activated": "{{name}} activated."
+    },
+    "knowledge": {
+      "title": "Knowledge sources",
+      "subtitle": "Documents the chatbot answers from. Review them regularly.",
+      "listTitle": "Sources",
+      "emptyTitle": "No sources",
+      "emptyMessage": "Add the DGHS and WHO guidance the chatbot should use.",
+      "add": "Add source",
+      "addTitle": "Add a source",
+      "editTitle": "Edit source",
+      "sourceTitle": "Title",
+      "publisher": "Publisher",
+      "url": "Web address",
+      "reviewedOn": "Last reviewed",
+      "saved": "Source saved.",
+      "remove": "Remove",
+      "removeNamed": "Remove {{name}}",
+      "removeTitle": "Remove this source?",
+      "removeBody": "The chatbot will stop using \"{{name}}\".",
+      "removed": "Removed {{name}}."
+    },
+    "forecast": {
+      "title": "Forecast model",
+      "subtitle": "Run the 7-day dengue forecast and see recent runs.",
+      "runTitle": "Run the forecast",
+      "lastUpdated": "Forecast last updated {{time}}",
+      "runNow": "Run forecast now",
+      "running": "Running… {{value}}%",
+      "progress": "Forecast run progress",
+      "finished": "Forecast updated. The new time shows everywhere.",
+      "hint": "The model also runs every day at 06:00 (simulated).",
+      "historyTitle": "Last 5 runs",
+      "emptyTitle": "No runs yet",
+      "started": "Started",
+      "triggeredBy": "Started by",
+      "scheduler": "Daily schedule",
+      "status": {
+        "running": "Running",
+        "succeeded": "Succeeded",
+        "failed": "Failed"
+      }
+    },
+    "analytics": {
+      "title": "Analytics",
+      "subtitle": "How DengueGuard is being used.",
+      "emptyTitle": "No analytics yet",
+      "users": "Users",
+      "accounts": "accounts",
+      "appointments7": "Appointments",
+      "last7": "last 7 days",
+      "openReports": "Open reports",
+      "reportsUnit": "reports",
+      "redFlags7": "Red-flag alerts",
+      "usersByRole": "Users by role",
+      "appointmentsPerDay": "Appointments per day",
+      "reportsByStatus": "Reports by status",
+      "chatPerDay": "Chatbot questions per day",
+      "redFlagsPerDay": "Red-flag alerts per day"
+    },
+    "audit": {
+      "title": "Audit trail",
+      "subtitle": "Every staff and admin action, newest first.",
+      "listTitle": "Actions",
+      "filters": "Audit filters",
+      "searchPlaceholder": "Person, action or target",
+      "emptyTitle": "No actions logged yet",
+      "emptyMessage": "Staff and admin actions will appear here.",
+      "noMatch": "No actions match these filters",
+      "who": "Who",
+      "role": "Role",
+      "action": "Action",
+      "target": "Target",
+      "time": "Time",
+      "actions": {
+        "beds_update": "Updated beds",
+        "doctor_create": "Added a doctor",
+        "doctor_update": "Edited a doctor",
+        "doctor_deactivate": "Deactivated a doctor",
+        "doctor_activate": "Activated a doctor",
+        "schedule_update": "Changed a schedule",
+        "slots_publish": "Published slots",
+        "appointment_completed": "Marked appointment completed",
+        "appointment_missed": "Marked appointment missed",
+        "lab_publish": "Published lab listing",
+        "report_status": "Changed report status",
+        "task_create": "Created a task",
+        "task_move": "Moved a task",
+        "signup_approve": "Approved a sign-up",
+        "signup_reject": "Rejected a sign-up",
+        "hospital_update": "Edited a hospital",
+        "hospital_deactivate": "Deactivated a hospital",
+        "hospital_activate": "Activated a hospital",
+        "lab_update": "Edited a lab",
+        "lab_deactivate": "Deactivated a lab",
+        "lab_activate": "Activated a lab",
+        "user_update": "Edited a user",
+        "user_deactivate": "Deactivated a user",
+        "user_activate": "Activated a user",
+        "donor_update": "Edited a donor",
+        "donor_deactivate": "Deactivated a donor",
+        "donor_activate": "Activated a donor",
+        "source_create": "Added a knowledge source",
+        "source_update": "Edited a knowledge source",
+        "source_delete": "Removed a knowledge source",
+        "forecast_run": "Ran the forecast",
+        "export_csv": "Exported CSV"
+      }
+    }
+  },
+  "offline": {
+    "banner": "You are offline. Saved data is shown; changes may not reach the server.",
+    "bannerLink": "Offline help",
+    "title": "Offline help",
+    "subtitle": "You are offline. Emergency calls still work.",
+    "subtitleOnline": "What you can still use when there is no internet.",
+    "callHint": "Phone calls do not need internet. Call now if someone has warning signs.",
+    "lastSeenTitle": "Last-seen dengue risk",
+    "forecastFrom": "Forecast from {{time}}",
+    "cases": "{{value}} cases expected",
+    "lastSeenHint": "Saved on this device the last time you were online. It may be out of date.",
+    "noDataTitle": "No saved risk data yet",
+    "noDataMessage": "Open the dashboard or risk map once while online to save it on this device.",
+    "install": "Install app",
+    "installShort": "Install",
+    "installed": "DengueGuard BD was added to your device.",
+    "pageErrorTitle": "This page didn't load",
+    "pageErrorOffline": "You are offline and this page isn't saved on the device yet. Reconnect and try again."
+  }
+}

@@ -1,0 +1,3490 @@
+{
+  "protocol": {
+    "train_targets": [
+      "2021-01-01",
+      "2023-12-01"
+    ],
+    "test_year": 2024,
+    "holdout_year": 2025,
+    "cv_validation_years": [
+      2022,
+      2023
+    ],
+    "target": "cases in month t+1 (one month ahead), modelled on log1p scale",
+    "risk_thresholds": "per-division P50/P80 of training-period monthly cases"
+  },
+  "selection": {
+    "chosen": "ridge",
+    "candidates": {
+      "ridge": {
+        "params": {
+          "alpha": 10.0
+        },
+        "cv_rmse_log1p": 1.2223968963882759,
+        "cv_folds": [
+          1.3919382871169308,
+          1.0528555056596207
+        ],
+        "n_candidates": 4
+      },
+      "random_forest": {
+        "params": {
+          "max_depth": null,
+          "min_samples_leaf": 1,
+          "max_features": 0.5
+        },
+        "cv_rmse_log1p": 1.3138871890662713,
+        "cv_folds": [
+          1.374020788477609,
+          1.2537535896549339
+        ],
+        "n_candidates": 18
+      },
+      "gradient_boosting": {
+        "params": {
+          "n_estimators": 200,
+          "learning_rate": 0.1,
+          "max_depth": 2,
+          "subsample": 0.8
+        },
+        "cv_rmse_log1p": 1.3153399168810638,
+        "cv_folds": [
+          1.4735394055276358,
+          1.157140428234492
+        ],
+        "n_candidates": 8
+      }
+    }
+  },
+  "thresholds_train_only": {
+    "barishal": {
+      "medium_min": 27.0,
+      "high_min": 830.4000000000002
+    },
+    "chattogram": {
+      "medium_min": 47.0,
+      "high_min": 1177.2
+    },
+    "dhaka": {
+      "medium_min": 150.5,
+      "high_min": 4624.000000000001
+    },
+    "khulna": {
+      "medium_min": 7.5,
+      "high_min": 463.20000000000033
+    },
+    "mymensingh": {
+      "medium_min": 9.5,
+      "high_min": 275.80000000000007
+    },
+    "rajshahi": {
+      "medium_min": 2.5,
+      "high_min": 477.4000000000002
+    },
+    "rangpur": {
+      "medium_min": 2.0,
+      "high_min": 143.4
+    },
+    "sylhet": {
+      "medium_min": 1.0,
+      "high_min": 56.00000000000001
+    }
+  },
+  "test_2024": {
+    "split": "test_2024",
+    "n_rows": 96,
+    "target_range": [
+      "2024-01-01",
+      "2024-12-01"
+    ],
+    "overall": {
+      "ridge": {
+        "mae": 327.68676117857507,
+        "rmse": 900.7500348950745,
+        "r2": 0.8983564516864163,
+        "mape_nonzero_pct": 92.77426639075131,
+        "wape_pct": 31.068945870840288,
+        "rmse_log1p": 0.9833622260794204,
+        "n": 96
+      },
+      "persistence": {
+        "mae": 650.6354166666666,
+        "rmse": 1757.8148811094984,
+        "r2": 0.6129050408491714,
+        "mape_nonzero_pct": 199.16487237970543,
+        "wape_pct": 61.688658001817245,
+        "rmse_log1p": 1.3656397899660437,
+        "n": 96
+      },
+      "seasonal_naive": {
+        "mae": 2386.9270833333335,
+        "rmse": 6550.919750150864,
+        "r2": -4.376204758474556,
+        "mape_nonzero_pct": 644.6755572919745,
+        "wape_pct": 226.31157903053767,
+        "rmse_log1p": 1.8899652172068708,
+        "n": 96
+      }
+    },
+    "risk_class": {
+      "ridge": {
+        "accuracy": 0.71875,
+        "macro_f1": 0.6696428571428571,
+        "per_class": {
+          "low": {
+            "precision": 0.3684210526315789,
+            "recall": 0.5384615384615384,
+            "f1": 0.4375,
+            "support": 13
+          },
+          "medium": {
+            "precision": 0.78,
+            "recall": 0.7222222222222222,
+            "f1": 0.75,
+            "support": 54
+          },
+          "high": {
+            "precision": 0.8518518518518519,
+            "recall": 0.7931034482758621,
+            "f1": 0.8214285714285714,
+            "support": 29
+          }
+        },
+        "high_risk_recall": 0.7931034482758621,
+        "confusion_matrix": {
+          "labels": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "matrix": [
+            [
+              7,
+              5,
+              1
+            ],
+            [
+              12,
+              39,
+              3
+            ],
+            [
+              0,
+              6,
+              23
+            ]
+          ]
+        }
+      },
+      "persistence": {
+        "accuracy": 0.6458333333333334,
+        "macro_f1": 0.5703818331728993,
+        "per_class": {
+          "low": {
+            "precision": 0.3076923076923077,
+            "recall": 0.3076923076923077,
+            "f1": 0.3076923076923077,
+            "support": 13
+          },
+          "medium": {
+            "precision": 0.6981132075471698,
+            "recall": 0.6851851851851852,
+            "f1": 0.6915887850467289,
+            "support": 54
+          },
+          "high": {
+            "precision": 0.7,
+            "recall": 0.7241379310344828,
+            "f1": 0.711864406779661,
+            "support": 29
+          }
+        },
+        "high_risk_recall": 0.7241379310344828,
+        "confusion_matrix": {
+          "labels": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "matrix": [
+            [
+              4,
+              8,
+              1
+            ],
+            [
+              9,
+              37,
+              8
+            ],
+            [
+              0,
+              8,
+              21
+            ]
+          ]
+        }
+      },
+      "seasonal_naive": {
+        "accuracy": 0.6041666666666666,
+        "macro_f1": 0.5807070707070707,
+        "per_class": {
+          "low": {
+            "precision": 0.3333333333333333,
+            "recall": 0.6923076923076923,
+            "f1": 0.45,
+            "support": 13
+          },
+          "medium": {
+            "precision": 0.9130434782608695,
+            "recall": 0.3888888888888889,
+            "f1": 0.5454545454545454,
+            "support": 54
+          },
+          "high": {
+            "precision": 0.6086956521739131,
+            "recall": 0.9655172413793104,
+            "f1": 0.7466666666666667,
+            "support": 29
+          }
+        },
+        "high_risk_recall": 0.9655172413793104,
+        "confusion_matrix": {
+          "labels": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "matrix": [
+            [
+              9,
+              1,
+              3
+            ],
+            [
+              18,
+              21,
+              15
+            ],
+            [
+              0,
+              1,
+              28
+            ]
+          ]
+        }
+      }
+    },
+    "per_division": {
+      "barishal": {
+        "ridge": {
+          "mae": 271.9332364222068,
+          "rmse": 473.234484256003,
+          "r2": 0.7316225698367953,
+          "mape_nonzero_pct": 49.80803121030355,
+          "wape_pct": 37.1959288392395,
+          "rmse_log1p": 0.6095776626847765,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 445.5833333333333,
+          "rmse": 698.7944976886981,
+          "r2": 0.4148163604367139,
+          "mape_nonzero_pct": 118.07850370062371,
+          "wape_pct": 60.94836429955546,
+          "rmse_log1p": 0.9250959276425854,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 2498.9166666666665,
+          "rmse": 4175.922123715112,
+          "r2": -19.897676612105563,
+          "mape_nonzero_pct": 361.69586040878187,
+          "wape_pct": 341.8100991679015,
+          "rmse_log1p": 1.518845191679273,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.5833333333333334,
+            "macro_f1": 0.4551282051282051,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.8,
+                "recall": 0.5,
+                "f1": 0.6153846153846154,
+                "support": 8
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.8333333333333334,
+            "macro_f1": 0.5416666666666666,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.875,
+                "recall": 0.875,
+                "f1": 0.875,
+                "support": 8
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.48888888888888893,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6666666666666666,
+                "support": 8
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "chattogram": {
+        "ridge": {
+          "mae": 266.25984653488104,
+          "rmse": 433.4771724576687,
+          "r2": 0.9057183299211382,
+          "mape_nonzero_pct": 32.662439912967464,
+          "wape_pct": 20.620317253427377,
+          "rmse_log1p": 0.507676651404006,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 681.3333333333334,
+          "rmse": 969.7310623741685,
+          "r2": 0.5281571075508111,
+          "mape_nonzero_pct": 86.4815179186451,
+          "wape_pct": 52.76540819619232,
+          "rmse_log1p": 0.8184858527567133,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 2649.75,
+          "rmse": 4411.058423628809,
+          "r2": -8.762935568648272,
+          "mape_nonzero_pct": 172.75438006941698,
+          "wape_pct": 205.2081316553727,
+          "rmse_log1p": 1.2421119270902803,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.8333333333333334,
+            "macro_f1": 0.582010582010582,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571428571428571,
+                "support": 8
+              },
+              "high": {
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.8888888888888888,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  6,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.75,
+            "macro_f1": 0.48888888888888893,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.8571428571428571,
+                "recall": 0.75,
+                "f1": 0.8,
+                "support": 8
+              },
+              "high": {
+                "precision": 0.6,
+                "recall": 0.75,
+                "f1": 0.6666666666666666,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  6,
+                  2
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.5833333333333334,
+            "macro_f1": 0.4484848484848485,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.375,
+                "f1": 0.5454545454545454,
+                "support": 8
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "dhaka": {
+        "ridge": {
+          "mae": 1335.403699350274,
+          "rmse": 2313.8910737751276,
+          "r2": 0.87094474255715,
+          "mape_nonzero_pct": 49.43527846040753,
+          "wape_pct": 27.573419812108828,
+          "rmse_log1p": 0.5033810504541216,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 2818.5833333333335,
+          "rmse": 4682.226954131976,
+          "r2": 0.4715610736420963,
+          "mape_nonzero_pct": 124.48523139421506,
+          "wape_pct": 58.19811759037803,
+          "rmse_log1p": 0.9672146435013304,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 10340.25,
+          "rmse": 17180.258435677464,
+          "r2": -6.11457996408028,
+          "mape_nonzero_pct": 415.24269696610645,
+          "wape_pct": 213.50551473751227,
+          "rmse_log1p": 1.4986771321975014,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.75,
+            "macro_f1": 0.7053872053872053,
+            "per_class": {
+              "low": {
+                "precision": 0.3333333333333333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.5714285714285714,
+                "f1": 0.7272727272727273,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.8888888888888888,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.75,
+            "macro_f1": 0.5523809523809523,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.75,
+                "recall": 0.8571428571428571,
+                "f1": 0.8,
+                "support": 7
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571428571428571,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.5,
+            "macro_f1": 0.5,
+            "per_class": {
+              "low": {
+                "precision": 0.3333333333333333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.6666666666666666,
+                "recall": 0.2857142857142857,
+                "f1": 0.4,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.5,
+                "recall": 0.75,
+                "f1": 0.6,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  2,
+                  3
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "khulna": {
+        "ridge": {
+          "mae": 350.1254688185727,
+          "rmse": 705.1032801960138,
+          "r2": 0.6520282109245245,
+          "mape_nonzero_pct": 54.65191471962888,
+          "wape_pct": 42.06132371431447,
+          "rmse_log1p": 0.5904101385787381,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 636.0,
+          "rmse": 1005.1724561818567,
+          "r2": 0.2928366818051884,
+          "mape_nonzero_pct": 311.8007965085813,
+          "wape_pct": 76.40404444889379,
+          "rmse_log1p": 1.3627194945930878,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 1449.25,
+          "rmse": 2614.3167208023337,
+          "r2": -3.783601210871111,
+          "mape_nonzero_pct": 163.01562678504695,
+          "wape_pct": 174.10151166282913,
+          "rmse_log1p": 1.0675297428952009,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.75,
+            "macro_f1": 0.5527065527065527,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.7142857142857143,
+                "recall": 0.8333333333333334,
+                "f1": 0.7692307692307693,
+                "support": 6
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8888888888888888,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.8,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  4
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.48888888888888893,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.6666666666666666,
+                "recall": 0.6666666666666666,
+                "f1": 0.6666666666666666,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.8,
+                "recall": 0.8,
+                "f1": 0.8,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.8,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  4
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.75,
+            "macro_f1": 0.6888888888888888,
+            "per_class": {
+              "low": {
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "support": 1
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6666666666666666,
+                "support": 6
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "mymensingh": {
+        "ridge": {
+          "mae": 118.54742699419728,
+          "rmse": 259.10430563090387,
+          "r2": 0.5768308005214503,
+          "mape_nonzero_pct": 75.73859164552063,
+          "wape_pct": 43.852315780837465,
+          "rmse_log1p": 0.7656436801187482,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 199.91666666666666,
+          "rmse": 330.3007467949979,
+          "r2": 0.31232394662124596,
+          "mape_nonzero_pct": 202.5972560764459,
+          "wape_pct": 73.95191122071517,
+          "rmse_log1p": 1.1456379117493003,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 552.4166666666666,
+          "rmse": 924.563545679798,
+          "r2": -4.388133179347178,
+          "mape_nonzero_pct": 541.7406584629329,
+          "wape_pct": 204.34648581997533,
+          "rmse_log1p": 1.6908201286817715,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.9166666666666666,
+            "macro_f1": 0.903030303030303,
+            "per_class": {
+              "low": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 2
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.8333333333333334,
+                "f1": 0.9090909090909091,
+                "support": 6
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.6388888888888888,
+            "per_class": {
+              "low": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              },
+              "medium": {
+                "precision": 0.6666666666666666,
+                "recall": 0.6666666666666666,
+                "f1": 0.6666666666666666,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.6555555555555556,
+            "per_class": {
+              "low": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 2
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.3333333333333333,
+                "f1": 0.5,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "rajshahi": {
+        "ridge": {
+          "mae": 195.1266201791992,
+          "rmse": 381.77790903014545,
+          "r2": 0.45602786546185536,
+          "mape_nonzero_pct": 127.44228863975648,
+          "wape_pct": 59.610983761466144,
+          "rmse_log1p": 0.9579098975249097,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 292.0833333333333,
+          "rmse": 465.6594785892369,
+          "r2": 0.1907327635360716,
+          "mape_nonzero_pct": 389.9709757404404,
+          "wape_pct": 89.23116089613035,
+          "rmse_log1p": 1.518039327819954,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 1070.5,
+          "rmse": 1740.7064657776164,
+          "r2": -10.308529832664385,
+          "mape_nonzero_pct": 1102.2635497096023,
+          "wape_pct": 327.0366598778004,
+          "rmse_log1p": 2.142804112734688,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.47222222222222215,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.6666666666666666,
+                "recall": 0.8571428571428571,
+                "f1": 0.75,
+                "support": 7
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6666666666666666,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.5,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.48809523809523814,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.7142857142857143,
+                "recall": 0.7142857142857143,
+                "f1": 0.7142857142857143,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.5833333333333334,
+            "macro_f1": 0.5481481481481482,
+            "per_class": {
+              "low": {
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "support": 1
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.2857142857142857,
+                "f1": 0.4444444444444444,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "rangpur": {
+        "ridge": {
+          "mae": 65.362452078363,
+          "rmse": 117.79567731879276,
+          "r2": 0.6579873439396031,
+          "mape_nonzero_pct": 210.4815034584719,
+          "wape_pct": 52.11624085982432,
+          "rmse_log1p": 0.9389943428629276,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 105.66666666666667,
+          "rmse": 169.57201026899065,
+          "r2": 0.2912520636366047,
+          "mape_nonzero_pct": 192.68735782778273,
+          "wape_pct": 84.25249169435216,
+          "rmse_log1p": 1.5201667719677228,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 396.5,
+          "rmse": 698.9502843550463,
+          "r2": -11.041373892012219,
+          "mape_nonzero_pct": 1828.0263697099133,
+          "wape_pct": 316.1461794019933,
+          "rmse_log1p": 2.114410335231162,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.8333333333333334,
+            "macro_f1": 0.8301587301587302,
+            "per_class": {
+              "low": {
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571428571428571,
+                "support": 4
+              },
+              "medium": {
+                "precision": 0.7142857142857143,
+                "recall": 1.0,
+                "f1": 0.8333333333333334,
+                "support": 5
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.6666666666666666,
+                "f1": 0.8,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 0.6666666666666666,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  3,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.4166666666666667,
+            "macro_f1": 0.43121693121693117,
+            "per_class": {
+              "low": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 4
+              },
+              "medium": {
+                "precision": 0.25,
+                "recall": 0.2,
+                "f1": 0.2222222222222222,
+                "support": 5
+              },
+              "high": {
+                "precision": 0.5,
+                "recall": 0.6666666666666666,
+                "f1": 0.5714285714285714,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 0.6666666666666666,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  1,
+                  2
+                ],
+                [
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.5833333333333334,
+            "macro_f1": 0.5674603174603173,
+            "per_class": {
+              "low": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              },
+              "medium": {
+                "precision": 0.5,
+                "recall": 0.2,
+                "f1": 0.2857142857142857,
+                "support": 5
+              },
+              "high": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  3,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  3
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "sylhet": {
+        "ridge": {
+          "mae": 18.735339050905992,
+          "rmse": 30.39564315152561,
+          "r2": 0.20401044846706295,
+          "mape_nonzero_pct": 181.28739605652083,
+          "wape_pct": 111.85277045317011,
+          "rmse_log1p": 2.0295814903350298,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 25.916666666666668,
+          "rmse": 47.96092159247985,
+          "r2": -0.9817995799903074,
+          "mape_nonzero_pct": 150.43388429752068,
+          "wape_pct": 154.726368159204,
+          "rmse_log1p": 2.1618763825012404,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 137.83333333333334,
+          "rmse": 226.4828911860673,
+          "r2": -43.19320445856443,
+          "mape_nonzero_pct": 684.5790472422484,
+          "wape_pct": 822.8855721393036,
+          "rmse_log1p": 3.069063258541477,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.4166666666666667,
+            "macro_f1": 0.2738095238095238,
+            "per_class": {
+              "low": {
+                "precision": 0.25,
+                "recall": 0.25,
+                "f1": 0.25,
+                "support": 4
+              },
+              "medium": {
+                "precision": 0.5714285714285714,
+                "recall": 0.5714285714285714,
+                "f1": 0.5714285714285714,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              }
+            },
+            "high_risk_recall": 0.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.4166666666666667,
+            "macro_f1": 0.2738095238095238,
+            "per_class": {
+              "low": {
+                "precision": 0.25,
+                "recall": 0.25,
+                "f1": 0.25,
+                "support": 4
+              },
+              "medium": {
+                "precision": 0.5714285714285714,
+                "recall": 0.5714285714285714,
+                "f1": 0.5714285714285714,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              }
+            },
+            "high_risk_recall": 0.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.5,
+            "macro_f1": 0.44877344877344877,
+            "per_class": {
+              "low": {
+                "precision": 0.3333333333333333,
+                "recall": 0.25,
+                "f1": 0.2857142857142857,
+                "support": 4
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.5714285714285714,
+                "f1": 0.7272727272727273,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.2,
+                "recall": 1.0,
+                "f1": 0.3333333333333333,
+                "support": 1
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  0,
+                  3
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "beats_baselines": {
+      "divisions_won": 8,
+      "divisions_total": 8,
+      "won": [
+        "barishal",
+        "chattogram",
+        "dhaka",
+        "khulna",
+        "mymensingh",
+        "rajshahi",
+        "rangpur",
+        "sylhet"
+      ],
+      "meets_6_of_8": true
+    },
+    "overall_beats_baselines": {
+      "mae": true,
+      "rmse": true
+    },
+    "largest_errors": [
+      {
+        "division": "dhaka",
+        "month": "2024-11-01",
+        "actual": 17785.0,
+        "predicted": 10651.2
+      },
+      {
+        "division": "khulna",
+        "month": "2024-11-01",
+        "actual": 3573.0,
+        "predicted": 1509.7
+      },
+      {
+        "division": "dhaka",
+        "month": "2024-08-01",
+        "actual": 3425.0,
+        "predicted": 5396.8
+      },
+      {
+        "division": "dhaka",
+        "month": "2024-09-01",
+        "actual": 10839.0,
+        "predicted": 8900.2
+      },
+      {
+        "division": "dhaka",
+        "month": "2024-10-01",
+        "actual": 17302.0,
+        "predicted": 15447.3
+      },
+      {
+        "division": "barishal",
+        "month": "2024-11-01",
+        "actual": 2661.0,
+        "predicted": 1383.1
+      },
+      {
+        "division": "khulna",
+        "month": "2024-10-01",
+        "actual": 2973.0,
+        "predicted": 1755.3
+      },
+      {
+        "division": "rajshahi",
+        "month": "2024-11-01",
+        "actual": 1634.0,
+        "predicted": 485.0
+      }
+    ]
+  },
+  "holdout_2025": {
+    "split": "holdout_2025",
+    "n_rows": 96,
+    "target_range": [
+      "2025-01-01",
+      "2025-12-01"
+    ],
+    "overall": {
+      "ridge": {
+        "mae": 422.77334724300607,
+        "rmse": 1014.6510833004531,
+        "r2": 0.7717203693056194,
+        "mape_nonzero_pct": 55.06493271394702,
+        "wape_pct": 40.11647738514849,
+        "rmse_log1p": 0.7380955322377669,
+        "n": 96
+      },
+      "persistence": {
+        "mae": 579.78125,
+        "rmse": 1369.891278380636,
+        "r2": 0.5838921433778145,
+        "mape_nonzero_pct": 155.77434731745382,
+        "wape_pct": 55.01477696177759,
+        "rmse_log1p": 1.1745676254708668,
+        "n": 96
+      },
+      "seasonal_naive": {
+        "mae": 506.8645833333333,
+        "rmse": 1096.0666370785432,
+        "r2": 0.7336163093370844,
+        "mape_nonzero_pct": 55.91021788878141,
+        "wape_pct": 48.09579820304237,
+        "rmse_log1p": 1.316430409503549,
+        "n": 96
+      }
+    },
+    "risk_class": {
+      "ridge": {
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.7855477855477856,
+        "per_class": {
+          "low": {
+            "precision": 0.5,
+            "recall": 0.8,
+            "f1": 0.6153846153846154,
+            "support": 10
+          },
+          "medium": {
+            "precision": 0.9230769230769231,
+            "recall": 0.7346938775510204,
+            "f1": 0.8181818181818182,
+            "support": 49
+          },
+          "high": {
+            "precision": 0.8780487804878049,
+            "recall": 0.972972972972973,
+            "f1": 0.9230769230769231,
+            "support": 37
+          }
+        },
+        "high_risk_recall": 0.972972972972973,
+        "confusion_matrix": {
+          "labels": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "matrix": [
+            [
+              8,
+              2,
+              0
+            ],
+            [
+              8,
+              36,
+              5
+            ],
+            [
+              0,
+              1,
+              36
+            ]
+          ]
+        }
+      },
+      "persistence": {
+        "accuracy": 0.6770833333333334,
+        "macro_f1": 0.6089769879243564,
+        "per_class": {
+          "low": {
+            "precision": 0.4,
+            "recall": 0.4,
+            "f1": 0.4,
+            "support": 10
+          },
+          "medium": {
+            "precision": 0.6956521739130435,
+            "recall": 0.6530612244897959,
+            "f1": 0.6736842105263158,
+            "support": 49
+          },
+          "high": {
+            "precision": 0.725,
+            "recall": 0.7837837837837838,
+            "f1": 0.7532467532467533,
+            "support": 37
+          }
+        },
+        "high_risk_recall": 0.7837837837837838,
+        "confusion_matrix": {
+          "labels": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "matrix": [
+            [
+              4,
+              6,
+              0
+            ],
+            [
+              6,
+              32,
+              11
+            ],
+            [
+              0,
+              8,
+              29
+            ]
+          ]
+        }
+      },
+      "seasonal_naive": {
+        "accuracy": 0.75,
+        "macro_f1": 0.695438982479928,
+        "per_class": {
+          "low": {
+            "precision": 0.46153846153846156,
+            "recall": 0.6,
+            "f1": 0.5217391304347826,
+            "support": 10
+          },
+          "medium": {
+            "precision": 0.7407407407407407,
+            "recall": 0.8163265306122449,
+            "f1": 0.7766990291262136,
+            "support": 49
+          },
+          "high": {
+            "precision": 0.896551724137931,
+            "recall": 0.7027027027027027,
+            "f1": 0.7878787878787878,
+            "support": 37
+          }
+        },
+        "high_risk_recall": 0.7027027027027027,
+        "confusion_matrix": {
+          "labels": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "matrix": [
+            [
+              6,
+              4,
+              0
+            ],
+            [
+              6,
+              40,
+              3
+            ],
+            [
+              1,
+              10,
+              26
+            ]
+          ]
+        }
+      }
+    },
+    "per_division": {
+      "barishal": {
+        "ridge": {
+          "mae": 747.5512022753288,
+          "rmse": 1120.583015036685,
+          "r2": 0.3989447192424417,
+          "mape_nonzero_pct": 52.11563013135193,
+          "wape_pct": 41.63084475266357,
+          "rmse_log1p": 0.9595535462931235,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 826.4166666666666,
+          "rmse": 1104.695848035407,
+          "r2": 0.41586693584683265,
+          "mape_nonzero_pct": 91.32095018531749,
+          "wape_pct": 46.02283274549842,
+          "rmse_log1p": 0.8802094140443976,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 1064.5833333333333,
+          "rmse": 1494.1503438409402,
+          "r2": -0.06859944525002493,
+          "mape_nonzero_pct": 57.81015061819107,
+          "wape_pct": 59.28624466307778,
+          "rmse_log1p": 1.5417287155138186,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.75,
+            "macro_f1": 0.5015873015873016,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.6666666666666666,
+                "recall": 0.5,
+                "f1": 0.5714285714285714,
+                "support": 4
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.875,
+                "f1": 0.9333333333333333,
+                "support": 8
+              }
+            },
+            "high_risk_recall": 0.875,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  7
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.8333333333333334,
+            "macro_f1": 0.5416666666666666,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              },
+              "high": {
+                "precision": 0.875,
+                "recall": 0.875,
+                "f1": 0.875,
+                "support": 8
+              }
+            },
+            "high_risk_recall": 0.875,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  7
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.4444444444444444,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 4
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6666666666666666,
+                "support": 8
+              }
+            },
+            "high_risk_recall": 0.5,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  4,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "chattogram": {
+        "ridge": {
+          "mae": 485.0993368496632,
+          "rmse": 787.4811142021811,
+          "r2": 0.5151841980009488,
+          "mape_nonzero_pct": 43.21153644746282,
+          "wape_pct": 39.99719693689679,
+          "rmse_log1p": 0.5668286094511867,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 557.3333333333334,
+          "rmse": 821.3998214430453,
+          "r2": 0.47252038476705904,
+          "mape_nonzero_pct": 93.55408981233224,
+          "wape_pct": 45.95300261096606,
+          "rmse_log1p": 0.799324731285973,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 297.25,
+          "rmse": 452.4018309718327,
+          "r2": 0.8399907165420957,
+          "mape_nonzero_pct": 31.559377283870166,
+          "wape_pct": 24.508726123402504,
+          "rmse_log1p": 0.4989688231119191,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.8333333333333334,
+            "macro_f1": 0.6111111111111112,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.7142857142857143,
+                "f1": 0.8333333333333334,
+                "support": 7
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.8333333333333334,
+            "macro_f1": 0.5523809523809523,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.8571428571428571,
+                "recall": 0.8571428571428571,
+                "f1": 0.8571428571428571,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.8,
+                "recall": 0.8,
+                "f1": 0.8,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.8,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  6,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  4
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.9166666666666666,
+            "macro_f1": 0.6074074074074074,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.875,
+                "recall": 1.0,
+                "f1": 0.9333333333333333,
+                "support": 7
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.8888888888888888,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.8,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "dhaka": {
+        "ridge": {
+          "mae": 1521.7880887571366,
+          "rmse": 2457.5861375607888,
+          "r2": 0.6899942384386797,
+          "mape_nonzero_pct": 42.502924923044446,
+          "wape_pct": 37.85777943297809,
+          "rmse_log1p": 0.44430903559481505,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 2342.8333333333335,
+          "rmse": 3542.451199381581,
+          "r2": 0.3558900316582214,
+          "mape_nonzero_pct": 143.26883945259132,
+          "wape_pct": 58.28306072102328,
+          "rmse_log1p": 1.0081708502033515,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 1712.0,
+          "rmse": 2485.078301918607,
+          "r2": 0.6830195899188058,
+          "mape_nonzero_pct": 37.34567779086689,
+          "wape_pct": 42.58971329062753,
+          "rmse_log1p": 0.5741398112290799,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.75,
+            "macro_f1": 0.7555555555555555,
+            "per_class": {
+              "low": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 2
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6666666666666666,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.5833333333333334,
+            "macro_f1": 0.5707070707070706,
+            "per_class": {
+              "low": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              },
+              "medium": {
+                "precision": 0.6,
+                "recall": 0.5,
+                "f1": 0.5454545454545454,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.6,
+                "recall": 0.75,
+                "f1": 0.6666666666666666,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.75,
+            "macro_f1": 0.7286324786324787,
+            "per_class": {
+              "low": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6666666666666666,
+                "support": 2
+              },
+              "medium": {
+                "precision": 0.7142857142857143,
+                "recall": 0.8333333333333334,
+                "f1": 0.7692307692307693,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  5,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "khulna": {
+        "ridge": {
+          "mae": 218.2896274751381,
+          "rmse": 339.43549101038093,
+          "r2": 0.47648297305055454,
+          "mape_nonzero_pct": 51.85386874695803,
+          "wape_pct": 48.825266164056984,
+          "rmse_log1p": 0.5732755469542031,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 298.8333333333333,
+          "rmse": 480.852021589456,
+          "r2": -0.05060437343514068,
+          "mape_nonzero_pct": 195.11437826084423,
+          "wape_pct": 66.84063373718546,
+          "rmse_log1p": 1.15960924129104,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 534.5,
+          "rmse": 882.288029311668,
+          "r2": -2.5370164983331462,
+          "mape_nonzero_pct": 83.97042682841075,
+          "wape_pct": 119.55265610438023,
+          "rmse_log1p": 0.9121521429339823,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 1.0,
+            "macro_f1": 0.6666666666666666,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 7
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  7,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.75,
+            "macro_f1": 0.4988344988344989,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.8333333333333334,
+                "recall": 0.7142857142857143,
+                "f1": 0.7692307692307693,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 0.8,
+                "f1": 0.7272727272727273,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.8,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  5,
+                  2
+                ],
+                [
+                  0,
+                  1,
+                  4
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.75,
+            "macro_f1": 0.5230769230769231,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "medium": {
+                "precision": 0.8333333333333334,
+                "recall": 0.7142857142857143,
+                "f1": 0.7692307692307693,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.8,
+                "recall": 0.8,
+                "f1": 0.8,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.8,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "mymensingh": {
+        "ridge": {
+          "mae": 145.7848407951464,
+          "rmse": 305.6610590175482,
+          "r2": 0.6059458915444649,
+          "mape_nonzero_pct": 36.833648094181754,
+          "wape_pct": 41.230687945834475,
+          "rmse_log1p": 0.5035531753742496,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 251.5,
+          "rmse": 411.7169335032667,
+          "r2": 0.28505424503398846,
+          "mape_nonzero_pct": 152.33105004844643,
+          "wape_pct": 71.12891821824181,
+          "rmse_log1p": 1.0165711261396395,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 83.25,
+          "rmse": 132.9721148712516,
+          "r2": 0.9254243950273909,
+          "mape_nonzero_pct": 32.57399017588611,
+          "wape_pct": 23.544661795899128,
+          "rmse_log1p": 0.6611281964309926,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.8333333333333334,
+            "macro_f1": 0.8296296296296296,
+            "per_class": {
+              "low": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 2
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.6666666666666666,
+                "f1": 0.8,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.8888888888888888,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.6388888888888888,
+            "per_class": {
+              "low": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              },
+              "medium": {
+                "precision": 0.6666666666666666,
+                "recall": 0.6666666666666666,
+                "f1": 0.6666666666666666,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 0.75,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "per_class": {
+              "low": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 2
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 6
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 4
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  4
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "rajshahi": {
+        "ridge": {
+          "mae": 202.51834736438852,
+          "rmse": 324.89042774539047,
+          "r2": 0.5251358020026883,
+          "mape_nonzero_pct": 50.71172833685856,
+          "wape_pct": 42.308846942421,
+          "rmse_log1p": 0.8326936038661251,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 263.5833333333333,
+          "rmse": 393.12158848546255,
+          "r2": 0.3047365746772682,
+          "mape_nonzero_pct": 192.41011404707245,
+          "wape_pct": 55.066155988857936,
+          "rmse_log1p": 1.4849951699816177,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 275.6666666666667,
+          "rmse": 436.7459215608086,
+          "r2": 0.14186955162322556,
+          "mape_nonzero_pct": 54.10059527963801,
+          "wape_pct": 57.59052924791086,
+          "rmse_log1p": 1.9294450183885739,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.9166666666666666,
+            "macro_f1": 0.6410256410256411,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.8571428571428571,
+                "recall": 1.0,
+                "f1": 0.9230769230769231,
+                "support": 6
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.5833333333333334,
+            "macro_f1": 0.42424242424242425,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.6,
+                "recall": 0.5,
+                "f1": 0.5454545454545454,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 0.8,
+                "f1": 0.7272727272727273,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.8,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  1,
+                  4
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.5833333333333334,
+            "macro_f1": 0.42735042735042733,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "medium": {
+                "precision": 0.5714285714285714,
+                "recall": 0.6666666666666666,
+                "f1": 0.6153846153846154,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 0.6,
+                "f1": 0.6666666666666666,
+                "support": 5
+              }
+            },
+            "high_risk_recall": 0.6,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  2,
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "rangpur": {
+        "ridge": {
+          "mae": 40.8449480993129,
+          "rmse": 74.97917130189578,
+          "r2": 0.6288244700275922,
+          "mape_nonzero_pct": 73.65377824551945,
+          "wape_pct": 44.966915338693106,
+          "rmse_log1p": 0.6165579465350507,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 72.5,
+          "rmse": 109.48668107734993,
+          "r2": 0.2085551689924643,
+          "mape_nonzero_pct": 213.304009589585,
+          "wape_pct": 79.81651376146789,
+          "rmse_log1p": 1.3358934798951456,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 61.583333333333336,
+          "rmse": 97.05024471890836,
+          "r2": 0.3781418439976453,
+          "mape_nonzero_pct": 70.63301133868285,
+          "wape_pct": 67.79816513761467,
+          "rmse_log1p": 1.0007697547560284,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.9166666666666666,
+            "macro_f1": 0.9220779220779222,
+            "per_class": {
+              "low": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 3
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.8333333333333334,
+                "f1": 0.9090909090909091,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 1.0,
+                "f1": 0.8571428571428571,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  5,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.6666666666666666,
+            "per_class": {
+              "low": {
+                "precision": 0.6666666666666666,
+                "recall": 0.6666666666666666,
+                "f1": 0.6666666666666666,
+                "support": 3
+              },
+              "medium": {
+                "precision": 0.6666666666666666,
+                "recall": 0.6666666666666666,
+                "f1": 0.6666666666666666,
+                "support": 6
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 0.6666666666666666,
+                "f1": 0.6666666666666666,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 0.6666666666666666,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  2,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.9166666666666666,
+            "macro_f1": 0.9220779220779219,
+            "per_class": {
+              "low": {
+                "precision": 0.75,
+                "recall": 1.0,
+                "f1": 0.8571428571428571,
+                "support": 3
+              },
+              "medium": {
+                "precision": 1.0,
+                "recall": 0.8333333333333334,
+                "f1": 0.9090909090909091,
+                "support": 6
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "sylhet": {
+        "ridge": {
+          "mae": 20.310386327933212,
+          "rmse": 27.410630613027003,
+          "r2": 0.523385735198723,
+          "mape_nonzero_pct": 100.26839870696405,
+          "wape_pct": 62.49349639364065,
+          "rmse_log1p": 1.123876739392423,
+          "n": 12
+        },
+        "persistence": {
+          "mae": 25.25,
+          "rmse": 39.29906699486219,
+          "r2": 0.020299201776180165,
+          "mape_nonzero_pct": 178.22067956306475,
+          "wape_pct": 77.6923076923077,
+          "rmse_log1p": 1.496276465474596,
+          "n": 12
+        },
+        "seasonal_naive": {
+          "mae": 26.083333333333332,
+          "rmse": 43.014532428006234,
+          "r2": -0.17370619019929157,
+          "mape_nonzero_pct": 86.90873166587053,
+          "wape_pct": 80.25641025641026,
+          "rmse_log1p": 2.2169727418296397,
+          "n": 12
+        },
+        "risk_class": {
+          "ridge": {
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.6412698412698412,
+            "per_class": {
+              "low": {
+                "precision": 0.3333333333333333,
+                "recall": 0.5,
+                "f1": 0.4,
+                "support": 2
+              },
+              "medium": {
+                "precision": 0.8,
+                "recall": 0.5714285714285714,
+                "f1": 0.6666666666666666,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.75,
+                "recall": 1.0,
+                "f1": 0.8571428571428571,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 1.0,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  3
+                ]
+              ]
+            }
+          },
+          "persistence": {
+            "accuracy": 0.5,
+            "macro_f1": 0.41269841269841273,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2
+              },
+              "medium": {
+                "precision": 0.5714285714285714,
+                "recall": 0.5714285714285714,
+                "f1": 0.5714285714285714,
+                "support": 7
+              },
+              "high": {
+                "precision": 0.6666666666666666,
+                "recall": 0.6666666666666666,
+                "f1": 0.6666666666666666,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 0.6666666666666666,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            }
+          },
+          "seasonal_naive": {
+            "accuracy": 0.4166666666666667,
+            "macro_f1": 0.35714285714285715,
+            "per_class": {
+              "low": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2
+              },
+              "medium": {
+                "precision": 0.5714285714285714,
+                "recall": 0.5714285714285714,
+                "f1": 0.5714285714285714,
+                "support": 7
+              },
+              "high": {
+                "precision": 1.0,
+                "recall": 0.3333333333333333,
+                "f1": 0.5,
+                "support": 3
+              }
+            },
+            "high_risk_recall": 0.3333333333333333,
+            "confusion_matrix": {
+              "labels": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "matrix": [
+                [
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "beats_baselines": {
+      "divisions_won": 5,
+      "divisions_total": 8,
+      "won": [
+        "dhaka",
+        "khulna",
+        "rajshahi",
+        "rangpur",
+        "sylhet"
+      ],
+      "meets_6_of_8": false
+    },
+    "overall_beats_baselines": {
+      "mae": true,
+      "rmse": true
+    },
+    "largest_errors": [
+      {
+        "division": "dhaka",
+        "month": "2025-08-01",
+        "actual": 4740.0,
+        "predicted": 10492.6
+      },
+      {
+        "division": "dhaka",
+        "month": "2025-11-01",
+        "actual": 13180.0,
+        "predicted": 8687.5
+      },
+      {
+        "division": "dhaka",
+        "month": "2025-09-01",
+        "actual": 7858.0,
+        "predicted": 11819.0
+      },
+      {
+        "division": "barishal",
+        "month": "2025-08-01",
+        "actual": 2190.0,
+        "predicted": 4929.8
+      },
+      {
+        "division": "barishal",
+        "month": "2025-06-01",
+        "actual": 2965.0,
+        "predicted": 932.5
+      },
+      {
+        "division": "chattogram",
+        "month": "2025-08-01",
+        "actual": 1707.0,
+        "predicted": 3520.9
+      },
+      {
+        "division": "chattogram",
+        "month": "2025-11-01",
+        "actual": 3382.0,
+        "predicted": 1770.7
+      },
+      {
+        "division": "dhaka",
+        "month": "2025-12-01",
+        "actual": 3637.0,
+        "predicted": 4970.5
+      }
+    ]
+  },
+  "test_2024_all_candidates": {
+    "ridge": {
+      "mae": 327.68676117857507,
+      "rmse": 900.7500348950745,
+      "r2": 0.8983564516864163,
+      "mape_nonzero_pct": 92.77426639075131,
+      "wape_pct": 31.068945870840288,
+      "rmse_log1p": 0.9833622260794204,
+      "n": 96
+    },
+    "random_forest": {
+      "mae": 344.8738587330791,
+      "rmse": 989.7830038245422,
+      "r2": 0.8772698609230813,
+      "mape_nonzero_pct": 106.32758694866781,
+      "wape_pct": 32.698505153849396,
+      "rmse_log1p": 1.0152866947238224,
+      "n": 96
+    },
+    "gradient_boosting": {
+      "mae": 418.7310665224309,
+      "rmse": 1039.6406602387246,
+      "r2": 0.8645940479441407,
+      "mape_nonzero_pct": 113.1612802024255,
+      "wape_pct": 39.701124309794736,
+      "rmse_log1p": 1.0659089804992892,
+      "n": 96
+    }
+  },
+  "driver_importance": {
+    "recent_cases": 0.7767994370305153,
+    "seasonality": 0.18291229517867585,
+    "temperature": 0.013038614502042696,
+    "humidity": 0.0009058656682357033,
+    "pressure": 0.002643906633985184,
+    "pollution_density": 0.013120005809649565,
+    "division": 0.010579875176895714
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "protocol": "stratified 80/20 split (seed 42); 5-fold stratified CV on the 80% for model/param selection; 20% test used once",
+  "n_train": 800,
+  "n_test": 200,
+  "class_balance": {
+    "positive": 533,
+    "negative": 467
+  },
+  "features_used": [
+    "age",
+    "fever_duration_days",
+    "body_temperature_c",
+    "platelet_count",
+    "wbc_count",
+    "headache",
+    "retro_orbital_pain",
+    "myalgia",
+    "rash",
+    "gender",
+    "area",
+    "area_type",
+    "house_type",
+    "joint_pain"
+  ],
+  "features_excluded": {
+    "serology": [
+      "ns1",
+      "igg",
+      "igm"
+    ],
+    "district": "constant (Dhaka)"
+  },
+  "selection": {
+    "logistic_regression": {
+      "params": {
+        "C": 0.1
+      },
+      "cv_roc_auc": 0.9973308931366386,
+      "cv_std": 0.0023206787812814745
+    },
+    "random_forest": {
+      "params": {
+        "max_depth": 8,
+        "min_samples_leaf": 1
+      },
+      "cv_roc_auc": 0.9973940720474236,
+      "cv_std": 0.0020377823914539007
+    },
+    "gradient_boosting": {
+      "params": {
+        "n_estimators": 200,
+        "learning_rate": 0.1,
+        "max_depth": 2
+      },
+      "cv_roc_auc": 0.9981162913939932,
+      "cv_std": 0.001221365610120421
+    }
+  },
+  "chosen": "gradient_boosting",
+  "test_metrics": {
+    "accuracy": 0.985,
+    "precision": 0.9814814814814815,
+    "recall": 0.9906542056074766,
+    "f1": 0.986046511627907,
+    "roc_auc": 0.998794091046126,
+    "confusion_matrix": {
+      "labels": [
+        0,
+        1
+      ],
+      "matrix": [
+        [
+          91,
+          2
+        ],
+        [
+          1,
+          106
+        ]
+      ]
+    },
+    "n": 200
+  },
+  "majority_baseline_accuracy": 0.535,
+  "errors": {
+    "false_positives": 2,
+    "false_negatives": 1
+  },
+  "permutation_importance_test": [
+    {
+      "feature": "platelet_count",
+      "importance": 0.012923324289016214
+    },
+    {
+      "feature": "retro_orbital_pain",
+      "importance": 0.009210129635212571
+    },
+    {
+      "feature": "fever_duration_days",
+      "importance": 0.0070244196563159726
+    },
+    {
+      "feature": "rash",
+      "importance": 0.005361270224098114
+    },
+    {
+      "feature": "joint_pain",
+      "importance": 0.005235654708069576
+    },
+    {
+      "feature": "myalgia",
+      "importance": 0.001944528188121808
+    },
+    {
+      "feature": "wbc_count",
+      "importance": 0.0009998995075871874
+    },
+    {
+      "feature": "body_temperature_c",
+      "importance": 0.00018088634308109918
+    },
+    {
+      "feature": "area",
+      "importance": 0.00014068937795196911
+    },
+    {
+      "feature": "headache",
+      "importance": 6.532006833484538e-05
+    },
+    {
+      "feature": "gender",
+      "importance": 0.0
+    },
+    {
+      "feature": "area_type",
+      "importance": 0.0
+    },
+    {
+      "feature": "house_type",
+      "importance": 0.0
+    },
+    {
+      "feature": "age",
+      "importance": -1.5073861923420306e-05
+    }
+  ],
+  "leakage_ablation_with_serology": {
+    "chosen": "logistic_regression",
+    "test_metrics": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            93,
+            0
+          ],
+          [
+            0,
+            107
+          ]
+        ]
+      },
+      "n": 200
+    },
+    "note": "NOT used. Shows how much serology inflates the score."
+  },
+  "caveats": [
+    "Outcome is undocumented; interpreted as a lab-confirmation flag.",
+    "Single district (Dhaka); classes near-balanced (53/47).",
+    "Near-perfect scores WITHOUT serology suggest Outcome was produced from the other columns by a rule (e.g. a synthetic or curated sample). Do not expect this accuracy on real patients.",
+    "Research only - the SRS forbids diagnosis; not exposed to triage or chatbot."
+  ]
+}

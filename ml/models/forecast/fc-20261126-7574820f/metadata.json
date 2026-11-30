@@ -1,0 +1,111 @@
+{
+  "task": "division_case_forecast_1_month",
+  "algorithm": "ridge",
+  "params": {
+    "alpha": 10.0
+  },
+  "seed": 42,
+  "trained_at": "2026-11-26T19:21:46.229122+00:00",
+  "training_rows_production": 480,
+  "training_rows_evaluation": 288,
+  "data_range": [
+    "2020-01-01",
+    "2025-12-01"
+  ],
+  "feature_columns": [
+    "cases_lag0",
+    "cases_lag1",
+    "cases_lag2",
+    "cases_roll3",
+    "cases_growth",
+    "cases_seasonal",
+    "deaths_lag0",
+    "temperature_c",
+    "temperature_delta",
+    "humidity",
+    "pressure_mbar",
+    "target_month_sin",
+    "target_month_cos",
+    "pollution",
+    "density",
+    "division"
+  ],
+  "thresholds": {
+    "barishal": {
+      "medium_min": 95.5,
+      "high_min": 1290.6000000000004
+    },
+    "chattogram": {
+      "medium_min": 178.5,
+      "high_min": 1663.000000000001
+    },
+    "dhaka": {
+      "medium_min": 504.0,
+      "high_min": 5789.800000000001
+    },
+    "khulna": {
+      "medium_min": 23.5,
+      "high_min": 685.4
+    },
+    "mymensingh": {
+      "medium_min": 16.0,
+      "high_min": 375.4000000000001
+    },
+    "rajshahi": {
+      "medium_min": 8.0,
+      "high_min": 737.0000000000003
+    },
+    "rangpur": {
+      "medium_min": 5.0,
+      "high_min": 157.00000000000006
+    },
+    "sylhet": {
+      "medium_min": 3.0,
+      "high_min": 51.800000000000026
+    }
+  },
+  "metrics_test_2024": {
+    "model": {
+      "mae": 327.68676117857336,
+      "rmse": 900.7500348950686,
+      "r2": 0.8983564516864176,
+      "mape_nonzero_pct": 92.77426639075073,
+      "wape_pct": 31.068945870840125,
+      "rmse_log1p": 0.9833622260794195,
+      "n": 96
+    },
+    "persistence": {
+      "mae": 650.6354166666666,
+      "rmse": 1757.8148811094984,
+      "r2": 0.6129050408491714,
+      "mape_nonzero_pct": 199.16487237970543,
+      "wape_pct": 61.688658001817245,
+      "rmse_log1p": 1.3656397899660437,
+      "n": 96
+    },
+    "seasonal_naive": {
+      "mae": 2386.9270833333335,
+      "rmse": 6550.919750150864,
+      "r2": -4.376204758474556,
+      "mape_nonzero_pct": 644.6755572919745,
+      "wape_pct": 226.31157903053767,
+      "rmse_log1p": 1.8899652172068708,
+      "n": 96
+    },
+    "high_risk_recall": 0.7931034482758621,
+    "divisions_beating_both_baselines": 8
+  },
+  "limitations": [
+    "monthly data only: one-month-ahead forecast, not the SRS 7-day daily forecast",
+    "no rainfall or sunshine in the supplied dataset",
+    "only three pre-test seasons and 2023 was an extreme outbreak year"
+  ],
+  "version": "fc-20261126-7574820f",
+  "runtime_versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0"
+  }
+}
