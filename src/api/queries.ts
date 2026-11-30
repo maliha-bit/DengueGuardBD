@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { saveLastSeenDivisions, saveLastSeenForecast } from '@/lib/lastSeen';
-import { api } from './client';
+import { api, USE_MOCK } from './client';
 import type { DemoAccountId } from './mock/staffStore';
 import type {
   BreedingReportInput,
@@ -104,7 +104,11 @@ export function useAlertSubscription() {
   return useMutation({
     mutationFn: ({ divisionId, enabled }: { divisionId: DivisionId; enabled: boolean }) =>
       api.setAlertSubscription(divisionId, enabled),
-    onSuccess: (user) => queryClient.setQueryData(queryKeys.me, user),
+    // In real mode this is still mock-simulated (no backend route): the returned user is the
+    // mock demo account, not the real signed-in one, so it must not overwrite the real cache.
+    onSuccess: (user) => {
+      if (USE_MOCK) queryClient.setQueryData(queryKeys.me, user);
+    },
   });
 }
 
@@ -271,10 +275,14 @@ export function useSaveDonorProfile() {
     mutationFn: (input: DonorProfileInput) => api.saveDonorProfile(input),
     onSuccess: (profile) => {
       queryClient.setQueryData(queryKeys.donorProfile, profile);
-      // The demo role becomes "donor": show it at once (the refetch below confirms it).
-      queryClient.setQueryData<User>(queryKeys.me, (user) =>
-        user ? { ...user, role: 'donor', userId: profile.userId } : user,
-      );
+      // Mock mode only: the demo role becomes "donor", so show it at once. In real mode this
+      // is still mock-simulated (no backend route) and profile.userId is the mock donor's, not
+      // the real signed-in user's -- merging it in would corrupt the real cached identity.
+      if (USE_MOCK) {
+        queryClient.setQueryData<User>(queryKeys.me, (user) =>
+          user ? { ...user, role: 'donor', userId: profile.userId } : user,
+        );
+      }
       // The inbox may have new requests.
       void queryClient.invalidateQueries({ queryKey: queryKeys.me, exact: true });
       void queryClient.invalidateQueries({ queryKey: queryKeys.donorInbox });
@@ -370,7 +378,11 @@ export function useUpdateNotificationPrefs() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (prefs: NotificationPreferences) => api.updateNotificationPrefs(prefs),
-    onSuccess: (user) => queryClient.setQueryData(queryKeys.me, user),
+    // Backend has no notificationPrefs field: this always resolves the mock demo user, which
+    // must not overwrite the real signed-in user's cache in real mode.
+    onSuccess: (user) => {
+      if (USE_MOCK) queryClient.setQueryData(queryKeys.me, user);
+    },
   });
 }
 
