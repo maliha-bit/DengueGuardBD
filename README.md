@@ -36,12 +36,23 @@ npm run dev          # http://localhost:5173
 
 ### Environment variables
 
-| Variable        | Default | Meaning                                                              |
-| --------------- | ------- | -------------------------------------------------------------------- |
-| `VITE_USE_MOCK` | `true`  | `true` serves simulated data from `src/api/mock` (300–600 ms delay). |
-| `VITE_API_URL`  | `/api`  | FastAPI base URL, used only when `VITE_USE_MOCK=false`.              |
+| Variable        | Default                          | Meaning                                                              |
+| --------------- | --------------------------------- | -------------------------------------------------------------------- |
+| `VITE_USE_MOCK` | `true`                            | `true` serves simulated data from `src/api/mock` (300–600 ms delay). |
+| `VITE_API_URL`  | `http://localhost:8000/api/v1`    | FastAPI base URL, used only when `VITE_USE_MOCK=false`.              |
 
-`.env` and `.env.production` both set `VITE_USE_MOCK=true` for now.
+`.env` and `.env.production` both set `VITE_USE_MOCK=true` for now; copy `.env.example` to `.env.local`
+(or edit `.env`) and set `VITE_USE_MOCK=false` to point the frontend at a running backend instead.
+
+Even with `VITE_USE_MOCK=false`, several features have no backend route yet and stay on simulated
+data regardless of the flag: donors, labs, the chatbot, notifications, breeding-site reports,
+citizen appointment booking, the bed/case-trend/weather-driver/prevention-tip widgets, password
+change, notification preferences, alert subscriptions, division districts, a hospital's doctor
+listing, and triage history. Most of the staff portals (lab staff, health authority, and most of
+the admin portal, including staff approvals) are in the same state — only the hospital-staff
+beds/doctors/schedule screens and admin's forecast-run screen talk to the real backend. See
+`docs/superpowers/plans/2026-11-30-b10-frontend-integration.md` for the endpoint-by-endpoint
+breakdown and which backend phase each one is waiting on.
 
 ### Demo roles
 
@@ -172,7 +183,15 @@ npm run dev                     # http://localhost:5173
 ```
 
 Set `VITE_USE_MOCK=false` and `VITE_API_URL` (see **Environment variables** above) to point the
-frontend at the running backend instead of the mock API layer.
+frontend at the running backend instead of the mock API layer. With the backend from step 1 running
+on port 8000:
+
+```bash
+VITE_USE_MOCK=false npm run dev
+```
+
+Login/register, profile, hospital search and the forecast chart then hit the real API; everything
+listed above as still-simulated keeps working against the mock layer regardless.
 
 ### Environment files
 
@@ -180,7 +199,7 @@ frontend at the running backend instead of the mock API layer.
 | --- | --- | --- |
 | `backend/.env` | `backend/.env.example` | `DATABASE_URL` (Neon, `postgresql+asyncpg://…`), `JWT_SECRET`, `CORS_ORIGINS`, `TEST_DATABASE_URL` (optional) |
 | `ml/.env` | `ml/.env.example` | `DENGUEGUARD_DATABASE_URL` (empty = local SQLite, or the same Neon URL as the backend) |
-| `.env` / `.env.production` (repo root) | already committed | `VITE_USE_MOCK`, `VITE_API_URL` |
+| `.env` / `.env.production` (repo root) | already committed; `.env.example` shows the real-backend values | `VITE_USE_MOCK`, `VITE_API_URL` |
 
 Never commit `backend/.env` or `ml/.env` — both are gitignored.
 
