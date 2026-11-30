@@ -29,6 +29,19 @@ describe('client.ts real-mode fetch behavior', () => {
     expect(init.headers).toMatchObject({ Authorization: 'Bearer tok123' });
   });
 
+  it('does not throw on a 204 No Content response', async () => {
+    setTokens({ accessToken: 'tok123', refreshToken: 'r' });
+    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    await expect(http('/whatever')).resolves.toBeUndefined();
+  });
+
+  it('deleteFeverLogEntry resolves with the entryId despite the backend\'s empty 204 body', async () => {
+    vi.resetModules();
+    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    const { api } = await import('./client');
+    await expect(api.deleteFeverLogEntry('entry-1')).resolves.toEqual({ entryId: 'entry-1' });
+  });
+
   it('clears tokens and notifies unauthorized handlers on a 401', async () => {
     setTokens({ accessToken: 'tok123', refreshToken: 'r' });
     vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 401 }));
@@ -158,6 +171,17 @@ describe('hospitals wiring', () => {
     await expect(api.getHospital('missing')).resolves.toBeNull();
   });
 
+  it('getHospitals requests the backend max page size, not the 20-item default', async () => {
+    // The backend defaults to pageSize=20 but seeds 25 hospitals; without this, 5 are missing.
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({ items: [], total: 25, page: 1, pageSize: 100 }),
+    );
+    const { api } = await import('./client');
+    await api.getHospitals();
+    expect(fetchSpy.mock.calls[0]![0]).toContain('pageSize=100');
+  });
+
   it('getDivisions and getDoctors stay on mock even when USE_MOCK is false', async () => {
     vi.resetModules();
     const fetchSpy = vi.spyOn(global, 'fetch');
@@ -167,20 +191,40 @@ describe('hospitals wiring', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('humanizes a real backend district id (no mock match) instead of showing the raw slug', async () => {
-    // Confirmed against the real backend: districts are keyed "{divisionId}-{slug}"
-    // (e.g. "dhaka-dhaka", "chattogram-coxs-bazar"), which never matches the mock's bare ids.
+  it('normalizes a real backend district id to the mock equivalent (prefix stripped, alias applied)', async () => {
+    // Confirmed against the real backend (backend/app/seed/data.py): districts are keyed
+    // "{prefix}-{slug}" where prefix is a 3-letter division abbreviation (dhaka is the lone
+    // exception, using the full divisionId) -- e.g. "ctg-coxsbazar", "dhaka-dhaka" -- and some
+    // slugs are spelled differently than the mock's ("coxsbazar" vs "coxs-bazar").
     vi.resetModules();
     vi.spyOn(global, 'fetch').mockResolvedValue(
       okJsonResponse({
         ...hospitalListItemFixture,
         divisionId: 'chattogram',
-        districtId: 'chattogram-coxs-bazar',
+        districtId: 'ctg-coxsbazar',
       }),
     );
     const { api } = await import('./client');
     const result = await api.getHospital('h-1');
-    expect(result!.hospital.district).toEqual({ en: 'Coxs Bazar', bn: 'Coxs Bazar' });
+    expect(result!.hospital.districtId).toBe('coxs-bazar');
+    expect(result!.hospital.district).toEqual({ en: "Cox's Bazar", bn: 'কক্সবাজার' });
+  });
+
+  it('humanizes a real backend district id the mock has no equivalent for', async () => {
+    // "feni" is seeded on the real backend (ctg-feni) but not in the mock's smaller district
+    // list, so there is no real name to show -- humanize the slug instead of a raw id.
+    vi.resetModules();
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({
+        ...hospitalListItemFixture,
+        divisionId: 'chattogram',
+        districtId: 'ctg-feni',
+      }),
+    );
+    const { api } = await import('./client');
+    const result = await api.getHospital('h-1');
+    expect(result!.hospital.districtId).toBe('feni');
+    expect(result!.hospital.district).toEqual({ en: 'Feni', bn: 'Feni' });
   });
 });
 

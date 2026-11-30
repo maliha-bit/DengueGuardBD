@@ -82,6 +82,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
     }
     throw new ApiError(response.statusText, response.status);
   }
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -146,40 +147,53 @@ interface HospitalListResponseShape {
   pageSize: number;
 }
 
-/** Backend has no /districts endpoint yet; resolve the name from the (always-mocked) divisions list. */
-/** "chattogram-coxs-bazar" -> "Coxs Bazar"; "dhaka-dhaka" -> "Dhaka". */
-function humanizeDistrictId(districtId: string, divisionId: string): string {
-  const slug = districtId.startsWith(`${divisionId}-`)
-    ? districtId.slice(divisionId.length + 1)
-    : districtId;
+// The real backend keys districts as "{prefix}-{slug}" (prefix is a 3-letter division
+// abbreviation, except Dhaka which uses its full divisionId -- backend/app/seed/data.py), a
+// different id space than the mock's (the only source of district data until a /districts
+// endpoint exists). A few slugs are also spelled differently than the mock's.
+const DISTRICT_SLUG_ALIASES: Record<string, string> = {
+  coxsbazar: 'coxs-bazar',
+  comilla: 'cumilla',
+  jessore: 'jashore',
+};
+
+/** "ctg-coxsbazar" -> "coxs-bazar" (mock-compatible); "dhaka-dhaka" -> "dhaka". */
+function normalizeDistrictId(districtId: string): string {
+  const dashIndex = districtId.indexOf('-');
+  const slug = dashIndex === -1 ? districtId : districtId.slice(dashIndex + 1);
+  return DISTRICT_SLUG_ALIASES[slug] ?? slug;
+}
+
+function humanizeSlug(slug: string): string {
   return slug
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
 
-async function resolveDistrictName(districtId: string, divisionId: string): Promise<LocalizedText> {
+/** Resolves a normalized district id's name from the (always-mocked) divisions list. */
+async function resolveDistrictName(normalizedId: string): Promise<LocalizedText> {
   const divisions = await mockApi.getDivisions();
   for (const division of divisions) {
-    const district = division.districts.find((d) => d.districtId === districtId);
+    const district = division.districts.find((d) => d.districtId === normalizedId);
     if (district) return district.name;
   }
-  // The real backend keys districts as "{divisionId}-{slug}", a different id space than the
-  // mock's (the only source of district names until a /districts endpoint exists) -- humanize
-  // the slug instead of showing the raw id. No real bn translation is available either way.
-  const humanized = humanizeDistrictId(districtId, divisionId);
+  // The mock's district list is smaller than the backend's -- humanize the slug instead of
+  // showing a raw id when there's no mock equivalent. No real bn translation either way.
+  const humanized = humanizeSlug(normalizedId);
   return { en: humanized, bn: humanized };
 }
 
 async function mapHospitalItem(item: HospitalListItemShape): Promise<HospitalSummary> {
+  const districtId = normalizeDistrictId(item.districtId);
   return {
     hospital: {
       hospitalId: item.hospitalId,
       name: item.name,
       type: item.type,
       divisionId: item.divisionId,
-      districtId: item.districtId,
-      district: await resolveDistrictName(item.districtId, item.divisionId),
+      districtId,
+      district: await resolveDistrictName(districtId),
       address: item.address,
       phone: item.phone,
       location: item.location,
@@ -294,7 +308,9 @@ export const api = {
 
   getHospitals: async (): Promise<HospitalSummary[]> => {
     if (USE_MOCK) return mockApi.getHospitals();
-    const response = await http<HospitalListResponseShape>('/hospitals');
+    // pageSize=100 (the backend's max): the default of 20 would hide hospitals past the first
+    // page from search, and the seed data already has more than 20.
+    const response = await http<HospitalListResponseShape>('/hospitals?pageSize=100');
     return Promise.all(response.items.map(mapHospitalItem));
   },
 
@@ -373,8 +389,12 @@ export const api = {
       ? mockApi.updateFeverLogEntry(entryId, input)
       : send(`/feverlogs/${entryId}`, 'PUT', input),
 
-  deleteFeverLogEntry: (entryId: string): Promise<{ entryId: string }> =>
-    USE_MOCK ? mockApi.deleteFeverLogEntry(entryId) : send(`/feverlogs/${entryId}`, 'DELETE'),
+  // The backend returns 204 with no body, so the entryId is supplied locally, not from the response.
+  deleteFeverLogEntry: async (entryId: string): Promise<{ entryId: string }> => {
+    if (USE_MOCK) return mockApi.deleteFeverLogEntry(entryId);
+    await send(`/feverlogs/${entryId}`, 'DELETE');
+    return { entryId };
+  },
 
   // No /labs router on the backend yet.
   getLabs: (): Promise<Lab[]> => mockApi.getLabs(),
