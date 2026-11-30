@@ -27,6 +27,9 @@ describe('staff endpoints with no backend route stay on mock', () => {
     // reached fetch.
     await Promise.allSettled([
       staffApi.getStaffHospital(),
+      staffApi.updateBeds({ generalAvailable: 10, icuAvailable: 2 }),
+      staffApi.saveDoctor(null, { name: 'Dr. X', specialty: 'General', phone: '01700000000' }),
+      staffApi.saveSchedule('d-1', []),
       staffApi.setDoctorActive('d-1', true),
       staffApi.getPublishedSlots(),
       staffApi.previewSlots({

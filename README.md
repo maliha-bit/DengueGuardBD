@@ -48,9 +48,11 @@ Even with `VITE_USE_MOCK=false`, several features have no backend route yet and 
 data regardless of the flag: donors, labs, the chatbot, notifications, breeding-site reports,
 citizen appointment booking, the bed/case-trend/weather-driver/prevention-tip widgets, password
 change, notification preferences, alert subscriptions, division districts, a hospital's doctor
-listing, and triage history. Most of the staff portals (lab staff, health authority, and most of
-the admin portal, including staff approvals) are in the same state — only the hospital-staff
-beds/doctors/schedule screens and admin's forecast-run screen talk to the real backend. See
+listing, and triage history. The entire staff side is in the same state: there is no real staff
+login path through this phase's auth (registering only creates citizen accounts), and the
+hospital-staff beds/doctors/schedule screens also send a different shape or HTTP method than the
+backend expects. Only the hospital-staff doctor list (read-only) and admin's forecast-run screen
+talk to the real backend. See
 `docs/superpowers/plans/2026-11-30-b10-frontend-integration.md` for the endpoint-by-endpoint
 breakdown and which backend phase each one is waiting on.
 

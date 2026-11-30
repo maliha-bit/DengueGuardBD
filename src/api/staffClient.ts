@@ -40,24 +40,24 @@ export const staffApi = {
   /* hospital staff */
   // No bare GET /staff/hospital route on the backend yet.
   getStaffHospital: (): Promise<StaffHospital | null> => mock.getStaffHospital(),
-  updateBeds: (input: BedUpdateInput): Promise<BedAvailability> =>
-    USE_MOCK ? mock.updateBeds(input) : send('/staff/hospital/beds', 'PUT', input),
+  // Backend route is PATCH, not PUT -- and there's no real staff login path through this
+  // phase's auth (register only creates citizens), so this can't be exercised end-to-end
+  // either way. Pinned to mock, same reasoning as getStaffHospital above.
+  updateBeds: (input: BedUpdateInput): Promise<BedAvailability> => mock.updateBeds(input),
   getStaffDoctors: (): Promise<StaffDoctor[]> =>
     USE_MOCK ? mock.getStaffDoctors() : http('/staff/hospital/doctors'),
+  // Create sends {name, specialty, phone}; the backend needs {nameEn, nameBn, specialtyEn,
+  // specialtyBn, phone}. Update sends PUT; the backend route is PATCH. Pinned to mock.
   saveDoctor: (doctorId: string | null, input: StaffDoctorInput): Promise<StaffDoctor> =>
-    USE_MOCK
-      ? mock.saveDoctor(doctorId, input)
-      : doctorId
-        ? send(`/staff/hospital/doctors/${doctorId}`, 'PUT', input)
-        : send('/staff/hospital/doctors', 'POST', input),
+    mock.saveDoctor(doctorId, input),
   // No PUT .../doctors/{id}/active route; the backend has separate activate/deactivate
   // endpoints instead, not yet wired here.
   setDoctorActive: (doctorId: string, active: boolean): Promise<StaffDoctor> =>
     mock.setDoctorActive(doctorId, active),
+  // Sends {schedule: WeeklyScheduleDay[]}; the backend needs {entries: [{weekday, startTime,
+  // endTime}, …]}, a different shape entirely. Pinned to mock.
   saveSchedule: (doctorId: string, schedule: WeeklyScheduleDay[]): Promise<StaffDoctor> =>
-    USE_MOCK
-      ? mock.saveSchedule(doctorId, schedule)
-      : send(`/staff/hospital/doctors/${doctorId}/schedule`, 'PUT', { schedule }),
+    mock.saveSchedule(doctorId, schedule),
   // No GET /staff/hospital/slots, POST .../slots/preview or POST .../slots routes; the backend
   // only has a single POST /slots/generate that creates immediately (no preview step).
   getPublishedSlots: (): Promise<PublishedSlot[]> => mock.getPublishedSlots(),
