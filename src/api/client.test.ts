@@ -83,3 +83,86 @@ describe('users/me wiring', () => {
     expect(body.email).toBeUndefined();
   });
 });
+
+describe('hospitals wiring', () => {
+  const hospitalListItemFixture = {
+    hospitalId: 'h-1',
+    name: { en: 'Dhaka Care Hospital', bn: 'ঢাকা কেয়ার হাসপাতাল' },
+    type: 'private',
+    divisionId: 'dhaka',
+    districtId: 'gazipur',
+    address: { en: '123 Main Rd', bn: '১২৩ মেইন রোড' },
+    phone: '+8801700000000',
+    location: [23.81, 90.41],
+    hasEmergency: true,
+    beds: {
+      hospitalId: 'h-1',
+      generalTotal: 50,
+      generalAvailable: 10,
+      icuTotal: 5,
+      icuAvailable: 1,
+      updatedAt: '2026-11-01T00:00:00Z',
+    },
+    isStale: false,
+    nearbyDistrict: false,
+  };
+
+  it('maps a backend HospitalListResponse into HospitalSummary[], resolving the district name', async () => {
+    vi.resetModules();
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({ items: [hospitalListItemFixture], total: 1, page: 1, pageSize: 20 }),
+    );
+    const { api } = await import('./client');
+    const list = await api.getHospitals();
+    expect(list).toEqual([
+      {
+        hospital: {
+          hospitalId: 'h-1',
+          name: hospitalListItemFixture.name,
+          type: 'private',
+          divisionId: 'dhaka',
+          districtId: 'gazipur',
+          district: { en: 'Gazipur', bn: 'গাজীপুর' },
+          address: hospitalListItemFixture.address,
+          phone: '+8801700000000',
+          location: [23.81, 90.41],
+          hasEmergency: true,
+        },
+        beds: hospitalListItemFixture.beds,
+      },
+    ]);
+  });
+
+  it('maps beds: null to a zeroed, stale BedAvailability instead of crashing', async () => {
+    vi.resetModules();
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({ ...hospitalListItemFixture, beds: null }),
+    );
+    const { api } = await import('./client');
+    const result = await api.getHospital('h-1');
+    expect(result!.beds).toEqual({
+      hospitalId: 'h-1',
+      generalTotal: 0,
+      generalAvailable: 0,
+      icuTotal: 0,
+      icuAvailable: 0,
+      updatedAt: expect.any(String),
+    });
+  });
+
+  it('resolves getHospital to null on a 404 instead of throwing', async () => {
+    vi.resetModules();
+    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
+    const { api } = await import('./client');
+    await expect(api.getHospital('missing')).resolves.toBeNull();
+  });
+
+  it('getDivisions and getDoctors stay on mock even when USE_MOCK is false', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch');
+    const { api } = await import('./client');
+    await api.getDivisions();
+    await api.getDoctors('h-1');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});

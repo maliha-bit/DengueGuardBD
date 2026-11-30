@@ -34,6 +34,7 @@ import type {
   FeverLogEntry,
   FeverLogInput,
   HospitalSummary,
+  HospitalType,
   Lab,
   LocalizedText,
   LoginInput,
@@ -116,6 +117,70 @@ interface ProfileReadShape {
   organisationId?: string;
 }
 
+interface BedAvailabilityShape {
+  hospitalId: string;
+  generalTotal: number;
+  generalAvailable: number;
+  icuTotal: number;
+  icuAvailable: number;
+  updatedAt: string;
+}
+
+interface HospitalListItemShape {
+  hospitalId: string;
+  name: LocalizedText;
+  type: HospitalType;
+  divisionId: DivisionId;
+  districtId: string;
+  address: LocalizedText;
+  phone: string;
+  location: [number, number];
+  hasEmergency: boolean;
+  beds: BedAvailabilityShape | null;
+}
+
+interface HospitalListResponseShape {
+  items: HospitalListItemShape[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** Backend has no /districts endpoint yet; resolve the name from the (always-mocked) divisions list. */
+async function resolveDistrictName(districtId: string): Promise<LocalizedText> {
+  const divisions = await mockApi.getDivisions();
+  for (const division of divisions) {
+    const district = division.districts.find((d) => d.districtId === districtId);
+    if (district) return district.name;
+  }
+  return { en: districtId, bn: districtId };
+}
+
+async function mapHospitalItem(item: HospitalListItemShape): Promise<HospitalSummary> {
+  return {
+    hospital: {
+      hospitalId: item.hospitalId,
+      name: item.name,
+      type: item.type,
+      divisionId: item.divisionId,
+      districtId: item.districtId,
+      district: await resolveDistrictName(item.districtId),
+      address: item.address,
+      phone: item.phone,
+      location: item.location,
+      hasEmergency: item.hasEmergency,
+    },
+    beds: item.beds ?? {
+      hospitalId: item.hospitalId,
+      generalTotal: 0,
+      generalAvailable: 0,
+      icuTotal: 0,
+      icuAvailable: 0,
+      updatedAt: new Date(0).toISOString(),
+    },
+  };
+}
+
 /** Backend has no notificationPrefs field yet; default until that phase adds one. */
 function mapProfileToUser(profile: ProfileReadShape): User {
   return {
@@ -135,7 +200,8 @@ function mapProfileToUser(profile: ProfileReadShape): User {
 }
 
 export const api = {
-  getDivisions: (): Promise<Division[]> => (USE_MOCK ? mockApi.getDivisions() : http('/divisions')),
+  // Backend's /divisions has no nested districts yet; stay on mock until that's added.
+  getDivisions: (): Promise<Division[]> => mockApi.getDivisions(),
 
   getCurrentUser: (): Promise<User> =>
     USE_MOCK
@@ -209,14 +275,25 @@ export const api = {
       ? mockApi.setAlertSubscription(divisionId, enabled)
       : send(`/me/alerts/${divisionId}`, enabled ? 'PUT' : 'DELETE'),
 
-  getHospitals: (): Promise<HospitalSummary[]> =>
-    USE_MOCK ? mockApi.getHospitals() : http('/hospitals'),
+  getHospitals: async (): Promise<HospitalSummary[]> => {
+    if (USE_MOCK) return mockApi.getHospitals();
+    const response = await http<HospitalListResponseShape>('/hospitals');
+    return Promise.all(response.items.map(mapHospitalItem));
+  },
 
-  getHospital: (hospitalId: string): Promise<HospitalSummary | null> =>
-    USE_MOCK ? mockApi.getHospital(hospitalId) : http(`/hospitals/${hospitalId}`),
+  getHospital: async (hospitalId: string): Promise<HospitalSummary | null> => {
+    if (USE_MOCK) return mockApi.getHospital(hospitalId);
+    try {
+      const item = await http<HospitalListItemShape>(`/hospitals/${hospitalId}`);
+      return mapHospitalItem(item);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  },
 
-  getDoctors: (hospitalId: string): Promise<Doctor[]> =>
-    USE_MOCK ? mockApi.getDoctors(hospitalId) : http(`/hospitals/${hospitalId}/doctors`),
+  // No public GET /hospitals/{id}/doctors endpoint on the backend yet.
+  getDoctors: (hospitalId: string): Promise<Doctor[]> => mockApi.getDoctors(hospitalId),
 
   getSlots: (doctorId: string, isoDate: string): Promise<Slot[]> =>
     USE_MOCK
