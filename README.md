@@ -10,8 +10,12 @@ Administrator.
 
 Requirements: `docs/DengueGuard_BD_SRS.pdf` (FR01–FR39, NFR01–NFR32, UC01–UC35).
 
-> **Simulated data.** The FastAPI backend is not ready yet. All data comes from a mock API layer
-> (`src/api/mock`) with seeded, simulated records. None of it is real dengue statistics.
+> **Where the data comes from.** The FastAPI backend (`backend/`) and ML forecasting module (`ml/`)
+> are both implemented. Citizen-facing demo content — hospitals, donors, breeding reports, staff
+> accounts — is seeded, simulated data (`backend/app/seed`), clearly not real dengue statistics. The
+> 7-day division risk forecast itself is produced by a model trained on a real monthly case-count
+> dataset; see **Dataset and ML forecasting model** below. The frontend can still run standalone
+> against the mock API layer (`src/api/mock`, `VITE_USE_MOCK=true`) with no backend running.
 
 ## Tech stack
 
@@ -104,23 +108,105 @@ Recharts load only on the pages that use them. The app-shell entry chunk is abou
   (999, 16263) and the last-seen division risk saved on the device. If a page's code cannot load,
   the route error screen offers Retry and a link to offline help.
 
-## Run the backend
+## How to run the full project
 
-The FastAPI backend lives in `backend/` (branch `backend`). It's a separate Python project from the
-frontend above.
+The project has three parts, each its own Python/Node environment: the FastAPI **backend**
+(`backend/`), the **ML** forecasting module (`ml/`), and this **frontend**. The backend imports the
+ML module as a library, so install the ML module into the backend's virtualenv too.
+
+### 1. Backend (FastAPI + database)
 
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\activate       # Windows; use `source .venv/bin/activate` on macOS/Linux
+.venv\Scripts\activate          # Windows; use `source .venv/bin/activate` on macOS/Linux
 pip install -r requirements.txt
-copy .env.example .env       # then paste your real Neon DATABASE_URL into .env
+pip install -e ../ml            # the backend imports dengueguard_ml for forecasting
+copy .env.example .env          # then paste your real Neon DATABASE_URL into .env
 alembic upgrade head
+python -m app.seed              # demo users, hospitals, labs, donors (simulated; safe to rerun)
 uvicorn app.main:app --reload --port 8000
 ```
 
 `GET http://localhost:8000/api/v1/health` returns `{"status", "version", "database"}`. `database`
-is `"disconnected"` until `.env` has a real, reachable `DATABASE_URL`.
+is `"disconnected"` until `.env` has a real, reachable `DATABASE_URL`. Seeding does not create a
+forecast; trigger one as an admin (`POST /api/v1/admin/forecasts/run`) or run the ML module's own
+`forecast` command below, then `GET /api/v1/forecasts/latest` returns 7 days for all 8 divisions.
+
+Run tests with `pytest` (per-file timeout already set to 60s in `pyproject.toml`), lint with
+`ruff check .`.
+
+### 2. ML module (forecasting)
+
+Can be installed standalone (its own venv) or, as above, editable-installed straight into the
+backend's venv. It ships a pre-trained model, so training is optional.
+
+```bash
+cd ml
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+copy .env.example .env          # leave DENGUEGUARD_DATABASE_URL empty to use local SQLite,
+                                 # or paste the same Neon URL as the backend to share its database
+python -m dengueguard_ml.cli init-db
+python -m dengueguard_ml.cli import-monthly    # historical monthly data -> ml_dengue_monthly
+python -m dengueguard_ml.cli forecast          # runs the shipped model once, stores the result
+python -m dengueguard_ml.cli latest            # prints the stored forecast
+pytest
+```
+
+`requirements.txt` pins `scikit-learn==1.6.0` to match the version the shipped model artifact was
+pickled with — installing a newer scikit-learn here will fail to load it with an
+`AttributeError`/`ArtifactError` (retrain with `train-forecast` instead, if that ever happens).
+See `ml/README.md` for the full command reference (`train-forecast`, `status`, `ingest-live`, …).
+
+### 3. Frontend
+
+```bash
+npm ci
+npm run lint
+npm run test -- --run
+npm run build
+npm run dev                     # http://localhost:5173
+```
+
+Set `VITE_USE_MOCK=false` and `VITE_API_URL` (see **Environment variables** above) to point the
+frontend at the running backend instead of the mock API layer.
+
+### Environment files
+
+| File | Copy from | Key variables |
+| --- | --- | --- |
+| `backend/.env` | `backend/.env.example` | `DATABASE_URL` (Neon, `postgresql+asyncpg://…`), `JWT_SECRET`, `CORS_ORIGINS`, `TEST_DATABASE_URL` (optional) |
+| `ml/.env` | `ml/.env.example` | `DENGUEGUARD_DATABASE_URL` (empty = local SQLite, or the same Neon URL as the backend) |
+| `.env` / `.env.production` (repo root) | already committed | `VITE_USE_MOCK`, `VITE_API_URL` |
+
+Never commit `backend/.env` or `ml/.env` — both are gitignored.
+
+## Dataset and ML forecasting model
+
+The 7-day division risk forecast is trained on a monthly dengue case-count dataset covering **8
+divisions × 72 months (2020–2025)**: infected and death counts plus temperature, humidity,
+pressure, pollution and population density per division-month. (A separate, unrelated 1,000-row
+synthetic patient dataset is used only for a research-only clinical classifier — never for the
+forecast, and never wired into triage or the chatbot.)
+
+The selected model is **Ridge regression on log1p(cases)**, chosen over random forest and gradient
+boosting by expanding-window cross-validation. Measured once on the 2024 test season (96 rows, 8
+divisions × 12 months, never used for tuning) — full numbers in `ml/reports/forecast_evaluation.md`:
+
+| Metric | Ridge (selected) | Persistence baseline | Seasonal-naive baseline |
+| --- | --- | --- | --- |
+| MAE | **327.69** | 650.64 | 2,386.93 |
+| RMSE | **900.75** | 1,757.81 | 6,550.92 |
+| R² | 0.90 | 0.61 | −4.38 |
+
+- Beats both baselines on both MAE and RMSE in **8 of 8 divisions** (2024 test season).
+- High-risk recall: **0.79** (target in the SRS is ≥ 0.80 — reported as measured, not met).
+
+These numbers hold only for the 2024 test season; a 2025 holdout is weaker (beats both baselines in
+5/8 divisions) — see `ml/README.md` §2 and §8 for the honest limitations list.
 
 ## Deployment
 
