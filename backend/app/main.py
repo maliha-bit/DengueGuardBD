@@ -3,7 +3,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import admin, auth, doctors, health, hospital_staff, hospitals, users
+from app.routers import (
+    admin,
+    auth,
+    checklist,
+    doctors,
+    emergency,
+    feverlogs,
+    health,
+    homecare,
+    hospital_staff,
+    hospitals,
+    triage,
+    users,
+)
 
 app = FastAPI(title="DengueGuard BD API")
 
@@ -39,3 +52,8 @@ app.include_router(users.router, prefix="/api/v1")
 app.include_router(hospitals.router, prefix="/api/v1")
 app.include_router(doctors.router, prefix="/api/v1")
 app.include_router(hospital_staff.router, prefix="/api/v1")
+app.include_router(triage.router, prefix="/api/v1")
+app.include_router(homecare.router, prefix="/api/v1")
+app.include_router(checklist.router, prefix="/api/v1")
+app.include_router(feverlogs.router, prefix="/api/v1")
+app.include_router(emergency.router, prefix="/api/v1")

@@ -140,6 +140,29 @@ class UrineOutput(str, enum.Enum):
     less = "less"
 
 
+class Symptom(str, enum.Enum):
+    headache = "headache"
+    eye_pain = "eyePain"
+    body_ache = "bodyAche"
+    rash = "rash"
+    nausea = "nausea"
+
+
+class WarningSign(str, enum.Enum):
+    belly_pain = "bellyPain"
+    vomiting = "vomiting"
+    bleeding = "bleeding"
+    blood_in_vomit_or_stool = "bloodInVomitOrStool"
+    drowsiness = "drowsiness"
+    cold_clammy_skin = "coldClammySkin"
+    low_urine = "lowUrine"
+
+
+class RiskFactor(str, enum.Enum):
+    pregnancy = "pregnancy"
+    chronic_illness = "chronicIllness"
+
+
 class ChatMessageRole(str, enum.Enum):
     user = "user"
     assistant = "assistant"

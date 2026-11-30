@@ -1,10 +1,18 @@
 from datetime import date, datetime
 from typing import Any
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
-from app.models.enums import AgeGroup, FeverDays, TriageOutcome, UrineOutput
-from app.schemas.common import CamelModel
+from app.models.enums import (
+    AgeGroup,
+    FeverDays,
+    RiskFactor,
+    Symptom,
+    TriageOutcome,
+    UrineOutput,
+    WarningSign,
+)
+from app.schemas.common import CamelModel, LocalizedText
 
 
 class TriageResultRead(CamelModel):
@@ -36,6 +44,23 @@ class TriageResultRead(CamelModel):
         return obj
 
 
+class TriageAssessRequest(CamelModel):
+    age_group: AgeGroup
+    fever_days: FeverDays
+    symptoms: list[Symptom] = Field(default_factory=list)
+    warning_signs: list[WarningSign] = Field(default_factory=list)
+    risk_factors: list[RiskFactor] = Field(default_factory=list)
+
+
+class TriageAssessResponse(CamelModel):
+    outcome: TriageOutcome
+    rule_id: str | None
+    reasons: list[str]
+    next_steps: list[str]
+    disclaimer: LocalizedText
+    saved: bool
+
+
 class FeverLogEntryRead(CamelModel):
     entry_id: str
     user_id: str
@@ -44,6 +69,7 @@ class FeverLogEntryRead(CamelModel):
     fluid_glasses: int
     urine: UrineOutput | str
     warning_signs: list[str]
+    warning_flag: bool
 
     @model_validator(mode="before")
     @classmethod
@@ -57,10 +83,23 @@ class FeverLogEntryRead(CamelModel):
                 "fluid_glasses": obj.fluid_glasses,
                 "urine": obj.urine,
                 "warning_signs": obj.warning_signs,
+                "warning_flag": len(obj.warning_signs) > 0,
             }
         return obj
 
 
+class FeverLogEntryWrite(CamelModel):
+    date: date
+    temperature_c: float = Field(ge=30.0, le=45.0)
+    fluid_glasses: int = Field(ge=0, le=30)
+    urine: UrineOutput
+    warning_signs: list[WarningSign] = Field(default_factory=list)
+
+
 class ChecklistProgressRead(CamelModel):
     checked: list[str]
-    updated_at: datetime | str
+    updated_at: datetime | str | None = None
+
+
+class ChecklistUpdate(CamelModel):
+    checked: list[str]
