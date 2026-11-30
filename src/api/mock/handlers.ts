@@ -25,10 +25,12 @@ import type {
   FeverLogInput,
   HospitalSummary,
   Lab,
+  LoginInput,
   NotificationPreferences,
   PasswordChangeInput,
   PreventionChecklist,
   ProfileInput,
+  RegisterInput,
   TriageAnswers,
   TriageOutcome,
   TriageResult,
@@ -400,6 +402,23 @@ export const mockApi = {
   setDemoRole: (role: DemoRole) =>
     mutate<User>(() => {
       activateDemoAccount(role);
+      return me();
+    }),
+
+  /**
+   * Mock has no real accounts: any credentials sign in as the demo citizen,
+   * mirroring the existing "Log in (demo)" button.
+   */
+  login: (_input: LoginInput) =>
+    mutate<User>(() => {
+      activateDemoAccount('citizen');
+      return me();
+    }),
+
+  /** Mock cannot create a real account either: signs the demo citizen in. */
+  register: (_input: RegisterInput) =>
+    mutate<User>(() => {
+      activateDemoAccount('citizen');
       return me();
     }),
 

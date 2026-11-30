@@ -4,7 +4,13 @@
  */
 import { mockApi } from './mock/handlers';
 import type { DemoAccountId } from './mock/staffStore';
-import { clearTokens, getAccessToken, notifyUnauthorized } from './tokenStore';
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  notifyUnauthorized,
+  setTokens,
+} from './tokenStore';
 import type {
   Appointment,
   BreedingReport,
@@ -29,10 +35,12 @@ import type {
   FeverLogInput,
   HospitalSummary,
   Lab,
+  LoginInput,
   NotificationPreferences,
   PasswordChangeInput,
   PreventionChecklist,
   ProfileInput,
+  RegisterInput,
   TriageAnswers,
   TriageOutcome,
   TriageResult,
@@ -97,6 +105,44 @@ export const api = {
   getDivisions: (): Promise<Division[]> => (USE_MOCK ? mockApi.getDivisions() : http('/divisions')),
 
   getCurrentUser: (): Promise<User> => (USE_MOCK ? mockApi.getCurrentUser() : http('/me')),
+
+  login: async (input: LoginInput): Promise<User> => {
+    if (USE_MOCK) return mockApi.login(input);
+    const tokens = await send<{ accessToken: string; refreshToken: string }>(
+      '/auth/login',
+      'POST',
+      input,
+    );
+    setTokens(tokens);
+    return http('/me');
+  },
+
+  register: async (input: RegisterInput): Promise<User> => {
+    if (USE_MOCK) return mockApi.register(input);
+    await send('/auth/register', 'POST', {
+      nameEn: input.name,
+      nameBn: input.name,
+      email: input.email,
+      password: input.password,
+      phone: input.phone,
+      role: 'citizen',
+      divisionId: input.divisionId,
+      districtId: input.districtId,
+      language: input.language,
+    });
+    return api.login({ email: input.email, password: input.password });
+  },
+
+  logout: async (): Promise<void> => {
+    if (USE_MOCK) return;
+    try {
+      await send('/auth/logout', 'POST', { refreshToken: getRefreshToken() });
+    } catch {
+      // best-effort: still clear local tokens below
+    } finally {
+      clearTokens();
+    }
+  },
 
   /** Development only: switch the mock logged-in role. The real backend has no such endpoint. */
   setDemoRole: (role: DemoAccountId): Promise<User> =>

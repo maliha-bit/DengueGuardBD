@@ -74,6 +74,21 @@ export interface PasswordChangeInput {
   newPassword: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  divisionId: DivisionId;
+  districtId: string;
+  language: 'en' | 'bn';
+}
+
 /** FORECAST — one division, one target day. */
 export interface Forecast {
   forecastId: string;
