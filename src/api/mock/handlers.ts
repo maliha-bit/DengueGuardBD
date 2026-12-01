@@ -81,24 +81,15 @@ import { answerQuestion } from './chatService';
 import { createCommunityStore, seedInbox } from './communityStore';
 import { createHealthStore } from './healthStore';
 import { createStaffStore, DEMO_ACCOUNTS, type DemoAccountId } from './staffStore';
-import { readAsDataUrl } from '@/features/reports/reportUtils';
 import { buildTrends } from '@/features/health-record/reportTrends';
 import { isStaffRole } from '@/lib/access';
+import { readAsArrayBuffer, readAsDataUrl, sniffContentType } from '@/lib/file';
 import { getMockDelay, MockApiError, mutate, respond, scenario, setMockDelay } from './runtime';
 
 const MAX_REPORT_BYTES = 10 * 1024 * 1024;
 
-/**
- * Real content-type sniffing, mirroring backend/app/services/file_sniff.py. Will be replaced
- * by the shared src/lib/file.ts helper once that lands.
- */
 async function sniffReportFileType(file: File): Promise<string | null> {
-  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-  const startsWith = (bytes: number[]) => bytes.every((b, i) => head[i] === b);
-  if (startsWith([0xff, 0xd8, 0xff])) return 'image/jpeg';
-  if (startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
-  if (startsWith([0x25, 0x50, 0x44, 0x46])) return 'application/pdf';
-  return null;
+  return sniffContentType(await readAsArrayBuffer(file.slice(0, 8)));
 }
 
 /** Simulated demand: about 15% of sessions are already full, the rest partly booked. */

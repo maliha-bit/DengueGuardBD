@@ -1,5 +1,8 @@
 import type { BreedingReportStatus, BreedingSiteType } from '@/api/types';
 import type { TimelineStep } from '@/components/StatusTimeline';
+import { readAsDataUrl } from '@/lib/file';
+
+export { readAsDataUrl };
 
 export const SITE_TYPES: BreedingSiteType[] = [
   'standing_water',
@@ -21,15 +24,6 @@ export function validatePhoto(file: Pick<File, 'type' | 'size' | 'name'>): Photo
   if (!typeOk || !extensionOk) return 'type';
   if (file.size > MAX_PHOTO_BYTES) return 'size';
   return null;
-}
-
-export function readAsDataUrl(file: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error('read failed'));
-    reader.readAsDataURL(file);
-  });
 }
 
 /** Submitted → Under review → Action taken / Rejected. */
