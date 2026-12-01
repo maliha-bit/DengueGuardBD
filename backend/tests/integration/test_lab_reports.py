@@ -1,0 +1,92 @@
+import io
+
+import pytest
+
+from app.services.rate_limit import reset_rate_limits
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limit():
+    reset_rate_limits()
+    yield
+    reset_rate_limits()
+
+
+async def _register_and_login(client, email: str) -> dict:
+    await client.post("/api/v1/auth/register", json={
+        "nameEn": "A", "nameBn": "আ", "email": email, "password": "password1",
+    })
+    resp = await client.post("/api/v1/auth/login", json={"email": email, "password": "password1"})
+    return resp.json()
+
+
+PNG_BYTES = bytes.fromhex("89504e470d0a1a0a0000000d49484452") + b"\x00" * 32
+
+
+async def _upload(
+    client, headers, filename="report.png", content=PNG_BYTES, content_type="image/png"
+):
+    return await client.post(
+        "/api/v1/reports",
+        files={"file": (filename, io.BytesIO(content), content_type)},
+        data={"testDate": "2026-11-20", "labName": "Dhaka Diagnostic"},
+        headers=headers,
+    )
+
+
+async def test_upload_requires_auth(client):
+    resp = await _upload(client, {})
+    assert resp.status_code == 401
+
+
+async def test_upload_valid_png_succeeds(client):
+    tokens = await _register_and_login(client, "rep1@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    resp = await _upload(client, headers)
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["contentType"] == "image/png"
+    assert body["labName"] == "Dhaka Diagnostic"
+
+
+async def test_upload_rejects_oversized_file(client):
+    tokens = await _register_and_login(client, "rep2@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    big = PNG_BYTES + b"\x00" * (12 * 1024 * 1024)
+    resp = await _upload(client, headers, content=big)
+    assert resp.status_code == 413
+
+
+async def test_upload_rejects_fake_jpg(client):
+    tokens = await _register_and_login(client, "rep3@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    resp = await _upload(
+        client, headers, filename="fake.jpg", content=b"not actually an image",
+        content_type="image/jpeg",
+    )
+    assert resp.status_code == 422
+
+
+async def test_user_cannot_see_or_delete_another_users_report(client):
+    tokens1 = await _register_and_login(client, "rep4@example.com")
+    headers1 = {"Authorization": f"Bearer {tokens1['accessToken']}"}
+    report = (await _upload(client, headers1)).json()
+
+    tokens2 = await _register_and_login(client, "rep5@example.com")
+    headers2 = {"Authorization": f"Bearer {tokens2['accessToken']}"}
+
+    list_resp = await client.get("/api/v1/reports", headers=headers2)
+    assert report["reportId"] not in {r["reportId"] for r in list_resp.json()}
+
+    delete_resp = await client.delete(f"/api/v1/reports/{report['reportId']}", headers=headers2)
+    assert delete_resp.status_code == 404
+
+
+async def test_delete_removes_the_report(client):
+    tokens = await _register_and_login(client, "rep6@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    report = (await _upload(client, headers)).json()
+    first = await client.delete(f"/api/v1/reports/{report['reportId']}", headers=headers)
+    assert first.status_code == 204
+    second = await client.delete(f"/api/v1/reports/{report['reportId']}", headers=headers)
+    assert second.status_code == 404
