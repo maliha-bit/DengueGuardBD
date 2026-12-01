@@ -1,6 +1,6 @@
-import { ClipboardList, Stethoscope, Thermometer } from 'lucide-react';
+import { ClipboardList, FileText, Stethoscope, Thermometer } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useChecklist, useFeverLog, useLastTriageResult } from '@/api/queries';
+import { useChecklist, useFeverLog, useLabReports, useLastTriageResult } from '@/api/queries';
 import type { Role, TriageOutcome } from '@/api/types';
 import { Disclaimer } from '@/components/Disclaimer';
 import { QueryState } from '@/components/QueryState';
@@ -45,6 +45,7 @@ export function HealthRecordSection({ role }: { role: Role }) {
         <TriageCard />
         <FeverLogCard />
         <ChecklistCard />
+        <ReportsCard />
       </div>
       <Disclaimer className="mt-4" />
     </section>
@@ -143,6 +144,50 @@ function FeverLogCard() {
             </div>
           );
         }}
+      </QueryState>
+    </Card>
+  );
+}
+
+function ReportsCard() {
+  const { t } = useLocale();
+  const query = useLabReports();
+  return (
+    <Card title={t('profile.healthRecord.reports.title')} titleAs="h3" icon={FileText}>
+      <QueryState
+        query={query}
+        skeleton={<SkeletonCard className="p-0" />}
+        isEmpty={(reports) => reports.length === 0}
+        empty={
+          <EmptyState
+            compact
+            icon={FileText}
+            title={t('profile.healthRecord.reports.emptyTitle')}
+            message={t('profile.healthRecord.reports.emptyMessage')}
+            action={
+              <Link
+                to="/health-record"
+                className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+              >
+                {t('profile.healthRecord.reports.cta')}
+              </Link>
+            }
+          />
+        }
+      >
+        {(reports) => (
+          <div className="flex flex-col items-start gap-2">
+            <p className="text-sm font-medium">
+              {t('profile.healthRecord.reports.reportCount', { count: reports.length })}
+            </p>
+            <Link
+              to="/health-record"
+              className={cn(buttonClasses({ variant: 'secondary', size: 'sm' }), 'mt-1')}
+            >
+              {t('profile.healthRecord.reports.cta')}
+            </Link>
+          </div>
+        )}
       </QueryState>
     </Card>
   );

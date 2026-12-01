@@ -4,6 +4,7 @@ import { useLocale } from '@/lib/useLocale';
 import { HealthProfileForm } from './HealthProfileForm';
 import { ReportList } from './ReportList';
 import { ReportUploadForm } from './ReportUploadForm';
+import { TrendCharts } from './TrendCharts';
 
 /** Personal health record: profile, lab reports and organ trends (FR41, FR42, FR44). */
 export default function HealthRecordPage() {
@@ -15,6 +16,7 @@ export default function HealthRecordPage() {
         <HealthProfileForm />
         <ReportUploadForm />
         <ReportList />
+        <TrendCharts />
       </div>
     </RequireLogin>
   );

@@ -45,8 +45,14 @@ function initialRows(report: LabReport): Record<ReportValueType, RowState> {
 /** Report values entered by hand, grouped by Blood/Liver/Kidney (FR42). This same
  * `useSaveLabReportValues` call is where a future Day-3 OCR "fill this form" feature plugs
  * in — it would build the same LabReportValueInput[] shape a human fills here. */
-export function ReportValuesForm({ report }: { report: LabReport }) {
-  const { t, n } = useLocale();
+export function ReportValuesForm({
+  report,
+  onSaved,
+}: {
+  report: LabReport;
+  onSaved?: () => void;
+}) {
+  const { t } = useLocale();
   const toast = useToast();
   const save = useSaveLabReportValues();
   const [rows, setRows] = useState<Record<ReportValueType, RowState>>(() => initialRows(report));
@@ -76,6 +82,7 @@ export function ReportValuesForm({ report }: { report: LabReport }) {
     try {
       await save.mutateAsync({ reportId: report.reportId, values });
       toast({ tone: 'success', message: t('healthRecord.values.saved') });
+      onSaved?.();
     } catch {
       toast({ tone: 'error', message: t('healthRecord.values.saveError') });
     }
@@ -91,7 +98,6 @@ export function ReportValuesForm({ report }: { report: LabReport }) {
             {types.map((testType) => {
               const row = rows[testType];
               if (!row) return null;
-              const saved = report.values.find((v) => v.testType === testType);
               const typeLabel = t(`healthRecord.valueTypes.${testType}`);
               return (
                 <div key={testType} className="flex flex-col gap-2 rounded-xl bg-white p-3">
@@ -104,14 +110,6 @@ export function ReportValuesForm({ report }: { report: LabReport }) {
                     />
                     {typeLabel}
                   </label>
-                  {saved && (
-                    <p className="text-xs text-brand-muted">
-                      {t('healthRecord.values.current', {
-                        value: n(saved.value),
-                        unit: saved.unit,
-                      })}
-                    </p>
-                  )}
                   {row.included && (
                     <div className={cn('grid grid-cols-2 gap-2 sm:grid-cols-4')}>
                       <Input

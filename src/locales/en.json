@@ -931,7 +931,7 @@
       "unit": "Unit",
       "rangeLow": "Normal range low",
       "rangeHigh": "Normal range high",
-      "current": "Current: {{value}} {{unit}}"
+      "current": "{{type}}: {{value}} {{unit}}"
     },
     "categories": {
       "blood": "Blood",
@@ -948,6 +948,13 @@
       "bilirubin": "Bilirubin",
       "creatinine": "Creatinine",
       "urea": "Urea"
+    },
+    "trends": {
+      "status": {
+        "within": "Within normal",
+        "above": "Above normal",
+        "below": "Below normal"
+      }
     }
   },
   "feverLog": {
@@ -1463,6 +1470,14 @@
         "title": "Prevention checklist",
         "progress": "{{done}} / {{total}} done",
         "cta": "Open home care guide"
+      },
+      "reports": {
+        "title": "Reports",
+        "emptyTitle": "No reports yet",
+        "emptyMessage": "Upload a lab test report to track your results over time.",
+        "reportCount_one": "{{count}} report uploaded",
+        "reportCount_other": "{{count}} reports uploaded",
+        "cta": "Open health record"
       }
     }
   },

@@ -60,4 +60,40 @@ describe('Health record (/health-record)', () => {
     expect(await screen.findByText(/95,000/)).toBeInTheDocument();
     expect(screen.getByText('Blood')).toBeInTheDocument();
   });
+
+  it('shows a trend chart with a within/above/below label after two reports', async () => {
+    const u = userEvent.setup();
+    renderApp('/health-record');
+    const png = (name: string) =>
+      new File(
+        [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0])],
+        name,
+        { type: 'image/png' },
+      );
+
+    await u.upload(screen.getByLabelText('Report file'), png('a.png'));
+    await u.type(screen.getByLabelText('Test date'), '2026-10-01');
+    await u.type(screen.getByLabelText('Lab name'), 'Lab A');
+    await u.click(screen.getByRole('button', { name: 'Upload report' }));
+    await screen.findByText('Lab A');
+    await u.click(screen.getByRole('button', { name: /Add values/ }));
+    await u.click(screen.getByRole('checkbox', { name: 'ALT' }));
+    await u.clear(screen.getByLabelText('ALT value'));
+    await u.type(screen.getByLabelText('ALT value'), '20');
+    await u.click(screen.getByRole('button', { name: 'Save values' }));
+
+    await u.upload(screen.getByLabelText('Report file'), png('b.png'));
+    await u.type(screen.getByLabelText('Test date'), '2026-11-01');
+    await u.type(screen.getByLabelText('Lab name'), 'Lab B');
+    await u.click(screen.getByRole('button', { name: 'Upload report' }));
+    await screen.findByText('Lab B');
+    await u.click(screen.getByRole('button', { name: /Add values/ }));
+    await u.click(screen.getByRole('checkbox', { name: 'ALT' }));
+    await u.clear(screen.getByLabelText('ALT value'));
+    await u.type(screen.getByLabelText('ALT value'), '90');
+    await u.click(screen.getByRole('button', { name: 'Save values' }));
+
+    expect(await screen.findByText('ALT')).toBeInTheDocument();
+    expect(screen.getByText(/Within normal|Above normal|Below normal/)).toBeInTheDocument();
+  });
 });

@@ -119,4 +119,11 @@ describe('Profile (/profile)', () => {
       screen.queryByRole('heading', { level: 3, name: 'Fever log' }),
     ).not.toBeInTheDocument();
   });
+
+  it('links to the health record page for reports', async () => {
+    renderApp('/profile');
+    expect(
+      await screen.findByRole('link', { name: /Open health record|View reports/ }),
+    ).toHaveAttribute('href', '/health-record');
+  });
 });

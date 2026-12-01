@@ -9,7 +9,7 @@ import { ReportValuesForm } from './ReportValuesForm';
 
 /** Uploaded lab reports: view, download (15-minute signed link), delete, and edit values. */
 export function ReportList() {
-  const { t, d } = useLocale();
+  const { t, n, d } = useLocale();
   const toast = useToast();
   const query = useLabReports();
   const remove = useDeleteLabReport();
@@ -90,7 +90,25 @@ export function ReportList() {
                     onClick={() => setConfirming(report)}
                   />
                 </div>
-                {expandedId === report.reportId && <ReportValuesForm report={report} />}
+                {report.values.length > 0 && (
+                  <ul className="flex flex-wrap gap-2">
+                    {report.values.map((value) => (
+                      <li
+                        key={value.valueId}
+                        className="rounded-full bg-brand-canvas px-3 py-1 text-xs text-brand-muted"
+                      >
+                        {t('healthRecord.values.current', {
+                          type: t(`healthRecord.valueTypes.${value.testType}`),
+                          value: n(value.value),
+                          unit: value.unit,
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {expandedId === report.reportId && (
+                  <ReportValuesForm report={report} onSaved={() => setExpandedId(null)} />
+                )}
               </li>
             ))}
           </ul>
