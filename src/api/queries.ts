@@ -256,10 +256,13 @@ export const useReportTrends = () =>
 
 function useInvalidateLabReports() {
   const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.labReports });
-    queryClient.invalidateQueries({ queryKey: queryKeys.reportTrends });
-  };
+  // Returns the combined promise so onSettled/mutateAsync wait for the refetch, not just the
+  // invalidation call itself — otherwise a caller awaiting the mutation can still see stale data.
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.labReports }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.reportTrends }),
+    ]);
 }
 
 export function useUploadLabReport() {
@@ -290,6 +293,14 @@ export function useDeleteLabReport() {
   return useMutation({
     mutationFn: (reportId: string) => api.deleteLabReport(reportId),
     onSettled: invalidate,
+  });
+}
+
+/** Triggered on demand per download click — not a passive query, since each link is
+ * single-use-ish (15-minute signed token) and shouldn't be cached/refetched automatically. */
+export function useLabReportDownloadLink() {
+  return useMutation({
+    mutationFn: (reportId: string) => api.getLabReportDownloadLink(reportId),
   });
 }
 

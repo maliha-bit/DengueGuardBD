@@ -896,6 +896,30 @@
       "save": "Save profile",
       "saved": "Health profile saved.",
       "saveError": "Could not save your health profile. Please try again."
+    },
+    "reports": {
+      "uploadTitle": "Upload a report",
+      "file": "Report file",
+      "fileHint": "JPG, PNG or PDF, up to 10 MB",
+      "fileErrors": {
+        "type": "Choose a JPG, PNG or PDF file",
+        "size": "Choose a file under 10 MB"
+      },
+      "testDate": "Test date",
+      "labName": "Lab name",
+      "upload": "Upload report",
+      "uploaded": "Report uploaded.",
+      "uploadError": "Could not upload the report. Please try again.",
+      "listTitle": "Your reports",
+      "emptyTitle": "No reports yet",
+      "emptyMessage": "Upload a lab test report to keep it here and track your results over time.",
+      "download": "Download",
+      "downloadError": "Could not get a download link. Please try again.",
+      "deleteAria": "Delete report from {{lab}}",
+      "deleteError": "Could not delete the report. Please try again.",
+      "confirmTitle": "Delete this report?",
+      "confirmBody": "This permanently deletes the report from {{lab}} and its values.",
+      "confirmDelete": "Delete report"
     }
   },
   "feverLog": {
