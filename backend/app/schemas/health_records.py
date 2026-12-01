@@ -77,6 +77,7 @@ class TriageAssessResponse(CamelModel):
 class FeverLogEntryRead(CamelModel):
     entry_id: str
     user_id: str
+    disease: Disease | str
     date: date | str
     temperature_c: float
     fluid_glasses: int
@@ -91,6 +92,7 @@ class FeverLogEntryRead(CamelModel):
             return {
                 "entry_id": obj.id,
                 "user_id": obj.user_id,
+                "disease": obj.disease,
                 "date": obj.date,
                 "temperature_c": obj.temperature_c,
                 "fluid_glasses": obj.fluid_glasses,
@@ -102,6 +104,7 @@ class FeverLogEntryRead(CamelModel):
 
 
 class FeverLogEntryWrite(CamelModel):
+    disease: Disease = Disease.dengue
     date: date
     temperature_c: float = Field(ge=30.0, le=45.0)
     fluid_glasses: int = Field(ge=0, le=30)

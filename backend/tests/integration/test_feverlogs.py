@@ -134,3 +134,23 @@ async def test_update_unknown_entry_is_404(client):
         "/api/v1/feverlogs/does-not-exist", json=ENTRY, headers=headers
     )
     assert resp.status_code == 404
+
+
+async def test_same_date_different_disease_both_save(client):
+    tokens = await _register_and_login(client, "fever11@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    entry_dengue = {**ENTRY, "disease": "dengue"}
+    entry_chikungunya = {**ENTRY, "disease": "chikungunya"}
+    r1 = await client.post("/api/v1/feverlogs", json=entry_dengue, headers=headers)
+    r2 = await client.post("/api/v1/feverlogs", json=entry_chikungunya, headers=headers)
+    assert r1.status_code == 201
+    assert r2.status_code == 201
+
+
+async def test_same_date_same_disease_conflicts(client):
+    tokens = await _register_and_login(client, "fever12@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    entry_dengue = {**ENTRY, "disease": "dengue"}
+    await client.post("/api/v1/feverlogs", json=entry_dengue, headers=headers)
+    resp = await client.post("/api/v1/feverlogs", json=entry_dengue, headers=headers)
+    assert resp.status_code == 409

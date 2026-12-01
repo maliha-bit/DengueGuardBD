@@ -45,6 +45,7 @@ async def create_fever_log(
 ) -> FeverLog:
     entry = FeverLog(
         user_id=current_user.id,
+        disease=payload.disease,
         date=payload.date,
         temperature_c=payload.temperature_c,
         fluid_glasses=payload.fluid_glasses,
