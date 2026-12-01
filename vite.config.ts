@@ -62,8 +62,8 @@ export default defineConfig(({ command, isPreview }) => {
         includeAssets: ['favicon.svg'],
         manifest: {
           id: base,
-          name: 'DengueGuard BD',
-          short_name: 'DengueGuard',
+          name: 'MosquitoCare BD',
+          short_name: 'MosquitoCare',
           description: 'Division-wise dengue risk forecast and care access for Bangladesh',
           theme_color: '#161618',
           background_color: '#E9E9EB',

@@ -2,7 +2,7 @@
   "auth": {
     "login": {
       "title": "Log in",
-      "subtitle": "Welcome back to DengueGuard BD",
+      "subtitle": "Welcome back to MosquitoCare BD",
       "email": "Email",
       "emailError": "Enter a valid email address.",
       "password": "Password",
@@ -15,7 +15,7 @@
     },
     "register": {
       "title": "Create an account",
-      "subtitle": "Join DengueGuard BD",
+      "subtitle": "Join MosquitoCare BD",
       "name": "Full name",
       "email": "Email",
       "password": "Password",
@@ -38,7 +38,7 @@
     }
   },
   "common": {
-    "appName": "DengueGuard BD",
+    "appName": "MosquitoCare BD",
     "loading": "Loading…",
     "retry": "Retry",
     "retrying": "Retrying…",
@@ -414,7 +414,7 @@
     "viewAppointments": "My appointments",
     "done": "Done",
     "calendarTitle": "Doctor appointment: {{doctor}}",
-    "calendarDescription": "Serial no. {{serial}}. Booked with DengueGuard BD.",
+    "calendarDescription": "Serial no. {{serial}}. Booked with MosquitoCare BD.",
     "errors": {
       "SLOT_FULL": "This slot just filled up. Please choose another time.",
       "DUPLICATE_BOOKING": "You have already booked this slot.",
@@ -817,7 +817,7 @@
   },
   "chatbot": {
     "title": "Chatbot",
-    "botName": "DengueGuard Assistant",
+    "botName": "MosquitoCare Assistant",
     "notDiagnosis": "Not a diagnosis",
     "newChat": "New chat",
     "welcomeTitle": "Ask me about dengue",
@@ -1294,7 +1294,7 @@
       "pendingTitle": "Waiting for admin approval",
       "pendingMessage": "Your staff account was received. An administrator checks your ID document before you can use this portal. We'll let you know when it's approved.",
       "rejectedTitle": "Sign-up not approved",
-      "rejectedMessage": "An administrator did not approve this staff account. Contact your organisation or the DengueGuard team.",
+      "rejectedMessage": "An administrator did not approve this staff account. Contact your organisation or the MosquitoCare team.",
       "wrongRoleTitle": "No access to this portal",
       "wrongRoleMessage": "This portal is for: {{roles}}. In the demo, switch the role from the account menu."
     },
@@ -1684,7 +1684,7 @@
     },
     "analytics": {
       "title": "Analytics",
-      "subtitle": "How DengueGuard is being used.",
+      "subtitle": "How MosquitoCare is being used.",
       "emptyTitle": "No analytics yet",
       "users": "Users",
       "accounts": "accounts",
@@ -1764,7 +1764,7 @@
     "noDataMessage": "Open the dashboard or risk map once while online to save it on this device.",
     "install": "Install app",
     "installShort": "Install",
-    "installed": "DengueGuard BD was added to your device.",
+    "installed": "MosquitoCare BD was added to your device.",
     "pageErrorTitle": "This page didn't load",
     "pageErrorOffline": "You are offline and this page isn't saved on the device yet. Reconnect and try again."
   }

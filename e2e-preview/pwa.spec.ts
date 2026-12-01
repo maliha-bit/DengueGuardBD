@@ -22,8 +22,8 @@ test('production build: base path, manifest, service worker and offline reload',
     icons: Array<{ src: string; sizes: string; purpose?: string }>;
   };
   expect(manifest).toMatchObject({
-    name: 'DengueGuard BD',
-    short_name: 'DengueGuard',
+    name: 'MosquitoCare BD',
+    short_name: 'MosquitoCare',
     theme_color: '#161618',
     start_url: BASE,
     scope: BASE,

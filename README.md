@@ -1,4 +1,4 @@
-# DengueGuard BD — Frontend
+# MosquitoCare BD — Frontend
 
 Bilingual (English / বাংলা), mobile-first web app (PWA) for dengue in Bangladesh. It shows a
 division-wise 7-day dengue risk forecast and connects citizens to hospital beds, doctor

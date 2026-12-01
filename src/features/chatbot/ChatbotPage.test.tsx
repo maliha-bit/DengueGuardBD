@@ -17,7 +17,7 @@ describe('Chatbot (/chatbot)', () => {
     const u = userEvent.setup();
     renderApp('/chatbot');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'DengueGuard Assistant' }),
+      screen.getByRole('heading', { level: 1, name: 'MosquitoCare Assistant' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Not a diagnosis')).toBeInTheDocument();
     const chips = within(
