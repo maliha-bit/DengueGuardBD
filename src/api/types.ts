@@ -254,10 +254,17 @@ export type WarningSign =
   | 'bloodInVomitOrStool'
   | 'drowsiness'
   | 'coldClammySkin'
-  | 'lowUrine';
+  | 'lowUrine'
+  | 'severeJointPain'
+  | 'highFever'
+  | 'rash'
+  | 'confusion'
+  | 'chillsAndHighFever'
+  | 'recentTravelChattogramHills';
 export type RiskFactor = 'pregnancy' | 'chronicIllness';
 
 export interface TriageAnswers {
+  disease: Disease;
   ageGroup: AgeGroup;
   feverDays: FeverDays;
   symptoms: Symptom[];

@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { TriageAnswers } from '@/api/types';
-import { evaluateTriage, isComplete, WARNING_SIGNS } from './rules';
+import { DISEASE_WARNING_SIGNS, DISEASES, evaluateTriage, isComplete, WARNING_SIGNS } from './rules';
+
+it('has a warning-sign list for each of the three diseases', () => {
+  expect(DISEASES).toEqual(['dengue', 'chikungunya', 'malaria']);
+  expect(DISEASE_WARNING_SIGNS.chikungunya).toEqual([
+    'severeJointPain', 'highFever', 'rash', 'confusion',
+  ]);
+  expect(DISEASE_WARNING_SIGNS.malaria).toEqual([
+    'chillsAndHighFever', 'confusion', 'lowUrine', 'recentTravelChattogramHills',
+  ]);
+});
 
 const base: TriageAnswers = {
+  disease: 'dengue',
   ageGroup: 'adult',
   feverDays: 'oneToTwo',
   symptoms: [],

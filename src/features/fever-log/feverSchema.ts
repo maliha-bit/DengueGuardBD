@@ -56,6 +56,12 @@ export function feverEntrySchema(takenDates: string[], today: string) {
           'drowsiness',
           'coldClammySkin',
           'lowUrine',
+          'severeJointPain',
+          'highFever',
+          'rash',
+          'confusion',
+          'chillsAndHighFever',
+          'recentTravelChattogramHills',
         ]),
       ),
     })

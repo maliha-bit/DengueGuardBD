@@ -363,6 +363,7 @@ export const api = {
   ): Promise<TriageResult> => {
     if (USE_MOCK) return mockApi.saveTriageResult(outcome, answers);
     await send('/triage/assess', 'POST', {
+      disease: answers.disease,
       ageGroup: answers.ageGroup,
       feverDays: answers.feverDays,
       symptoms: answers.symptoms,

@@ -8,6 +8,7 @@
  */
 import type {
   AgeGroup,
+  Disease,
   FeverDays,
   RiskFactor,
   Symptom,
@@ -43,12 +44,29 @@ export const WARNING_SIGNS = [
   'drowsiness',
   'coldClammySkin',
   'lowUrine',
+  'severeJointPain',
+  'highFever',
+  'rash',
+  'confusion',
+  'chillsAndHighFever',
+  'recentTravelChattogramHills',
 ] as const satisfies WarningSign[];
 
 export const RISK_FACTORS = ['pregnancy', 'chronicIllness'] as const satisfies RiskFactor[];
 
+export const DISEASES = ['dengue', 'chikungunya', 'malaria'] as const satisfies Disease[];
+
+export const DISEASE_WARNING_SIGNS: Record<Disease, readonly WarningSign[]> = {
+  // Listed explicitly (not WARNING_SIGNS) so this stays the original 7 dengue signs even
+  // though WARNING_SIGNS above also carries the 6 disease-specific signs for the fever log.
+  dengue: ['bellyPain', 'vomiting', 'bleeding', 'bloodInVomitOrStool', 'drowsiness', 'coldClammySkin', 'lowUrine'],
+  chikungunya: ['severeJointPain', 'highFever', 'rash', 'confusion'],
+  malaria: ['chillsAndHighFever', 'confusion', 'lowUrine', 'recentTravelChattogramHills'],
+};
+
 /** The question screens, in order. */
 export const TRIAGE_STEPS = [
+  'disease',
   'ageGroup',
   'feverDays',
   'symptoms',
@@ -144,6 +162,7 @@ export const EMPTY_ANSWERS: Partial<TriageAnswers> = {
 /** True once every question has an answer (multi-select steps may be empty). */
 export function isComplete(answers: Partial<TriageAnswers>): answers is TriageAnswers {
   return Boolean(
+    answers.disease &&
     answers.ageGroup &&
     answers.feverDays &&
     answers.symptoms &&

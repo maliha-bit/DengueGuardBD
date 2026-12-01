@@ -7,6 +7,8 @@ const user = () => userEvent.setup();
 
 async function answerUpToWarningSigns(u: ReturnType<typeof userEvent.setup>) {
   await u.click(screen.getByRole('button', { name: 'I understand' }));
+  await u.click(screen.getByRole('radio', { name: 'Dengue' }));
+  await u.click(screen.getByRole('button', { name: 'Next' }));
   await u.click(screen.getByRole('radio', { name: '15 to 59 years' }));
   await u.click(screen.getByRole('button', { name: 'Next' }));
   await u.click(screen.getByRole('radio', { name: '1 to 2 days' }));
@@ -25,12 +27,16 @@ describe('Symptom checker (/symptoms)', () => {
     await u.click(screen.getByRole('button', { name: 'I understand' }));
 
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
-    expect(screen.getByText('Question 1 of 5')).toBeInTheDocument();
+    expect(screen.getByText('Question 1 of 6')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+
+    await u.click(screen.getByRole('radio', { name: 'Dengue' }));
+    await u.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Question 2 of 6')).toBeInTheDocument();
 
     await u.click(screen.getByRole('radio', { name: 'Under 5 years' }));
     await u.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText('Question 2 of 5')).toBeInTheDocument();
+    expect(screen.getByText('Question 3 of 6')).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('radio', { name: 'Under 5 years' })).toBeChecked();
   });
@@ -87,6 +93,8 @@ describe('Symptom checker (/symptoms)', () => {
     const u = user();
     renderApp('/symptoms');
     await u.click(screen.getByRole('button', { name: 'I understand' }));
+    await u.click(screen.getByRole('radio', { name: 'Dengue' }));
+    await u.click(screen.getByRole('button', { name: 'Next' }));
     await u.click(screen.getByRole('radio', { name: '15 to 59 years' }));
     await u.click(screen.getByRole('button', { name: 'Next' }));
     await u.click(screen.getByRole('radio', { name: '3 to 5 days' }));
@@ -117,13 +125,36 @@ describe('Symptom checker (/symptoms)', () => {
     const u = user();
     renderApp('/symptoms');
     await u.click(screen.getByRole('button', { name: 'বাংলা' }));
-    await u.click(screen.getByRole('button', { name: 'আমি বুঝেছি' }));
-    expect(screen.getByText('প্রশ্ন ১ / ৫')).toBeInTheDocument();
+    await u.click(await screen.findByRole('button', { name: 'আমি বুঝেছি' }));
+    expect(screen.getByText('প্রশ্ন ১ / ৬')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'ডেঙ্গু' })).toBeInTheDocument();
+    await u.click(screen.getByRole('radio', { name: 'ডেঙ্গু' }));
+    await u.click(screen.getByRole('button', { name: 'পরবর্তী' }));
     expect(screen.getByRole('radio', { name: '১৫ থেকে ৫৯ বছর' })).toBeInTheDocument();
     const latin = (screen.getByRole('main').textContent ?? '')
       .replace(/DGHS|WHO/g, '')
       .match(/[0-9]/g);
     expect(latin).toBeNull();
+  });
+
+  it('shows chikungunya-specific warning signs in Bangla', async () => {
+    const u = user();
+    renderApp('/symptoms');
+    await u.click(screen.getByRole('button', { name: 'বাংলা' }));
+    await u.click(screen.getByRole('button', { name: 'আমি বুঝেছি' }));
+    await u.click(screen.getByRole('radio', { name: 'চিকুনগুনিয়া' }));
+    await u.click(screen.getByRole('button', { name: 'পরবর্তী' }));
+    await u.click(screen.getByRole('radio', { name: '১৫ থেকে ৫৯ বছর' }));
+    await u.click(screen.getByRole('button', { name: 'পরবর্তী' }));
+    await u.click(screen.getByRole('radio', { name: '১ থেকে ২ দিন' }));
+    await u.click(screen.getByRole('button', { name: 'পরবর্তী' }));
+    // No symptoms ticked.
+    await u.click(screen.getByRole('button', { name: 'এগুলোর কোনোটি নয়, পরবর্তী' }));
+
+    expect(
+      screen.getByRole('checkbox', { name: 'বিভ্রান্তি বা জেগে থাকতে অসুবিধা' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /বান্দরবান/ })).not.toBeInTheDocument();
   });
 
   it('the dashboard and old URL lead here', async () => {

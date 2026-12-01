@@ -550,6 +550,11 @@
     "fontPair": "Plus Jakarta Sans / Hind Siliguri",
     "banglaSample": "ডেঙ্গু ঝুঁকির পূর্বাভাস ০১২৩৪৫৬৭৮৯"
   },
+  "disease": {
+    "dengue": "Dengue",
+    "chikungunya": "Chikungunya",
+    "malaria": "Malaria"
+  },
   "triage": {
     "title": "Symptom checker",
     "subtitle": "Answer a few questions to know what to do next",
@@ -573,6 +578,10 @@
       "checkedOn": "Checked {{date}}"
     },
     "questions": {
+      "disease": {
+        "title": "Which illness do you want to check for?",
+        "hint": "Choose one."
+      },
       "ageGroup": {
         "title": "How old is the person who is sick?",
         "hint": "Choose one."
@@ -595,6 +604,11 @@
       }
     },
     "options": {
+      "disease": {
+        "dengue": "Dengue",
+        "chikungunya": "Chikungunya",
+        "malaria": "Malaria"
+      },
       "ageGroup": {
         "under5": "Under 5 years",
         "child": "5 to 14 years",
@@ -621,7 +635,13 @@
         "bloodInVomitOrStool": "Blood in vomit or stool",
         "drowsiness": "Drowsiness or restlessness",
         "coldClammySkin": "Cold, clammy skin",
-        "lowUrine": "Very little urine"
+        "lowUrine": "Very little urine",
+        "severeJointPain": "Severe joint pain",
+        "highFever": "High fever that won't come down",
+        "rash": "Spreading rash with blistering or bleeding",
+        "confusion": "Confusion or difficulty staying awake",
+        "chillsAndHighFever": "Repeated chills with very high fever",
+        "recentTravelChattogramHills": "Recent travel to Bandarban, Rangamati or Khagrachari"
       },
       "riskFactors": {
         "pregnancy": "Pregnant",

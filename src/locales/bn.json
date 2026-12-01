@@ -550,6 +550,11 @@
     "fontPair": "Plus Jakarta Sans / Hind Siliguri",
     "banglaSample": "ডেঙ্গু ঝুঁকির পূর্বাভাস ০১২৩৪৫৬৭৮৯"
   },
+  "disease": {
+    "dengue": "ডেঙ্গু",
+    "chikungunya": "চিকুনগুনিয়া",
+    "malaria": "ম্যালেরিয়া"
+  },
   "triage": {
     "title": "লক্ষণ যাচাই",
     "subtitle": "কয়েকটি প্রশ্নের উত্তর দিয়ে জেনে নিন এরপর কী করবেন",
@@ -573,6 +578,10 @@
       "checkedOn": "যাচাই করা হয়েছে {{date}}"
     },
     "questions": {
+      "disease": {
+        "title": "কোন রোগ যাচাই করতে চান?",
+        "hint": "একটি বেছে নিন।"
+      },
       "ageGroup": {
         "title": "অসুস্থ ব্যক্তির বয়স কত?",
         "hint": "একটি বেছে নিন।"
@@ -595,6 +604,11 @@
       }
     },
     "options": {
+      "disease": {
+        "dengue": "ডেঙ্গু",
+        "chikungunya": "চিকুনগুনিয়া",
+        "malaria": "ম্যালেরিয়া"
+      },
       "ageGroup": {
         "under5": "৫ বছরের কম",
         "child": "৫ থেকে ১৪ বছর",
@@ -621,7 +635,13 @@
         "bloodInVomitOrStool": "বমি বা পায়খানায় রক্ত",
         "drowsiness": "ঝিমুনি বা অস্থিরতা",
         "coldClammySkin": "ঠান্ডা, ভেজা ভেজা ত্বক",
-        "lowUrine": "খুব কম প্রস্রাব"
+        "lowUrine": "খুব কম প্রস্রাব",
+        "severeJointPain": "তীব্র গিরা ব্যথা",
+        "highFever": "যে জ্বর কমছে না",
+        "rash": "ছড়িয়ে পড়া ফুসকুড়ি, ফোসকা বা রক্তক্ষরণ সহ",
+        "confusion": "বিভ্রান্তি বা জেগে থাকতে অসুবিধা",
+        "chillsAndHighFever": "বারবার কাঁপুনির সঙ্গে খুব উচ্চ জ্বর",
+        "recentTravelChattogramHills": "বান্দরবান, রাঙ্গামাটি বা খাগড়াছড়িতে সাম্প্রতিক ভ্রমণ"
       },
       "riskFactors": {
         "pregnancy": "গর্ভবতী",

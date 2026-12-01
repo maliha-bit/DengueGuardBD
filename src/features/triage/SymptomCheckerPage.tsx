@@ -12,6 +12,8 @@ import { useLocale } from '@/lib/useLocale';
 import { QuestionStep } from './QuestionStep';
 import {
   AGE_GROUPS,
+  DISEASE_WARNING_SIGNS,
+  DISEASES,
   EMPTY_ANSWERS,
   evaluateTriage,
   FEVER_DAYS,
@@ -25,6 +27,7 @@ import {
 import { TriageResultCard } from './TriageResultCard';
 
 const STEP_OPTIONS: Record<TriageStep, readonly string[]> = {
+  disease: DISEASES,
   ageGroup: AGE_GROUPS,
   feverDays: FEVER_DAYS,
   symptoms: SYMPTOMS,
@@ -33,6 +36,7 @@ const STEP_OPTIONS: Record<TriageStep, readonly string[]> = {
 };
 
 const MULTIPLE: Record<TriageStep, boolean> = {
+  disease: false,
   ageGroup: false,
   feverDays: false,
   symptoms: true,
@@ -55,6 +59,8 @@ function writeStep(
 ): Partial<TriageAnswers> {
   // Option ids come from the step's own option list, so the casts below are safe.
   switch (step) {
+    case 'disease':
+      return { ...answers, disease: value[0] as TriageAnswers['disease'] };
     case 'ageGroup':
       return { ...answers, ageGroup: value[0] as TriageAnswers['ageGroup'] };
     case 'feverDays':
@@ -71,6 +77,7 @@ function writeStep(
 /** Fill unanswered steps (when a warning sign ends the checker early). */
 function completeAnswers(answers: Partial<TriageAnswers>): TriageAnswers {
   return {
+    disease: answers.disease ?? 'dengue',
     ageGroup: answers.ageGroup ?? 'adult',
     feverDays: answers.feverDays ?? 'none',
     symptoms: answers.symptoms ?? [],
@@ -125,7 +132,11 @@ export default function SymptomCheckerPage() {
                 key={step}
                 step={step}
                 index={phase.index}
-                options={STEP_OPTIONS[step]}
+                options={
+                  step === 'warningSigns' && answers.disease
+                    ? DISEASE_WARNING_SIGNS[answers.disease]
+                    : STEP_OPTIONS[step]
+                }
                 multiple={MULTIPLE[step]}
                 value={value}
                 danger={step === 'warningSigns'}

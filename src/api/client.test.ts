@@ -250,6 +250,7 @@ describe('fever log and checklist paths', () => {
 
 describe('triage wiring', () => {
   const sampleAnswers: TriageAnswers = {
+    disease: 'dengue',
     ageGroup: 'adult',
     feverDays: 'threeToFive',
     symptoms: ['headache'],
@@ -274,6 +275,7 @@ describe('triage wiring', () => {
     const init = fetchSpy.mock.calls[0]![1] as RequestInit;
     const body = JSON.parse(init.body as string);
     expect(body).toEqual({
+      disease: sampleAnswers.disease,
       ageGroup: sampleAnswers.ageGroup,
       feverDays: sampleAnswers.feverDays,
       symptoms: sampleAnswers.symptoms,
