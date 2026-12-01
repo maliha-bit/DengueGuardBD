@@ -96,4 +96,25 @@ describe('Health record (/health-record)', () => {
     expect(await screen.findByText('ALT')).toBeInTheDocument();
     expect(screen.getByText(/Within normal|Above normal|Below normal/)).toBeInTheDocument();
   });
+
+  it('shows Bangla labels throughout the health record page', async () => {
+    const u = userEvent.setup();
+    renderApp('/health-record');
+    await u.click(screen.getByRole('button', { name: 'বাংলা' }));
+    expect(await screen.findByLabelText('রক্তের গ্রুপ')).toBeInTheDocument();
+
+    const png = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0])],
+      'ok.png', { type: 'image/png' },
+    );
+    await u.upload(screen.getByLabelText('রিপোর্ট ফাইল'), png);
+    await u.type(screen.getByLabelText('পরীক্ষার তারিখ'), '2026-11-20');
+    await u.type(screen.getByLabelText('ল্যাবের নাম'), 'ঢাকা ডায়াগনস্টিক');
+    await u.click(screen.getByRole('button', { name: 'রিপোর্ট আপলোড করুন' }));
+    await screen.findByText('ঢাকা ডায়াগনস্টিক');
+    await u.click(screen.getByRole('button', { name: /মান যুক্ত করুন/ }));
+
+    expect(screen.getByText('লিভার')).toBeInTheDocument();
+    expect(screen.getByText('কিডনি')).toBeInTheDocument();
+  });
 });
