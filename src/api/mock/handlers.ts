@@ -23,8 +23,13 @@ import type {
   Doctor,
   FeverLogEntry,
   FeverLogInput,
+  HealthProfile,
+  HealthProfileInput,
   HospitalSummary,
   Lab,
+  LabReport,
+  LabReportValue,
+  LabReportValueInput,
   LoginInput,
   NotificationPreferences,
   PasswordChangeInput,
@@ -45,7 +50,9 @@ import type {
   ForecastRun,
   Notification,
   PreventionTip,
+  ReportDownloadLink,
   RiskLevel,
+  TrendGroup,
   TrendPeriod,
   User,
 } from '../types';
@@ -74,8 +81,25 @@ import { answerQuestion } from './chatService';
 import { createCommunityStore, seedInbox } from './communityStore';
 import { createHealthStore } from './healthStore';
 import { createStaffStore, DEMO_ACCOUNTS, type DemoAccountId } from './staffStore';
+import { readAsDataUrl } from '@/features/reports/reportUtils';
+import { buildTrends } from '@/features/health-record/reportTrends';
 import { isStaffRole } from '@/lib/access';
 import { getMockDelay, MockApiError, mutate, respond, scenario, setMockDelay } from './runtime';
+
+const MAX_REPORT_BYTES = 10 * 1024 * 1024;
+
+/**
+ * Real content-type sniffing, mirroring backend/app/services/file_sniff.py. Will be replaced
+ * by the shared src/lib/file.ts helper once that lands.
+ */
+async function sniffReportFileType(file: File): Promise<string | null> {
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const startsWith = (bytes: number[]) => bytes.every((b, i) => head[i] === b);
+  if (startsWith([0xff, 0xd8, 0xff])) return 'image/jpeg';
+  if (startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+  if (startsWith([0x25, 0x50, 0x44, 0x46])) return 'application/pdf';
+  return null;
+}
 
 /** Simulated demand: about 15% of sessions are already full, the rest partly booked. */
 function initialBooked(slotId: string): number {
@@ -572,6 +596,61 @@ export const mockApi = {
       health.deleteFeverEntry(currentUser.userId, entryId);
       return { entryId };
     }),
+
+  getHealthProfile: () =>
+    respond<HealthProfile>(() => health.getHealthProfile(currentUser.userId), {
+      bloodGroup: null,
+      diseaseBeingTreated: null,
+      updatedAt: null,
+    }),
+
+  saveHealthProfile: (input: HealthProfileInput) =>
+    mutate<HealthProfile>(() => health.saveHealthProfile(currentUser.userId, input, new Date())),
+
+  getLabReports: () => respond<LabReport[]>(() => health.listLabReports(currentUser.userId), []),
+
+  uploadLabReport: async (file: File, testDate: string, labName: string): Promise<LabReport> => {
+    if (file.size > MAX_REPORT_BYTES) {
+      throw new MockApiError('File is larger than 10 MB');
+    }
+    const contentType = await sniffReportFileType(file);
+    if (contentType === null) {
+      throw new MockApiError('File must be a JPG, PNG or PDF');
+    }
+    const dataUrl = await readAsDataUrl(file);
+    return mutate<LabReport>(() =>
+      health.addLabReport(currentUser.userId, {
+        file: dataUrl,
+        originalFilename: file.name,
+        contentType,
+        sizeBytes: file.size,
+        testDate,
+        labName,
+      }),
+    );
+  },
+
+  saveLabReportValues: (reportId: string, values: LabReportValueInput[]) =>
+    mutate<LabReportValue[]>(() =>
+      health.saveLabReportValues(currentUser.userId, reportId, values),
+    ),
+
+  deleteLabReport: (reportId: string) =>
+    mutate<{ reportId: string }>(() => {
+      health.deleteLabReport(currentUser.userId, reportId);
+      return { reportId };
+    }),
+
+  // Mock mode has no server to enforce the 15-minute expiry; the data URL is returned
+  // directly and expiresAt is cosmetic (real enforcement is a backend-only guarantee).
+  getLabReportDownloadLink: (reportId: string) =>
+    mutate<ReportDownloadLink>(() => ({
+      downloadUrl: health.getReportFileDataUrl(currentUser.userId, reportId),
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    })),
+
+  getReportTrends: () =>
+    respond<TrendGroup[]>(() => buildTrends(health.listLabReports(currentUser.userId)), []),
 
   getLabs: () => respond<Lab[]>(activeLabs, []),
 

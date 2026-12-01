@@ -1,28 +1,54 @@
 /**
  * In-memory per-user health records for the mock API (SIMULATED): last symptom-check
- * result, fever/fluid log and prevention-checklist ticks.
+ * result, fever/fluid log, prevention-checklist ticks, health profile and lab reports.
  */
 import { toIsoDate } from '@/lib/format';
 import type {
   FeverLogEntry,
   FeverLogInput,
+  HealthProfile,
+  HealthProfileInput,
+  LabReport,
+  LabReportValue,
+  LabReportValueInput,
   PreventionChecklist,
   TriageAnswers,
   TriageOutcome,
   TriageResult,
 } from '../types';
 
-export class FeverLogError extends Error {
+export class HealthStoreError extends Error {
   constructor(readonly code: 'DUPLICATE_DATE' | 'NOT_FOUND') {
     super(code);
-    this.name = 'FeverLogError';
+    this.name = 'HealthStoreError';
   }
+}
+
+interface StoredLabReport extends LabReport {
+  userId: string;
+  /** Data URL of the uploaded file — never returned from listLabReports/etc. */
+  fileDataUrl: string;
+}
+
+function stripFile(report: StoredLabReport): LabReport {
+  return {
+    reportId: report.reportId,
+    testDate: report.testDate,
+    labName: report.labName,
+    originalFilename: report.originalFilename,
+    contentType: report.contentType,
+    sizeBytes: report.sizeBytes,
+    createdAt: report.createdAt,
+    values: report.values.map((v) => ({ ...v })),
+  };
 }
 
 export class HealthStore {
   private triage = new Map<string, TriageResult>();
   private feverLog: FeverLogEntry[] = [];
   private checklists = new Map<string, PreventionChecklist>();
+  private healthProfiles = new Map<string, HealthProfile>();
+  private labReports: StoredLabReport[] = [];
   private nextId = 1;
 
   getLastTriage(userId: string): TriageResult | null {
@@ -57,7 +83,7 @@ export class HealthStore {
 
   private assertFreeDate(userId: string, date: string, exceptId?: string) {
     if (this.feverLog.some((e) => e.userId === userId && e.date === date && e.entryId !== exceptId))
-      throw new FeverLogError('DUPLICATE_DATE');
+      throw new HealthStoreError('DUPLICATE_DATE');
   }
 
   addFeverEntry(userId: string, input: FeverLogInput): FeverLogEntry {
@@ -69,7 +95,7 @@ export class HealthStore {
 
   updateFeverEntry(userId: string, entryId: string, input: FeverLogInput): FeverLogEntry {
     const entry = this.feverLog.find((e) => e.entryId === entryId && e.userId === userId);
-    if (!entry) throw new FeverLogError('NOT_FOUND');
+    if (!entry) throw new HealthStoreError('NOT_FOUND');
     this.assertFreeDate(userId, input.date, entryId);
     Object.assign(entry, input);
     return { ...entry };
@@ -78,7 +104,7 @@ export class HealthStore {
   deleteFeverEntry(userId: string, entryId: string): void {
     const before = this.feverLog.length;
     this.feverLog = this.feverLog.filter((e) => !(e.entryId === entryId && e.userId === userId));
-    if (this.feverLog.length === before) throw new FeverLogError('NOT_FOUND');
+    if (this.feverLog.length === before) throw new HealthStoreError('NOT_FOUND');
   }
 
   getChecklist(userId: string): PreventionChecklist {
@@ -90,6 +116,82 @@ export class HealthStore {
     const list = { checked: [...new Set(checked)], updatedAt: now.toISOString() };
     this.checklists.set(userId, list);
     return { ...list, checked: [...list.checked] };
+  }
+
+  getHealthProfile(userId: string): HealthProfile {
+    const profile = this.healthProfiles.get(userId);
+    return profile
+      ? { ...profile }
+      : { bloodGroup: null, diseaseBeingTreated: null, updatedAt: null };
+  }
+
+  saveHealthProfile(userId: string, input: HealthProfileInput, now: Date): HealthProfile {
+    const profile: HealthProfile = { ...input, updatedAt: now.toISOString() };
+    this.healthProfiles.set(userId, profile);
+    return { ...profile };
+  }
+
+  /** Newest testDate first. */
+  listLabReports(userId: string): LabReport[] {
+    return this.labReports
+      .filter((r) => r.userId === userId)
+      .map(stripFile)
+      .sort((a, b) => b.testDate.localeCompare(a.testDate));
+  }
+
+  addLabReport(
+    userId: string,
+    input: {
+      file: string;
+      originalFilename: string;
+      contentType: string;
+      sizeBytes: number;
+      testDate: string;
+      labName: string;
+    },
+  ): LabReport {
+    const report: StoredLabReport = {
+      reportId: `lr-${this.nextId++}`,
+      userId,
+      testDate: input.testDate,
+      labName: input.labName,
+      originalFilename: input.originalFilename,
+      contentType: input.contentType,
+      sizeBytes: input.sizeBytes,
+      createdAt: new Date().toISOString(),
+      values: [],
+      fileDataUrl: input.file,
+    };
+    this.labReports.push(report);
+    return stripFile(report);
+  }
+
+  private findOwnedReport(userId: string, reportId: string): StoredLabReport {
+    const report = this.labReports.find((r) => r.reportId === reportId && r.userId === userId);
+    if (!report) throw new HealthStoreError('NOT_FOUND');
+    return report;
+  }
+
+  saveLabReportValues(
+    userId: string,
+    reportId: string,
+    values: LabReportValueInput[],
+  ): LabReportValue[] {
+    const report = this.findOwnedReport(userId, reportId);
+    report.values = values.map((v) => ({ ...v, valueId: `lv-${this.nextId++}` }));
+    return report.values.map((v) => ({ ...v }));
+  }
+
+  deleteLabReport(userId: string, reportId: string): void {
+    const before = this.labReports.length;
+    this.labReports = this.labReports.filter(
+      (r) => !(r.reportId === reportId && r.userId === userId),
+    );
+    if (this.labReports.length === before) throw new HealthStoreError('NOT_FOUND');
+  }
+
+  getReportFileDataUrl(userId: string, reportId: string): string {
+    return this.findOwnedReport(userId, reportId).fileDataUrl;
   }
 }
 
