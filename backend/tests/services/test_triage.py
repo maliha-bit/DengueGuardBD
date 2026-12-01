@@ -1,11 +1,37 @@
 import pytest
 
-from app.models.enums import AgeGroup, FeverDays, RiskFactor, Symptom, TriageOutcome, WarningSign
+from app.models.enums import (
+    DISEASE_WARNING_SIGNS,
+    AgeGroup,
+    Disease,
+    FeverDays,
+    RiskFactor,
+    Symptom,
+    TriageOutcome,
+    WarningSign,
+)
 from app.services.triage import TriageAnswers, evaluate_triage
+
+
+def test_disease_warning_signs_cover_three_diseases():
+    assert set(DISEASE_WARNING_SIGNS) == {Disease.dengue, Disease.chikungunya, Disease.malaria}
+    assert DISEASE_WARNING_SIGNS[Disease.chikungunya] == [
+        WarningSign.severe_joint_pain,
+        WarningSign.high_fever,
+        WarningSign.rash,
+        WarningSign.confusion,
+    ]
+    assert DISEASE_WARNING_SIGNS[Disease.malaria] == [
+        WarningSign.chills_and_high_fever,
+        WarningSign.confusion,
+        WarningSign.low_urine,
+        WarningSign.recent_travel_chattogram_hills,
+    ]
 
 
 def _answers(**overrides) -> TriageAnswers:
     base = {
+        "disease": Disease.dengue,
         "age_group": AgeGroup.adult,
         "fever_days": FeverDays.oneToTwo,
         "symptoms": [],

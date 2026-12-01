@@ -162,6 +162,37 @@ class WarningSign(str, enum.Enum):
     drowsiness = "drowsiness"
     cold_clammy_skin = "coldClammySkin"
     low_urine = "lowUrine"
+    severe_joint_pain = "severeJointPain"
+    high_fever = "highFever"
+    rash = "rash"
+    confusion = "confusion"
+    chills_and_high_fever = "chillsAndHighFever"
+    recent_travel_chattogram_hills = "recentTravelChattogramHills"
+
+
+DISEASE_WARNING_SIGNS: dict[Disease, list[WarningSign]] = {
+    Disease.dengue: [
+        WarningSign.belly_pain,
+        WarningSign.vomiting,
+        WarningSign.bleeding,
+        WarningSign.blood_in_vomit_or_stool,
+        WarningSign.drowsiness,
+        WarningSign.cold_clammy_skin,
+        WarningSign.low_urine,
+    ],
+    Disease.chikungunya: [
+        WarningSign.severe_joint_pain,
+        WarningSign.high_fever,
+        WarningSign.rash,
+        WarningSign.confusion,
+    ],
+    Disease.malaria: [
+        WarningSign.chills_and_high_fever,
+        WarningSign.confusion,
+        WarningSign.low_urine,
+        WarningSign.recent_travel_chattogram_hills,
+    ],
+}
 
 
 class RiskFactor(str, enum.Enum):

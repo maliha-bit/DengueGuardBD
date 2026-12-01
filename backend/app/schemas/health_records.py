@@ -4,7 +4,9 @@ from typing import Any
 from pydantic import Field, model_validator
 
 from app.models.enums import (
+    DISEASE_WARNING_SIGNS,
     AgeGroup,
+    Disease,
     FeverDays,
     RiskFactor,
     Symptom,
@@ -18,6 +20,7 @@ from app.schemas.common import CamelModel, LocalizedText
 class TriageResultRead(CamelModel):
     result_id: str
     user_id: str
+    disease: Disease | str
     outcome: TriageOutcome | str
     age_group: AgeGroup | str
     fever_days: FeverDays | str
@@ -33,6 +36,7 @@ class TriageResultRead(CamelModel):
             return {
                 "result_id": obj.id,
                 "user_id": obj.user_id,
+                "disease": obj.disease,
                 "outcome": obj.outcome,
                 "age_group": obj.age_group,
                 "fever_days": obj.fever_days,
@@ -45,14 +49,23 @@ class TriageResultRead(CamelModel):
 
 
 class TriageAssessRequest(CamelModel):
+    disease: Disease = Disease.dengue
     age_group: AgeGroup
     fever_days: FeverDays
     symptoms: list[Symptom] = Field(default_factory=list)
     warning_signs: list[WarningSign] = Field(default_factory=list)
     risk_factors: list[RiskFactor] = Field(default_factory=list)
 
+    @model_validator(mode="after")
+    def _warning_signs_match_disease(self) -> "TriageAssessRequest":
+        allowed = DISEASE_WARNING_SIGNS[self.disease]
+        if any(sign not in allowed for sign in self.warning_signs):
+            raise ValueError("warning sign not valid for the selected disease")
+        return self
+
 
 class TriageAssessResponse(CamelModel):
+    disease: Disease
     outcome: TriageOutcome
     rule_id: str | None
     reasons: list[str]

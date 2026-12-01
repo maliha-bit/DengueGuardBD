@@ -20,6 +20,7 @@ async def assess(
     db: AsyncSession = Depends(get_db),
 ) -> TriageAssessResponse:
     answers = TriageAnswers(
+        disease=payload.disease,
         age_group=payload.age_group,
         fever_days=payload.fever_days,
         symptoms=payload.symptoms,
@@ -33,6 +34,7 @@ async def assess(
         db.add(
             TriageResult(
                 user_id=current_user.id,
+                disease=payload.disease,
                 outcome=evaluation.outcome,
                 age_group=payload.age_group,
                 fever_days=payload.fever_days,
@@ -46,6 +48,7 @@ async def assess(
         saved = True
 
     return TriageAssessResponse(
+        disease=payload.disease,
         outcome=evaluation.outcome,
         rule_id=evaluation.rule_id,
         reasons=evaluation.reasons,

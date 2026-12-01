@@ -87,3 +87,32 @@ async def test_assess_saves_result_only_for_logged_in_user(client, db_session):
     ).scalars().all()
     assert len(rows) == 1
     assert rows[0].outcome.value == "monitor"
+
+
+async def test_assess_rejects_warning_sign_not_in_disease(client):
+    resp = await client.post(
+        "/api/v1/triage/assess",
+        json={
+            "disease": "chikungunya",
+            "ageGroup": "adult",
+            "feverDays": "oneToTwo",
+            "warningSigns": ["bellyPain"],  # a dengue-only sign
+        },
+    )
+    assert resp.status_code == 422
+
+
+async def test_assess_chikungunya_warning_sign_gives_emergency(client):
+    resp = await client.post(
+        "/api/v1/triage/assess",
+        json={
+            "disease": "chikungunya",
+            "ageGroup": "adult",
+            "feverDays": "oneToTwo",
+            "warningSigns": ["confusion"],
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["outcome"] == "emergency"
+    assert body["disease"] == "chikungunya"

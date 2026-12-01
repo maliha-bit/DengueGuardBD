@@ -7,7 +7,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from app.models.enums import AgeGroup, FeverDays, RiskFactor, Symptom, TriageOutcome, WarningSign
+from app.models.enums import (
+    AgeGroup,
+    Disease,
+    FeverDays,
+    RiskFactor,
+    Symptom,
+    TriageOutcome,
+    WarningSign,
+)
 
 DOCTOR_FEVER_DAYS = {FeverDays.threeToFive, FeverDays.sixPlus}
 HIGH_RISK_AGES = {AgeGroup.under5, AgeGroup.senior}
@@ -28,6 +36,7 @@ DISCLAIMER: dict[str, str] = {
 
 @dataclass(frozen=True)
 class TriageAnswers:
+    disease: Disease
     age_group: AgeGroup
     fever_days: FeverDays
     symptoms: list[Symptom] = field(default_factory=list)
