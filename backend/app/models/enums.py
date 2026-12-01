@@ -207,6 +207,43 @@ DISEASE_WARNING_SIGNS: dict[Disease, list[WarningSign]] = {
 }
 
 
+class ReportValueType(str, enum.Enum):
+    platelet_count = "platelet_count"
+    haematocrit = "haematocrit"
+    wbc = "wbc"
+    haemoglobin = "haemoglobin"
+    alt = "alt"
+    ast = "ast"
+    bilirubin = "bilirubin"
+    creatinine = "creatinine"
+    urea = "urea"
+
+
+class ReportValueCategory(str, enum.Enum):
+    blood = "blood"
+    liver = "liver"
+    kidney = "kidney"
+
+
+class RangeStatus(str, enum.Enum):
+    within = "within"
+    above = "above"
+    below = "below"
+
+
+REPORT_VALUE_CATEGORY: dict[ReportValueType, ReportValueCategory] = {
+    ReportValueType.platelet_count: ReportValueCategory.blood,
+    ReportValueType.haematocrit: ReportValueCategory.blood,
+    ReportValueType.wbc: ReportValueCategory.blood,
+    ReportValueType.haemoglobin: ReportValueCategory.blood,
+    ReportValueType.alt: ReportValueCategory.liver,
+    ReportValueType.ast: ReportValueCategory.liver,
+    ReportValueType.bilirubin: ReportValueCategory.liver,
+    ReportValueType.creatinine: ReportValueCategory.kidney,
+    ReportValueType.urea: ReportValueCategory.kidney,
+}
+
+
 class RiskFactor(str, enum.Enum):
     pregnancy = "pregnancy"
     chronic_illness = "chronicIllness"

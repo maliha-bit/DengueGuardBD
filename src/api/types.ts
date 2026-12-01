@@ -14,6 +14,13 @@ export type RiskLevel = 'low' | 'medium' | 'high';
 
 export type Disease = 'dengue' | 'chikungunya' | 'malaria';
 
+export type ReportValueType =
+  | 'platelet_count' | 'haematocrit' | 'wbc' | 'haemoglobin'
+  | 'alt' | 'ast' | 'bilirubin'
+  | 'creatinine' | 'urea';
+export type ReportValueCategory = 'blood' | 'liver' | 'kidney';
+export type RangeStatus = 'within' | 'above' | 'below';
+
 export type DivisionId =
   'dhaka' | 'chattogram' | 'khulna' | 'rajshahi' | 'barishal' | 'sylhet' | 'rangpur' | 'mymensingh';
 
