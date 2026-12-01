@@ -75,4 +75,15 @@ describe('Home care guide (/home-care)', () => {
     renderApp('/home-care');
     expect(await within(await checklist()).findByRole('button', { name: 'Retry' })).toBeVisible();
   });
+
+  it('shows malaria content, including the dosing-completion warning, when malaria is selected', async () => {
+    const u = userEvent.setup();
+    renderApp('/home-care');
+    await u.click(screen.getByRole('button', { name: 'Malaria' }));
+    const avoid = screen.getByRole('heading', { name: 'What to avoid' }).closest('section')!;
+    expect(
+      within(avoid).getByText('Stopping antimalarial medicine early, even if you feel better'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Aspirin')).not.toBeInTheDocument();
+  });
 });

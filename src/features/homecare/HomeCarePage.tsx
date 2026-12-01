@@ -1,5 +1,7 @@
 import { AlertTriangle, ArrowRight, ListChecks, Siren, Stethoscope } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import type { Disease } from '@/api/types';
 import { useEmergency } from '@/app/emergency';
 import { Disclaimer } from '@/components/Disclaimer';
 import { PageHeader } from '@/components/PageHeader';
@@ -10,23 +12,37 @@ import {
   buttonClasses,
   Card,
   IconChip,
+  Pill,
   Skeleton,
   SkeletonGroup,
 } from '@/components/ui';
+import { DISEASES } from '@/features/triage/rules';
 import { cn } from '@/lib/cn';
 import { useLocale } from '@/lib/useLocale';
-import { CHECKLIST_ITEMS, HOME_CARE_SECTIONS, type HomeCareSection } from './content';
+import { CHECKLIST_ITEMS, HOME_CARE_SECTIONS_BY_DISEASE, type HomeCareSection } from './content';
 import { usePreventionChecklist } from './useChecklist';
 
 /** Home care guide + prevention checklist (UC15). Public. */
 export default function HomeCarePage() {
   const { t } = useLocale();
+  const [disease, setDisease] = useState<Disease>('dengue');
   return (
     <>
       <PageHeader title={t('homeCare.title')} subtitle={t('homeCare.subtitle')} />
+      <div
+        role="group"
+        aria-label={t('homeCare.title')}
+        className="mb-4 flex flex-wrap gap-2"
+      >
+        {DISEASES.map((d) => (
+          <Pill key={d} selected={disease === d} onClick={() => setDisease(d)}>
+            {t(`disease.${d}`)}
+          </Pill>
+        ))}
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        {HOME_CARE_SECTIONS.map((section) => (
-          <SectionCard key={section.key} section={section} />
+        {HOME_CARE_SECTIONS_BY_DISEASE[disease].map((section) => (
+          <SectionCard key={section.key} disease={disease} section={section} />
         ))}
         <PreventionChecklist />
       </div>
@@ -35,11 +51,20 @@ export default function HomeCarePage() {
   );
 }
 
-function SectionCard({ section }: { section: HomeCareSection }) {
+function SectionCard({
+  disease,
+  section,
+}: {
+  disease: Disease;
+  section: HomeCareSection;
+}) {
   const { t, d } = useLocale();
   const { openEmergency } = useEmergency();
   const danger = section.tone === 'danger';
-  const base = `homeCare.sections.${section.key}` as const;
+  const base =
+    disease === 'dengue'
+      ? (`homeCare.sections.${section.key}` as const)
+      : (`homeCare.${disease}.sections.${section.key}` as const);
 
   return (
     <section

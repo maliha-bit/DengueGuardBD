@@ -753,6 +753,109 @@
         }
       }
     },
+    "chikungunya": {
+      "sections": {
+        "hydration": {
+          "title": "Hydration",
+          "intro": "Drink enough fluids and rest. This does not cure chikungunya but helps you recover.",
+          "items": {
+            "ors": "ORS (oral saline), made exactly as the packet says",
+            "water": "Clean drinking water",
+            "coconut": "Coconut water",
+            "juice": "Fresh fruit juice"
+          }
+        },
+        "fever": {
+          "title": "Fever and joint pain relief",
+          "intro": "Use paracetamol only for fever and joint pain until a doctor says otherwise.",
+          "items": {
+            "paracetamol": "Paracetamol is the safest medicine for fever and joint pain in the first days of illness.",
+            "rest": "Rest the affected joints and elevate them if swollen.",
+            "compress": "A cool compress can ease joint swelling and pain."
+          }
+        },
+        "avoid": {
+          "title": "Medicines to avoid",
+          "intro": "Avoid these until a doctor has ruled out dengue, since early chikungunya and dengue look alike and these painkillers can cause dangerous bleeding in dengue.",
+          "items": {
+            "ibuprofen": "Ibuprofen",
+            "aspirin": "Aspirin",
+            "otherNsaids": "Other NSAIDs such as diclofenac or naproxen"
+          }
+        },
+        "warning": {
+          "title": "Warning signs: go to hospital",
+          "intro": "Go to a hospital emergency straight away if you see any of these.",
+          "items": {
+            "highFever": "High fever that does not come down with paracetamol",
+            "severeJointPain": "Joint pain so severe the person cannot move or walk",
+            "rash": "A spreading rash with blistering or bleeding",
+            "confusion": "Confusion or difficulty staying awake"
+          }
+        },
+        "recovery": {
+          "title": "Recovery signs",
+          "intro": "Fever usually settles in about a week; joint pain can take longer. Keep watching until these are true.",
+          "items": {
+            "noFever": "No fever for 2 days without paracetamol",
+            "jointsEasing": "Joint pain and swelling are easing",
+            "energy": "Feeling stronger each day"
+          }
+        }
+      }
+    },
+    "malaria": {
+      "sections": {
+        "hydration": {
+          "title": "Hydration",
+          "intro": "Drink enough fluids while you recover and complete your malaria treatment.",
+          "items": {
+            "ors": "ORS (oral saline), made exactly as the packet says",
+            "water": "Clean drinking water",
+            "juice": "Fresh fruit juice",
+            "soup": "Soup, dal water or rice water"
+          }
+        },
+        "fever": {
+          "title": "Fever and chills relief",
+          "intro": "Use paracetamol for fever and complete the full course of antimalarial medicine a doctor prescribes.",
+          "items": {
+            "paracetamol": "Paracetamol helps with fever and body ache.",
+            "fullCourse": "Finish every dose of the prescribed antimalarial, even after you feel better.",
+            "sponge": "Sponge with normal-temperature water to cool down.",
+            "rest": "Rest in bed under a mosquito net."
+          }
+        },
+        "avoid": {
+          "title": "What to avoid",
+          "intro": "Do not stop or skip doses of antimalarial medicine, and avoid self-medicating.",
+          "items": {
+            "stoppingEarly": "Stopping antimalarial medicine early, even if you feel better",
+            "selfMedicating": "Taking leftover or someone else's antimalarial medicine without a test",
+            "unprescribedInjections": "Injections or IV fluids unless a doctor prescribes them"
+          }
+        },
+        "warning": {
+          "title": "Warning signs: go to hospital",
+          "intro": "Go to a hospital emergency straight away if you see any of these — severe malaria can worsen quickly.",
+          "items": {
+            "chillsAndHighFever": "Repeated chills with very high fever that does not settle",
+            "confusion": "Confusion, fits, or difficulty staying awake",
+            "veryLittleUrine": "Very little or no urine for 4 to 6 hours",
+            "recentTravel": "Recent travel to Bandarban, Rangamati or Khagrachari with ongoing fever"
+          }
+        },
+        "recovery": {
+          "title": "Recovery signs",
+          "intro": "Most people recover within a few days of starting treatment. Keep watching until these are true.",
+          "items": {
+            "noFever": "No fever for 2 days without paracetamol",
+            "appetite": "Appetite is coming back",
+            "energy": "Feeling stronger each day"
+          }
+        }
+      }
+    },
     "checklist": {
       "title": "Prevention checklist",
       "progress": "{{done}} of {{total}} done",
