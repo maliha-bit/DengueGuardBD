@@ -425,6 +425,12 @@ async def build_lab_tests(session: AsyncSession, labs: list[Lab], new_objects: l
             (LabTestCode.ns1, 500, 800, 24),
             (LabTestCode.igm_igg, 800, 1200, 24),
             (LabTestCode.cbc, 300, 500, 6),
+            (LabTestCode.malaria_rdt, 300, 500, 2),
+            (LabTestCode.malaria_blood_film, 300, 500, 24),
+            (LabTestCode.chikungunya_igm, 900, 1300, 24),
+            (LabTestCode.chikungunya_rt_pcr, 2500, 3500, 48),
+            (LabTestCode.liver_function_test, 500, 700, 24),
+            (LabTestCode.kidney_function_test, 500, 700, 24),
         ):
             tkey = (lab.id, code)
             if tkey in existing_tests:

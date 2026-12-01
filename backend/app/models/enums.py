@@ -64,6 +64,12 @@ class LabTestCode(str, enum.Enum):
     ns1 = "ns1"
     igm_igg = "igm_igg"
     cbc = "cbc"
+    malaria_rdt = "malaria_rdt"
+    malaria_blood_film = "malaria_blood_film"
+    chikungunya_igm = "chikungunya_igm"
+    chikungunya_rt_pcr = "chikungunya_rt_pcr"
+    liver_function_test = "liver_function_test"
+    kidney_function_test = "kidney_function_test"
 
 
 class BloodGroup(str, enum.Enum):
