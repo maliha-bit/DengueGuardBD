@@ -8,8 +8,14 @@ from app.db import get_db
 from app.deps import get_current_user
 from app.models.lab_reports import LabReport, LabReportValue
 from app.models.user import User
-from app.schemas.lab_reports import LabReportRead, LabReportValueRead, LabReportValueWrite
+from app.schemas.lab_reports import (
+    LabReportRead,
+    LabReportValueRead,
+    LabReportValueWrite,
+    TrendGroup,
+)
 from app.services.file_sniff import ALLOWED_CONTENT_TYPES, MAX_REPORT_BYTES, sniff_content_type
+from app.services.report_trends import build_trends
 from app.services.storage import Storage, get_storage
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -42,6 +48,17 @@ async def list_lab_reports(
         )
     ).scalars().all()
     return list(rows)
+
+
+@router.get("/trends", response_model=list[TrendGroup])
+async def get_report_trends(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> list[TrendGroup]:
+    rows = (
+        await db.execute(select(LabReport).where(LabReport.user_id == current_user.id))
+    ).scalars().all()
+    return build_trends(list(rows))
 
 
 @router.post("", response_model=LabReportRead, status_code=201)

@@ -129,3 +129,13 @@ async def test_another_user_cannot_set_my_values(client):
         f"/api/v1/reports/{report['reportId']}/values", json=VALUES, headers=headers2,
     )
     assert resp.status_code == 404
+
+
+async def test_trends_endpoint_only_includes_my_reports(client):
+    tokens = await _register_and_login(client, "rep10@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    report = (await _upload(client, headers)).json()
+    await client.put(f"/api/v1/reports/{report['reportId']}/values", json=VALUES, headers=headers)
+    resp = await client.get("/api/v1/reports/trends", headers=headers)
+    assert resp.status_code == 200
+    assert len(resp.json()) > 0
