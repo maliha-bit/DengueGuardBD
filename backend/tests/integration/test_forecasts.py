@@ -128,3 +128,18 @@ async def test_forecast_summary_returns_one_row_per_division(client, db_session)
     assert set(by_division) == {"t-summary-a", "t-summary-b"}
     assert by_division["t-summary-a"]["predictedCases"] == 10
     assert by_division["t-summary-b"]["predictedCases"] == 20
+
+
+async def test_multi_disease_summary_has_three_rows_per_division(client, db_session):
+    division_a = await _make_division(db_session, "t-multi-a")
+    division_b = await _make_division(db_session, "t-multi-b")
+    run = await _make_run(db_session)
+    await _make_forecasts(db_session, run.id, division_a.id, base_cases=10)
+    await _make_forecasts(db_session, run.id, division_b.id, base_cases=20)
+    await db_session.commit()
+
+    resp = await client.get("/api/v1/forecasts/multi-disease-summary")
+    assert resp.status_code == 200
+    body = resp.json()
+    for row in body:
+        assert {d["disease"] for d in row["diseases"]} == {"dengue", "chikungunya", "malaria"}

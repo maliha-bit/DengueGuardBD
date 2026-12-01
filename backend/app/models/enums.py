@@ -42,6 +42,12 @@ class TrendDirection(str, enum.Enum):
     flat = "flat"
 
 
+class ForecastBasis(str, enum.Enum):
+    model_forecast = "model_forecast"
+    aedes_risk = "aedes_risk"
+    high_risk_area = "high_risk_area"
+
+
 class HospitalType(str, enum.Enum):
     government = "government"
     private = "private"

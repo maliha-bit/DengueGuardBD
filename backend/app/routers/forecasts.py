@@ -6,7 +6,8 @@ from app.db import get_db
 from app.models.enums import ForecastJobStatus
 from app.models.forecast import Forecast, ForecastRun
 from app.models.geo import Division
-from app.schemas.forecast import ForecastRunDetail, ForecastSummaryItem
+from app.schemas.forecast import DivisionDiseaseSummary, ForecastRunDetail, ForecastSummaryItem
+from app.services.multi_disease_risk import build_division_disease_summary
 
 router = APIRouter(prefix="/forecasts", tags=["forecasts"])
 
@@ -57,6 +58,21 @@ async def get_forecast_summary(db: AsyncSession = Depends(get_db)) -> list[Forec
         if f.division_id not in first_per_division:
             first_per_division[f.division_id] = f
     return list(first_per_division.values())
+
+
+@router.get("/multi-disease-summary", response_model=list[DivisionDiseaseSummary])
+async def get_multi_disease_summary(
+    db: AsyncSession = Depends(get_db),
+) -> list[DivisionDiseaseSummary]:
+    run = await _latest_succeeded_run(db)
+    if run is None:
+        raise HTTPException(404, detail="No forecast available yet")
+    forecasts = await _forecasts_for_run(db, run.id)
+    first_per_division: dict[str, Forecast] = {}
+    for f in forecasts:
+        if f.division_id not in first_per_division:
+            first_per_division[f.division_id] = f
+    return build_division_disease_summary(list(first_per_division.values()))
 
 
 @router.get("/{division_id}", response_model=ForecastRunDetail)

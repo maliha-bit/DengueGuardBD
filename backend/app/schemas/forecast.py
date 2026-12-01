@@ -3,7 +3,7 @@ from typing import Any
 
 from pydantic import model_validator
 
-from app.models.enums import ForecastJobStatus, RiskLevel, TrendDirection
+from app.models.enums import Disease, ForecastBasis, ForecastJobStatus, RiskLevel, TrendDirection
 from app.schemas.common import CamelModel
 
 
@@ -84,3 +84,14 @@ class ForecastRunRead(CamelModel):
                 "triggered_by": obj.triggered_by,
             }
         return obj
+
+
+class DiseaseRiskRow(CamelModel):
+    disease: Disease
+    risk_level: RiskLevel | str
+    basis: ForecastBasis
+
+
+class DivisionDiseaseSummary(CamelModel):
+    division_id: str
+    diseases: list[DiseaseRiskRow]
