@@ -9,8 +9,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useDivisionDrivers } from '@/api/queries';
-import type { DriverFactor, DriverUnit, ForecastDriver } from '@/api/types';
+import { useDivisionDrivers, useMultiDiseaseSummary } from '@/api/queries';
+import type { DiseaseRiskRow, DriverFactor, DriverUnit, ForecastDriver } from '@/api/types';
 import { Freshness } from '@/components/Freshness';
 import { QueryState } from '@/components/QueryState';
 import { RiskBadge } from '@/components/RiskBadge';
@@ -67,6 +67,33 @@ function DriverRow({ driver }: { driver: ForecastDriver }) {
   );
 }
 
+const BASIS_KEY: Record<DiseaseRiskRow['basis'], 'modelForecast' | 'aedesRisk' | 'highRiskArea'> = {
+  model_forecast: 'modelForecast',
+  aedes_risk: 'aedesRisk',
+  high_risk_area: 'highRiskArea',
+};
+
+const BASIS_NOTE_KEY: Partial<Record<DiseaseRiskRow['basis'], 'aedesRiskNote' | 'highRiskAreaNote'>> = {
+  aedes_risk: 'aedesRiskNote',
+  high_risk_area: 'highRiskAreaNote',
+};
+
+function DiseaseRiskRowItem({ row }: { row: DiseaseRiskRow }) {
+  const { t } = useLocale();
+  const basisKey = BASIS_KEY[row.basis];
+  const noteKey = BASIS_NOTE_KEY[row.basis];
+  return (
+    <li className="flex items-center justify-between gap-3 rounded-2xl bg-brand-canvas p-3">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium">{t(`disease.${row.disease}`)}</p>
+        <p className="text-xs text-brand-muted">{t(`riskMap.basis.${basisKey}`)}</p>
+        {noteKey && <p className="text-xs text-brand-muted">{t(`riskMap.basis.${noteKey}`)}</p>}
+      </div>
+      <RiskBadge level={row.riskLevel} size="sm" />
+    </li>
+  );
+}
+
 /** Division detail: risk, trend, 7-day cards, drivers, freshness and actions. */
 export function DivisionDetail({
   item,
@@ -81,6 +108,7 @@ export function DivisionDetail({
   const { division, today, days, trend } = item;
   const name = l(division.name);
   const drivers = useDivisionDrivers(division.divisionId);
+  const diseaseSummary = useMultiDiseaseSummary();
   const stale = isForecastStale(generatedAt);
 
   return (
@@ -95,6 +123,37 @@ export function DivisionDetail({
           {t('riskMap.todayCases', { count: n(today.predictedCases) })}
         </p>
       </div>
+
+      <section aria-labelledby={`diseases-${division.divisionId}`}>
+        <h3 id={`diseases-${division.divisionId}`} className="mb-2 text-sm font-semibold">
+          {t('riskMap.diseasesTitle')}
+        </h3>
+        <QueryState
+          query={diseaseSummary}
+          compact
+          isEmpty={(data) => data.length === 0}
+          skeleton={
+            <SkeletonGroup className="flex flex-col gap-2">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} shape="rect" className="h-14" />
+              ))}
+            </SkeletonGroup>
+          }
+          empty={null}
+        >
+          {(data) => {
+            const forDivision = data.find((d) => d.divisionId === division.divisionId);
+            if (!forDivision) return null;
+            return (
+              <ul className="flex flex-col gap-2">
+                {forDivision.diseases.map((row) => (
+                  <DiseaseRiskRowItem key={row.disease} row={row} />
+                ))}
+              </ul>
+            );
+          }}
+        </QueryState>
+      </section>
 
       <section aria-labelledby={`outlook-${division.divisionId}`}>
         <h3 id={`outlook-${division.divisionId}`} className="mb-2 text-sm font-semibold">

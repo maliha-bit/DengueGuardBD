@@ -24,6 +24,7 @@ import type {
   BedSummary,
   CaseTrend,
   Division,
+  DivisionDiseaseSummary,
   DivisionDrivers,
   DivisionId,
   ChatContext,
@@ -283,6 +284,9 @@ export const api = {
 
   getLatestForecast: (): Promise<ForecastRun> =>
     USE_MOCK ? mockApi.getLatestForecast() : http('/forecasts/latest'),
+
+  getMultiDiseaseSummary: (): Promise<DivisionDiseaseSummary[]> =>
+    USE_MOCK ? mockApi.getMultiDiseaseSummary() : http('/forecasts/multi-disease-summary'),
 
   // No /divisions/{id}/beds/summary route on the backend yet.
   getBedSummary: (divisionId: DivisionId): Promise<BedSummary | null> =>

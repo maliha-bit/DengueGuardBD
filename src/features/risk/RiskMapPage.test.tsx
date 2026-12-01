@@ -35,7 +35,7 @@ describe('Risk map (/risk)', () => {
     renderApp('/risk');
     await userEvent.click(await screen.findByTitle('Dhaka: High risk'));
     const sheet = await screen.findByRole('dialog', { name: 'Dhaka' });
-    expect(within(sheet).getByText('High risk')).toBeInTheDocument();
+    expect(within(sheet).getAllByText('High risk')[0]).toBeInTheDocument();
     expect(within(sheet).getByText('Rising')).toBeInTheDocument();
     expect(within(sheet).getByRole('heading', { name: '7-day outlook' })).toBeInTheDocument();
     expect(within(sheet).getAllByRole('listitem').length).toBeGreaterThanOrEqual(7);
@@ -127,12 +127,24 @@ describe('Risk map (/risk)', () => {
     expect(await screen.findByText('Alerts turned on for Sylhet.')).toBeInTheDocument();
   });
 
+  it('shows three labelled disease rows for the selected division', async () => {
+    renderApp('/risk?division=chattogram');
+    const sheet = await screen.findByRole('dialog', { name: 'Chattogram' });
+    expect(await within(sheet).findByText('Dengue')).toBeInTheDocument();
+    expect(within(sheet).getByText('Chikungunya')).toBeInTheDocument();
+    expect(within(sheet).getByText('Malaria')).toBeInTheDocument();
+    expect(
+      within(sheet).getByText('Same mosquito as dengue — not a separate forecast'),
+    ).toBeInTheDocument();
+    expect(within(sheet).getByText('Not a forecast')).toBeInTheDocument();
+  });
+
   it('shows Bangla labels and digits', async () => {
     renderApp('/risk?division=dhaka');
     await screen.findByRole('dialog', { name: 'Dhaka' });
     await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
     const sheet = await screen.findByRole('dialog', { name: 'ঢাকা' });
-    expect(within(sheet).getByText('উচ্চ ঝুঁকি')).toBeInTheDocument();
+    expect(within(sheet).getAllByText('উচ্চ ঝুঁকি')[0]).toBeInTheDocument();
     expect(within(sheet).getByText(/আজ পূর্বাভাসিত রোগী [০-৯]+ জন/)).toBeInTheDocument();
   });
 });

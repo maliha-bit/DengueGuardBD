@@ -37,6 +37,7 @@ import type {
   Slot,
   CaseTrend,
   Division,
+  DivisionDiseaseSummary,
   DivisionDrivers,
   DivisionId,
   Forecast,
@@ -307,6 +308,24 @@ function buildForecastRun(now: Date): ForecastRun {
   return { generatedAt: generatedAt.toISOString(), days, forecasts };
 }
 
+function buildMultiDiseaseSummary(): DivisionDiseaseSummary[] {
+  return divisions.map(({ divisionId }) => {
+    const dengueRisk = riskFor(predictedCases(divisionId, 0));
+    return {
+      divisionId,
+      diseases: [
+        { disease: 'dengue', riskLevel: dengueRisk, basis: 'model_forecast' },
+        { disease: 'chikungunya', riskLevel: dengueRisk, basis: 'aedes_risk' },
+        {
+          disease: 'malaria',
+          riskLevel: divisionId === 'chattogram' ? 'high' : 'low',
+          basis: 'high_risk_area',
+        },
+      ],
+    };
+  });
+}
+
 function buildCaseTrend(divisionId: DivisionId, period: TrendPeriod, now: Date): CaseTrend {
   if (period === 'weekly') {
     return {
@@ -432,6 +451,9 @@ export const mockApi = {
       days: [],
       forecasts: [],
     }),
+
+  getMultiDiseaseSummary: () =>
+    respond<DivisionDiseaseSummary[]>(() => buildMultiDiseaseSummary(), []),
 
   getBedSummary: (divisionId: DivisionId) =>
     respond<BedSummary | null>(() => {

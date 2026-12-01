@@ -237,6 +237,19 @@ export interface DivisionDrivers {
   observedAt: string;
 }
 
+export type ForecastBasis = 'model_forecast' | 'aedes_risk' | 'high_risk_area';
+
+export interface DiseaseRiskRow {
+  disease: Disease;
+  riskLevel: RiskLevel;
+  basis: ForecastBasis;
+}
+
+export interface DivisionDiseaseSummary {
+  divisionId: DivisionId;
+  diseases: DiseaseRiskRow[];
+}
+
 export interface PreventionTip {
   tipId: string;
   text: LocalizedText;

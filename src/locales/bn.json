@@ -280,6 +280,14 @@
     "emptyTitle": "এখনও পূর্বাভাস নেই",
     "emptyMessage": "আজকের বিভাগভিত্তিক পূর্বাভাস এখনও প্রকাশ হয়নি।",
     "todayCases": "আজ পূর্বাভাসিত রোগী {{count}} জন",
+    "diseasesTitle": "রোগের ঝুঁকি",
+    "basis": {
+      "modelForecast": "মডেল পূর্বাভাস",
+      "aedesRisk": "এডিস ঝুঁকি",
+      "aedesRiskNote": "ডেঙ্গুর মতো একই মশা — আলাদা পূর্বাভাস নয়",
+      "highRiskArea": "উচ্চ-ঝুঁকিপূর্ণ এলাকা",
+      "highRiskAreaNote": "এটি পূর্বাভাস নয়"
+    },
     "outlook": "৭ দিনের আভাস",
     "trend": {
       "rising": "বাড়ছে",

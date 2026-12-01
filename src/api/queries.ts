@@ -23,6 +23,7 @@ export const queryKeys = {
   divisions: ['divisions'] as const,
   me: ['me'] as const,
   forecast: ['forecast', 'latest'] as const,
+  multiDiseaseSummary: ['forecast', 'multi-disease-summary'] as const,
   beds: (divisionId: DivisionId) => ['beds', 'summary', divisionId] as const,
   nextAppointment: ['appointments', 'next'] as const,
   notifications: ['notifications'] as const,
@@ -71,6 +72,12 @@ export const useLatestForecast = () =>
       saveLastSeenForecast(run);
       return run;
     },
+  });
+
+export const useMultiDiseaseSummary = () =>
+  useQuery({
+    queryKey: queryKeys.multiDiseaseSummary,
+    queryFn: api.getMultiDiseaseSummary,
   });
 
 export const useBedSummary = (divisionId: DivisionId) =>

@@ -280,6 +280,14 @@
     "emptyTitle": "No forecast yet",
     "emptyMessage": "Today's division forecast has not been published.",
     "todayCases": "{{count}} forecast cases today",
+    "diseasesTitle": "Disease risk",
+    "basis": {
+      "modelForecast": "Model forecast",
+      "aedesRisk": "Aedes risk",
+      "aedesRiskNote": "Same mosquito as dengue — not a separate forecast",
+      "highRiskArea": "High-risk area",
+      "highRiskAreaNote": "Not a forecast"
+    },
     "outlook": "7-day outlook",
     "trend": {
       "rising": "Rising",
