@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Download, FileText, Trash2 } from 'lucide-react';
+import { ClipboardList, Download, FileText, Trash2 } from 'lucide-react';
 import { useDeleteLabReport, useLabReportDownloadLink, useLabReports } from '@/api/queries';
 import type { LabReport } from '@/api/types';
 import { QueryState } from '@/components/QueryState';
 import { Button, Card, EmptyState, Modal, SkeletonCard, useToast } from '@/components/ui';
 import { useLocale } from '@/lib/useLocale';
+import { ReportValuesForm } from './ReportValuesForm';
 
-/** Uploaded lab reports: view, download (15-minute signed link) and delete (FR42). */
+/** Uploaded lab reports: view, download (15-minute signed link), delete, and edit values. */
 export function ReportList() {
   const { t, d } = useLocale();
   const toast = useToast();
@@ -14,6 +15,7 @@ export function ReportList() {
   const remove = useDeleteLabReport();
   const downloadLink = useLabReportDownloadLink();
   const [confirming, setConfirming] = useState<LabReport | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const confirmDelete = async () => {
     if (!confirming) return;
@@ -51,27 +53,44 @@ export function ReportList() {
         {(reports) => (
           <ul className="flex flex-col divide-y divide-brand-line">
             {reports.map((report) => (
-              <li key={report.reportId} className="flex flex-wrap items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{report.labName}</p>
-                  <p className="text-sm text-brand-muted">{d(report.testDate)}</p>
+              <li key={report.reportId} className="flex flex-col gap-3 py-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{report.labName}</p>
+                    <p className="text-sm text-brand-muted">{d(report.testDate)}</p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={ClipboardList}
+                    onClick={() =>
+                      setExpandedId((id) => (id === report.reportId ? null : report.reportId))
+                    }
+                  >
+                    {t(
+                      report.values.length > 0
+                        ? 'healthRecord.values.edit'
+                        : 'healthRecord.values.add',
+                    )}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={Download}
+                    loading={downloadLink.isPending}
+                    onClick={() => download(report)}
+                  >
+                    {t('healthRecord.reports.download')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    iconOnly={Trash2}
+                    aria-label={t('healthRecord.reports.deleteAria', { lab: report.labName })}
+                    onClick={() => setConfirming(report)}
+                  />
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leadingIcon={Download}
-                  loading={downloadLink.isPending}
-                  onClick={() => download(report)}
-                >
-                  {t('healthRecord.reports.download')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnly={Trash2}
-                  aria-label={t('healthRecord.reports.deleteAria', { lab: report.labName })}
-                  onClick={() => setConfirming(report)}
-                />
+                {expandedId === report.reportId && <ReportValuesForm report={report} />}
               </li>
             ))}
           </ul>

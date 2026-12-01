@@ -920,6 +920,34 @@
       "confirmTitle": "এই রিপোর্টটি মুছবেন?",
       "confirmBody": "এটি {{lab}}-এর রিপোর্ট এবং এর মানগুলো স্থায়ীভাবে মুছে দেবে।",
       "confirmDelete": "রিপোর্ট মুছুন"
+    },
+    "values": {
+      "add": "মান যুক্ত করুন",
+      "edit": "মান সম্পাদনা করুন",
+      "save": "মান সংরক্ষণ করুন",
+      "saved": "মান সংরক্ষিত হয়েছে।",
+      "saveError": "মান সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+      "valueSuffix": "মান",
+      "unit": "একক",
+      "rangeLow": "স্বাভাবিক সীমা (নিম্ন)",
+      "rangeHigh": "স্বাভাবিক সীমা (উচ্চ)",
+      "current": "বর্তমান: {{value}} {{unit}}"
+    },
+    "categories": {
+      "blood": "রক্ত",
+      "liver": "লিভার",
+      "kidney": "কিডনি"
+    },
+    "valueTypes": {
+      "platelet_count": "প্লেটলেট কাউন্ট",
+      "haematocrit": "হেমাটোক্রিট",
+      "wbc": "WBC",
+      "haemoglobin": "হিমোগ্লোবিন",
+      "alt": "ALT",
+      "ast": "AST",
+      "bilirubin": "বিলিরুবিন",
+      "creatinine": "ক্রিয়াটিনিন",
+      "urea": "ইউরিয়া"
     }
   },
   "feverLog": {

@@ -920,6 +920,34 @@
       "confirmTitle": "Delete this report?",
       "confirmBody": "This permanently deletes the report from {{lab}} and its values.",
       "confirmDelete": "Delete report"
+    },
+    "values": {
+      "add": "Add values",
+      "edit": "Edit values",
+      "save": "Save values",
+      "saved": "Values saved.",
+      "saveError": "Could not save values. Please try again.",
+      "valueSuffix": "value",
+      "unit": "Unit",
+      "rangeLow": "Normal range low",
+      "rangeHigh": "Normal range high",
+      "current": "Current: {{value}} {{unit}}"
+    },
+    "categories": {
+      "blood": "Blood",
+      "liver": "Liver",
+      "kidney": "Kidney"
+    },
+    "valueTypes": {
+      "platelet_count": "Platelet count",
+      "haematocrit": "Haematocrit",
+      "wbc": "WBC",
+      "haemoglobin": "Haemoglobin",
+      "alt": "ALT",
+      "ast": "AST",
+      "bilirubin": "Bilirubin",
+      "creatinine": "Creatinine",
+      "urea": "Urea"
     }
   },
   "feverLog": {
