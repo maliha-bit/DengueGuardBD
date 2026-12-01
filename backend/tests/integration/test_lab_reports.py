@@ -90,3 +90,42 @@ async def test_delete_removes_the_report(client):
     assert first.status_code == 204
     second = await client.delete(f"/api/v1/reports/{report['reportId']}", headers=headers)
     assert second.status_code == 404
+
+
+VALUES = [
+    {
+        "testType": "platelet_count", "value": 95000, "unit": "/µL",
+        "normalRangeLow": 150000, "normalRangeHigh": 450000,
+    },
+    {"testType": "alt", "value": 42, "unit": "U/L", "normalRangeLow": 7, "normalRangeHigh": 56},
+]
+
+
+async def test_set_values_then_replaces_on_second_call(client):
+    tokens = await _register_and_login(client, "rep7@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    report = (await _upload(client, headers)).json()
+
+    resp = await client.put(
+        f"/api/v1/reports/{report['reportId']}/values", json=VALUES, headers=headers,
+    )
+    assert resp.status_code == 200
+    assert len(resp.json()) == 2
+
+    resp2 = await client.put(
+        f"/api/v1/reports/{report['reportId']}/values", json=VALUES[:1], headers=headers,
+    )
+    assert len(resp2.json()) == 1
+
+
+async def test_another_user_cannot_set_my_values(client):
+    tokens1 = await _register_and_login(client, "rep8@example.com")
+    headers1 = {"Authorization": f"Bearer {tokens1['accessToken']}"}
+    report = (await _upload(client, headers1)).json()
+
+    tokens2 = await _register_and_login(client, "rep9@example.com")
+    headers2 = {"Authorization": f"Bearer {tokens2['accessToken']}"}
+    resp = await client.put(
+        f"/api/v1/reports/{report['reportId']}/values", json=VALUES, headers=headers2,
+    )
+    assert resp.status_code == 404

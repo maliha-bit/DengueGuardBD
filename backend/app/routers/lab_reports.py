@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
 from app.deps import get_current_user
-from app.models.lab_reports import LabReport
+from app.models.lab_reports import LabReport, LabReportValue
 from app.models.user import User
-from app.schemas.lab_reports import LabReportRead
+from app.schemas.lab_reports import LabReportRead, LabReportValueRead, LabReportValueWrite
 from app.services.file_sniff import ALLOWED_CONTENT_TYPES, MAX_REPORT_BYTES, sniff_content_type
 from app.services.storage import Storage, get_storage
 
@@ -76,6 +76,31 @@ async def upload_lab_report(
     await db.commit()
     await db.refresh(report, attribute_names=["values"])
     return report
+
+
+@router.put("/{report_id}/values", response_model=list[LabReportValueRead])
+async def set_lab_report_values(
+    report_id: str,
+    payload: list[LabReportValueWrite],
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> list[LabReportValue]:
+    report = await _get_owned_report(db, report_id, current_user.id)
+    if report is None:
+        raise HTTPException(404, detail="Lab report not found")
+    report.values = [
+        LabReportValue(
+            test_type=v.test_type,
+            value=v.value,
+            unit=v.unit,
+            normal_range_low=v.normal_range_low,
+            normal_range_high=v.normal_range_high,
+        )
+        for v in payload
+    ]
+    await db.commit()
+    await db.refresh(report, attribute_names=["values"])
+    return report.values
 
 
 @router.delete("/{report_id}", status_code=204)
