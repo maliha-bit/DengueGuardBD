@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 from app.models.enums import (
     DISEASE_WARNING_SIGNS,
     AgeGroup,
+    BloodGroup,
     Disease,
     FeverDays,
     RiskFactor,
@@ -119,3 +120,25 @@ class ChecklistProgressRead(CamelModel):
 
 class ChecklistUpdate(CamelModel):
     checked: list[str]
+
+
+class HealthProfileRead(CamelModel):
+    blood_group: BloodGroup | str | None
+    disease_being_treated: Disease | str | None
+    updated_at: datetime | str | None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _assemble(cls, obj: Any) -> Any:
+        if hasattr(obj, "blood_group") and not isinstance(obj, dict):
+            return {
+                "blood_group": obj.blood_group,
+                "disease_being_treated": obj.disease_being_treated,
+                "updated_at": obj.updated_at,
+            }
+        return obj
+
+
+class HealthProfileWrite(CamelModel):
+    blood_group: BloodGroup | None = None
+    disease_being_treated: Disease | None = None
