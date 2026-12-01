@@ -2,7 +2,17 @@ import { z } from 'zod';
 import type { DayHours, Lab, LabListingInput, LabTestCode } from '@/api/types';
 import { nameField, phoneField, timeField } from '@/lib/staffSchemas';
 
-export const LAB_TEST_CODES: LabTestCode[] = ['ns1', 'igm_igg', 'cbc'];
+export const LAB_TEST_CODES: LabTestCode[] = [
+  'ns1',
+  'igm_igg',
+  'cbc',
+  'malaria_rdt',
+  'malaria_blood_film',
+  'chikungunya_igm',
+  'chikungunya_rt_pcr',
+  'liver_function_test',
+  'kidney_function_test',
+];
 
 const dayHoursSchema = z
   .object({ kind: z.enum(['closed', 'allDay', 'hours']), opens: timeField, closes: timeField })
@@ -28,7 +38,17 @@ export const listingSchema = z.object({
     .array(
       z
         .object({
-          code: z.enum(['ns1', 'igm_igg', 'cbc']),
+          code: z.enum([
+            'ns1',
+            'igm_igg',
+            'cbc',
+            'malaria_rdt',
+            'malaria_blood_film',
+            'chikungunya_igm',
+            'chikungunya_rt_pcr',
+            'liver_function_test',
+            'kidney_function_test',
+          ]),
           offered: z.boolean(),
           priceBdt: price,
           priceMaxBdt: price,

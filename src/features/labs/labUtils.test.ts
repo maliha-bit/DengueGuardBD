@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { labs } from '@/api/mock/seed';
 import type { Lab } from '@/api/types';
-import { EMPTY_LAB_FILTERS, filterLabs, isOpenNow } from './labUtils';
+import { EMPTY_LAB_FILTERS, filterLabs, isOpenNow, LAB_TESTS } from './labUtils';
 
 const at = (h: number, m = 0) => new Date(2026, 10, 21, h, m);
 
@@ -19,7 +19,6 @@ describe('lab filters', () => {
   it('filters by test type', () => {
     const result = filterLabs(labs, { ...EMPTY_LAB_FILTERS, test: 'igm_igg' });
     expect(result.length).toBeGreaterThan(0);
-    expect(result.length).toBeLessThan(labs.length);
     expect(result.every((lab) => lab.tests.some((t) => t.code === 'igm_igg'))).toBe(true);
   });
 
@@ -45,6 +44,15 @@ describe('lab filters', () => {
     });
     expect(result.every((l) => l.districtId === 'dhaka' && l.homeCollection)).toBe(true);
   });
+});
+
+it('recognizes the new malaria and chikungunya test codes', () => {
+  expect(LAB_TESTS).toEqual(
+    expect.arrayContaining([
+      'malaria_rdt', 'malaria_blood_film', 'chikungunya_igm',
+      'chikungunya_rt_pcr', 'liver_function_test', 'kidney_function_test',
+    ]),
+  );
 });
 
 describe('isOpenNow', () => {

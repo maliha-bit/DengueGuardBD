@@ -313,7 +313,11 @@ export interface PreventionChecklist {
 
 /* ---------- Labs (LAB, LAB_TEST) ---------- */
 
-export type LabTestCode = 'ns1' | 'igm_igg' | 'cbc';
+export type LabTestCode =
+  | 'ns1' | 'igm_igg' | 'cbc'
+  | 'malaria_rdt' | 'malaria_blood_film'
+  | 'chikungunya_igm' | 'chikungunya_rt_pcr'
+  | 'liver_function_test' | 'kidney_function_test';
 
 /** LAB_TEST */
 export interface LabTest {

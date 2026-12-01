@@ -1001,7 +1001,13 @@
     "tests": {
       "ns1": "NS1",
       "igm_igg": "IgM/IgG",
-      "cbc": "CBC"
+      "cbc": "CBC",
+      "malaria_rdt": "ম্যালেরিয়া RDT",
+      "malaria_blood_film": "ম্যালেরিয়া ব্লাড ফিল্ম",
+      "chikungunya_igm": "চিকুনগুনিয়া IgM",
+      "chikungunya_rt_pcr": "চিকুনগুনিয়া RT-PCR",
+      "liver_function_test": "লিভার ফাংশন টেস্ট",
+      "kidney_function_test": "কিডনি ফাংশন টেস্ট"
     },
     "tools": {
       "hospitalsTitle": "{{division}}-এ খালি শয্যা",

@@ -1001,7 +1001,13 @@
     "tests": {
       "ns1": "NS1",
       "igm_igg": "IgM/IgG",
-      "cbc": "CBC"
+      "cbc": "CBC",
+      "malaria_rdt": "Malaria RDT",
+      "malaria_blood_film": "Malaria blood film",
+      "chikungunya_igm": "Chikungunya IgM",
+      "chikungunya_rt_pcr": "Chikungunya RT-PCR",
+      "liver_function_test": "Liver function test",
+      "kidney_function_test": "Kidney function test"
     },
     "tools": {
       "hospitalsTitle": "Free beds in {{division}}",

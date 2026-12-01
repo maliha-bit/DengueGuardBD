@@ -345,10 +345,40 @@ const labKinds: Array<{ name: LocalizedText; type: HospitalType }> = [
 ];
 
 const LAB_PRICES: Record<HospitalType, Record<LabTestCode, number>> = {
-  government: { ns1: 300, igm_igg: 300, cbc: 150 },
-  private: { ns1: 500, igm_igg: 500, cbc: 400 },
+  government: {
+    ns1: 300,
+    igm_igg: 300,
+    cbc: 150,
+    malaria_rdt: 300,
+    malaria_blood_film: 300,
+    chikungunya_igm: 900,
+    chikungunya_rt_pcr: 2500,
+    liver_function_test: 500,
+    kidney_function_test: 500,
+  },
+  private: {
+    ns1: 500,
+    igm_igg: 500,
+    cbc: 400,
+    malaria_rdt: 500,
+    malaria_blood_film: 500,
+    chikungunya_igm: 1300,
+    chikungunya_rt_pcr: 3500,
+    liver_function_test: 700,
+    kidney_function_test: 700,
+  },
 };
-const LAB_TURNAROUND: Record<LabTestCode, number> = { ns1: 6, igm_igg: 24, cbc: 4 };
+const LAB_TURNAROUND: Record<LabTestCode, number> = {
+  ns1: 6,
+  igm_igg: 24,
+  cbc: 4,
+  malaria_rdt: 2,
+  malaria_blood_film: 24,
+  chikungunya_igm: 24,
+  chikungunya_rt_pcr: 48,
+  liver_function_test: 24,
+  kidney_function_test: 24,
+};
 
 /** Two labs per division (first two districts): 16 labs. */
 function buildLabs(): Lab[] {
@@ -357,7 +387,17 @@ function buildLabs(): Lab[] {
       const kind = labKinds[i] ?? { name: { en: 'Lab', bn: 'ল্যাব' }, type: 'private' as const };
       const labId = `l-${div.divisionId}-${i + 1}`;
       const rand = seededRandom(hashString(labId));
-      const codes: LabTestCode[] = rand() < 0.25 ? ['ns1', 'cbc'] : ['ns1', 'igm_igg', 'cbc'];
+      const codes: LabTestCode[] = [
+        'ns1',
+        'igm_igg',
+        'cbc',
+        'malaria_rdt',
+        'malaria_blood_film',
+        'chikungunya_igm',
+        'chikungunya_rt_pcr',
+        'liver_function_test',
+        'kidney_function_test',
+      ];
       const streetNo = 5 + Math.floor(rand() * 90);
       return {
         labId,
