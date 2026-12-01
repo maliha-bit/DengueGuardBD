@@ -20,7 +20,7 @@ from app.routers import (
     users,
 )
 
-app = FastAPI(title="DengueGuard BD API")
+app = FastAPI(title="MosquitoCare BD API")
 
 app.add_middleware(
     CORSMiddleware,

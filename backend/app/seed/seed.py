@@ -1,4 +1,4 @@
-"""Seed demo/dev data for DengueGuard BD.
+"""Seed demo/dev data for MosquitoCare BD.
 
 Run with ``python -m app.seed`` (add ``--reset`` to wipe seeded tables first).
 Safe to run twice: existing rows are matched by a natural key in memory (one
@@ -690,7 +690,7 @@ async def run(reset_first: bool) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Seed DengueGuard BD demo data.")
+    parser = argparse.ArgumentParser(description="Seed MosquitoCare BD demo data.")
     parser.add_argument(
         "--reset", action="store_true", help="Delete all seeded rows before reseeding."
     )

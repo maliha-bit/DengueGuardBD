@@ -13,3 +13,7 @@ async def test_health_returns_ok_status():
     assert body["status"] == "ok"
     assert "version" in body
     assert body["database"] in ("connected", "disconnected")
+
+
+def test_app_title_is_mosquitocare():
+    assert app.title == "MosquitoCare BD API"
