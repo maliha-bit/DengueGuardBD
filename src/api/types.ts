@@ -412,7 +412,10 @@ export type RedFlagId =
   | 'breathing'
   | 'coldSkin'
   | 'fainting'
-  | 'lowUrine';
+  | 'lowUrine'
+  | 'severeJointPain'
+  | 'chillsAndFever'
+  | 'recentTravelEndemic';
 
 export type ChatContent =
   | { type: 'user'; text: string }

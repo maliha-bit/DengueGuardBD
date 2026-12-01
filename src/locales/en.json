@@ -1004,7 +1004,10 @@
       "breathing": "Trouble breathing",
       "coldSkin": "Cold, clammy skin",
       "fainting": "Fainting",
-      "lowUrine": "Very little urine"
+      "lowUrine": "Very little urine",
+      "severeJointPain": "severe joint pain",
+      "chillsAndFever": "repeated chills with high fever",
+      "recentTravelEndemic": "recent travel to a malaria-endemic area"
     },
     "tests": {
       "ns1": "NS1",

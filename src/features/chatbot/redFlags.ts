@@ -83,6 +83,24 @@ export const RED_FLAG_PATTERNS: Record<RedFlagId, { en: string[]; bn: string[] }
     ],
     bn: ['প্রস্রাব (কম|খুব কম|হচ্ছে না|বন্ধ|হয়নি|হয় নি)', 'প্রস্রাব[^ ]* পরিমাণ কম'],
   },
+  severeJointPain: {
+    en: [
+      "joint[a-z]* (pain|hurt)[a-z]*.*(cannot|can't) (walk|move)",
+      "(cannot|can't) (walk|move).*joint",
+    ],
+    bn: ['জয়েন্ট[^ ]* (এত|খুব|অনেক) ব্যথা', 'হাঁটতে পারছি না', 'নড়তে পারছি না'],
+  },
+  chillsAndFever: {
+    en: ['repeat[a-z]* chills?', 'chills? and[a-z]* (very )?high fever', 'shivering and fever'],
+    bn: ['বারবার কাঁপুনি', 'কাঁপুনির সঙ্গে জ্বর', 'কাঁপাকাঁপি'],
+  },
+  recentTravelEndemic: {
+    en: [
+      '(came back|returned|travel(l)?ed) from (bandarban|rangamati|khagrachari|chittagong hill)',
+      'visited (bandarban|rangamati|khagrachari)',
+    ],
+    bn: ['(বান্দরবান|রাঙ্গামাটি|খাগড়াছড়ি)[^ ]* (থেকে ফির|গিয়েছিলাম|ভ্রমণ)'],
+  },
 };
 
 const COMPILED = (

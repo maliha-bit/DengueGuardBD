@@ -62,6 +62,11 @@ describe('chat knowledge base', () => {
   it('English keywords need a word start ("eat" does not match "great")', () => {
     expect(matchKnowledge('That is great')).toBeNull();
   });
+
+  it('matches a malaria question to the malaria knowledge entry', () => {
+    const entry = matchKnowledge('what are the symptoms of malaria');
+    expect(entry?.id).toBe('malariaSymptoms');
+  });
 });
 
 describe('answerQuestion', () => {

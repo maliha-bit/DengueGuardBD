@@ -25,6 +25,12 @@ describe('detectRedFlags', () => {
     ['হাত-পা ঠান্ডা হয়ে গেছে', 'coldSkin'],
     ['বাবা অজ্ঞান হয়ে গেছেন', 'fainting'],
     ['সকাল থেকে প্রস্রাব হচ্ছে না', 'lowUrine'],
+    ['my joints hurt so much I cannot walk', 'severeJointPain'],
+    ['জয়েন্টে এত ব্যথা হাঁটতে পারছি না', 'severeJointPain'],
+    ['repeated chills and very high fever', 'chillsAndFever'],
+    ['জ্বরের সঙ্গে বারবার কাঁপুনি', 'chillsAndFever'],
+    ['I just came back from Bandarban and still have fever', 'recentTravelEndemic'],
+    ['বান্দরবান থেকে ফিরেছি এবং জ্বর আছে', 'recentTravelEndemic'],
   ])('"%s" → %s', (text, flag) => {
     expect(detectRedFlags(text)).toContain(flag);
   });

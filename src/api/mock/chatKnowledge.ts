@@ -270,4 +270,74 @@ export const CHAT_KNOWLEDGE: KnowledgeEntry[] = [
     },
     sources: ['dghs', 'who'],
   },
+  {
+    id: 'chikungunyaSymptoms',
+    keywords: {
+      en: [
+        'chikungunya',
+        'joint pain',
+        'joints hurt',
+        'signs of chikungunya',
+        'do i have chikungunya',
+      ],
+      bn: ['চিকুনগুনিয়া', 'জয়েন্ট ব্যথা', 'গিরায় ব্যথা', 'জয়েন্টে ব্যথা'],
+    },
+    answer: {
+      en: 'Common chikungunya symptoms are sudden high fever and severe joint pain, often with a skin rash, headache and muscle pain. They usually start 3 to 7 days after a mosquito bite. Joint pain can last weeks after the fever is gone.',
+      bn: 'চিকুনগুনিয়ার সাধারণ লক্ষণ হলো হঠাৎ তীব্র জ্বর এবং গিরায় তীব্র ব্যথা, প্রায়ই ত্বকে র‍্যাশ, মাথাব্যথা ও মাংসপেশিতে ব্যথার সঙ্গে। মশা কামড়ানোর সাধারণত ৩ থেকে ৭ দিন পর লক্ষণ শুরু হয়। জ্বর সেরে যাওয়ার পরও গিরার ব্যথা কয়েক সপ্তাহ থাকতে পারে।',
+    },
+    sources: ['dghs', 'who'],
+  },
+  {
+    id: 'chikungunyaWarningSigns',
+    keywords: {
+      en: [
+        'chikungunya warning',
+        'chikungunya danger',
+        'severe chikungunya',
+        'joint pain so severe',
+      ],
+      bn: ['চিকুনগুনিয়ার সতর্কতা', 'চিকুনগুনিয়ার বিপদ', 'তীব্র গিরার ব্যথা'],
+    },
+    answer: {
+      en: 'Warning signs of severe chikungunya are: joint pain so severe you cannot move or walk, high fever that does not come down with paracetamol, a spreading rash with blistering or bleeding, and confusion or difficulty staying awake. Any one of these means: go to a hospital emergency now.',
+      bn: 'মারাত্মক চিকুনগুনিয়ার সতর্কতা লক্ষণ: এত তীব্র গিরার ব্যথা যে নড়াচড়া বা হাঁটা যাচ্ছে না, প্যারাসিটামলেও না কমা উচ্চ জ্বর, ফোসকা বা রক্তক্ষরণ সহ ছড়িয়ে পড়া ফুসকুড়ি, এবং বিভ্রান্তি বা জেগে থাকতে অসুবিধা। যেকোনো একটি থাকলে এখনই হাসপাতালের জরুরি বিভাগে যান।',
+    },
+    sources: ['dghs', 'who'],
+  },
+  {
+    id: 'malariaSymptoms',
+    keywords: {
+      en: [
+        'malaria',
+        'chills',
+        'signs of malaria',
+        'do i have malaria',
+        'symptoms of malaria',
+      ],
+      bn: ['ম্যালেরিয়া', 'কাঁপুনি', 'ম্যালেরিয়ার লক্ষণ'],
+    },
+    answer: {
+      en: 'Common malaria symptoms are repeated chills, high fever, sweating, headache and body ache, often coming in cycles. It is more common after travel to Bandarban, Rangamati or Khagrachari. Get a blood test early if you have these symptoms.',
+      bn: 'ম্যালেরিয়ার সাধারণ লক্ষণ হলো বারবার কাঁপুনি, উচ্চ জ্বর, ঘাম, মাথাব্যথা ও শরীর ব্যথা, প্রায়ই নির্দিষ্ট বিরতিতে ফিরে আসে। বান্দরবান, রাঙ্গামাটি বা খাগড়াছড়িতে ভ্রমণের পর এটি বেশি দেখা যায়। এই লক্ষণ থাকলে দ্রুত রক্ত পরীক্ষা করান।',
+    },
+    sources: ['dghs', 'who'],
+  },
+  {
+    id: 'malariaWarningSigns',
+    keywords: {
+      en: [
+        'malaria warning',
+        'malaria danger',
+        'severe malaria',
+        'malaria emergency',
+      ],
+      bn: ['ম্যালেরিয়ার সতর্কতা', 'ম্যালেরিয়ার বিপদ', 'তীব্র ম্যালেরিয়া'],
+    },
+    answer: {
+      en: 'Warning signs of severe malaria are: repeated chills with very high fever that does not settle, confusion or fits, very little or no urine for 4 to 6 hours, and recent travel to Bandarban, Rangamati or Khagrachari with ongoing fever. Any one of these means: go to a hospital emergency now, since severe malaria can worsen quickly.',
+      bn: 'মারাত্মক ম্যালেরিয়ার সতর্কতা লক্ষণ: বারবার কাঁপুনির সঙ্গে খুব উচ্চ জ্বর যা কমছে না, বিভ্রান্তি বা খিঁচুনি, ৪ থেকে ৬ ঘণ্টা খুব কম বা একেবারে প্রস্রাব না হওয়া, এবং বান্দরবান, রাঙ্গামাটি বা খাগড়াছড়িতে সাম্প্রতিক ভ্রমণের সঙ্গে চলমান জ্বর। যেকোনো একটি থাকলে এখনই হাসপাতালের জরুরি বিভাগে যান, কারণ তীব্র ম্যালেরিয়া দ্রুত খারাপ হতে পারে।',
+    },
+    sources: ['dghs', 'who'],
+  },
 ];
