@@ -883,6 +883,21 @@
       }
     }
   },
+  "healthRecord": {
+    "title": "Health record",
+    "subtitle": "Your blood group, disease being treated, lab reports and trends",
+    "loginMessage": "Log in to see your personal health record.",
+    "profile": {
+      "title": "Health profile",
+      "bloodGroup": "Blood group",
+      "selectBloodGroup": "Select blood group",
+      "diseaseBeingTreated": "Disease being treated",
+      "selectDisease": "Select disease",
+      "save": "Save profile",
+      "saved": "Health profile saved.",
+      "saveError": "Could not save your health profile. Please try again."
+    }
+  },
   "feverLog": {
     "title": "Fever log",
     "subtitle": "Track temperature, fluids and warning signs each day",
