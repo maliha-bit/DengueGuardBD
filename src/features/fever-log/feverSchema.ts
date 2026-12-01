@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FeverLogEntry, FeverLogInput, WarningSign } from '@/api/types';
+import type { Disease, FeverLogEntry, FeverLogInput, WarningSign } from '@/api/types';
 import { parseLocaleNumber } from '@/lib/format';
 
 export type TempUnit = 'C' | 'F';
@@ -30,6 +30,7 @@ export type FeverErrorKey =
 const err = (key: FeverErrorKey) => key;
 
 export interface FeverFormValues {
+  disease: Disease;
   date: string;
   unit: TempUnit;
   temperature: string;
@@ -42,6 +43,7 @@ export interface FeverFormValues {
 export function feverEntrySchema(takenDates: string[], today: string) {
   return z
     .object({
+      disease: z.enum(['dengue', 'chikungunya', 'malaria']),
       date: z.string().min(1, err('dateRequired')),
       unit: z.enum(['C', 'F']),
       temperature: z.string().min(1, err('tempRequired')),
@@ -90,6 +92,7 @@ export function feverEntrySchema(takenDates: string[], today: string) {
 export function toInput(values: FeverFormValues): FeverLogInput {
   const temp = parseLocaleNumber(values.temperature);
   return {
+    disease: values.disease,
     date: values.date,
     temperatureC: values.unit === 'C' ? round1(temp) : fToC(temp),
     fluidGlasses: parseLocaleNumber(values.fluidGlasses),
@@ -105,6 +108,7 @@ export function toFormValues(
 ): FeverFormValues {
   if (!entry) {
     return {
+      disease: 'dengue',
       date: today,
       unit,
       temperature: '',
@@ -114,6 +118,7 @@ export function toFormValues(
     };
   }
   return {
+    disease: entry.disease,
     date: entry.date,
     unit,
     temperature: String(toUnit(entry.temperatureC, unit)),

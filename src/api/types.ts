@@ -290,6 +290,7 @@ export type UrineOutput = 'normal' | 'less';
 export interface FeverLogEntry {
   entryId: string;
   userId: string;
+  disease: Disease;
   /** yyyy-mm-dd */
   date: string;
   /** Always stored in °C. */

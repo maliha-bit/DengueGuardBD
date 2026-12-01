@@ -789,6 +789,7 @@
       "title": "Add today's entry",
       "editTitle": "Edit entry for {{date}}",
       "cancelEdit": "Cancel",
+      "disease": "Disease",
       "date": "Date",
       "unit": "Temperature unit",
       "temperature": "Temperature ({{unit}})",

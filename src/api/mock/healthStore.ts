@@ -102,9 +102,9 @@ export function createHealthStore(userId: string, now: Date): HealthStore {
     return toIsoDate(d);
   };
   const seed: FeverLogInput[] = [
-    { date: day(3), temperatureC: 38.4, fluidGlasses: 6, urine: 'normal', warningSigns: [] },
-    { date: day(2), temperatureC: 39.1, fluidGlasses: 7, urine: 'normal', warningSigns: [] },
-    { date: day(1), temperatureC: 38.6, fluidGlasses: 9, urine: 'normal', warningSigns: [] },
+    { disease: 'dengue', date: day(3), temperatureC: 38.4, fluidGlasses: 6, urine: 'normal', warningSigns: [] },
+    { disease: 'dengue', date: day(2), temperatureC: 39.1, fluidGlasses: 7, urine: 'normal', warningSigns: [] },
+    { disease: 'dengue', date: day(1), temperatureC: 38.6, fluidGlasses: 9, urine: 'normal', warningSigns: [] },
   ];
   seed.forEach((entry) => store.addFeverEntry(userId, entry));
   return store;

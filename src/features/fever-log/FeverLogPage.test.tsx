@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { mockApi } from '@/api/mock/handlers';
 import { renderApp } from '@/test/render';
 import { cToF, feverEntrySchema, fToC, toInput } from './feverSchema';
 
@@ -87,6 +88,22 @@ describe('Fever log (/fever-log)', () => {
     expect(latin).toBeNull();
   });
 
+  it('requires a disease and includes it in the saved entry', async () => {
+    const u = userEvent.setup();
+    renderApp('/fever-log');
+    await card('Past entries');
+
+    await u.type(screen.getByLabelText(/^Temperature \(/), '38.9');
+    await u.type(screen.getByLabelText('Fluids today (glasses)'), '5');
+    await u.click(screen.getByRole('radio', { name: 'Chikungunya' }));
+    await u.click(screen.getByRole('button', { name: 'Save entry' }));
+    await card('Past entries');
+
+    const entries = await mockApi.getFeverLog();
+    const saved = entries.find((e) => e.temperatureC === 38.9);
+    expect(saved?.disease).toBe('chikungunya');
+  });
+
   it('shows an error with Retry', async () => {
     window.history.replaceState(null, '', '/?mock=error');
     renderApp('/fever-log');
@@ -97,6 +114,7 @@ describe('Fever log (/fever-log)', () => {
 describe('fever schema', () => {
   const schema = feverEntrySchema(['2026-11-20'], '2026-11-21');
   const valid = {
+    disease: 'dengue' as const,
     date: '2026-11-21',
     unit: 'C' as const,
     temperature: '38.5',

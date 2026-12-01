@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useAddFeverLogEntry, useUpdateFeverLogEntry } from '@/api/queries';
 import type { FeverLogEntry } from '@/api/types';
 import { Button, Card, Input, Pill, useToast } from '@/components/ui';
-import { WARNING_SIGNS } from '@/features/triage/rules';
+import { DISEASES, WARNING_SIGNS } from '@/features/triage/rules';
 import { cn } from '@/lib/cn';
 import { parseLocaleNumber, toIsoDate } from '@/lib/format';
 import { useLocale } from '@/lib/useLocale';
@@ -125,6 +125,26 @@ export function FeverEntryForm({
       }
     >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium">{t('feverLog.form.disease')}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {DISEASES.map((value) => (
+              <label
+                key={value}
+                className="flex min-h-touch cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-canvas px-2 text-sm has-[:checked]:bg-brand-lime-soft has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-ink has-[:checked]:ring-1 has-[:checked]:ring-brand-ink"
+              >
+                <input
+                  type="radio"
+                  value={value}
+                  className="h-5 w-5 accent-brand-ink focus:outline-none"
+                  {...register('disease')}
+                />
+                {t(`disease.${value}`)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <Input
           type="date"
           label={t('feverLog.form.date')}
