@@ -21,7 +21,7 @@ export function buildIcs(event: CalendarEvent, now: Date = new Date()): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//DengueGuard BD//Appointments//EN',
+    'PRODID:-//MosquitoCare BD//Appointments//EN',
     'BEGIN:VEVENT',
     `UID:${event.uid}@dengueguard.bd`,
     `DTSTAMP:${icsDate(now)}`,

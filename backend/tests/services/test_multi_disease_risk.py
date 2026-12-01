@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from app.models.enums import Disease, ForecastBasis, RiskLevel, TrendDirection
 from app.models.forecast import Forecast
@@ -9,7 +9,7 @@ def _forecast(division_id: str, risk_level: RiskLevel) -> Forecast:
     return Forecast(
         forecast_run_id="run-1", division_id=division_id, target_date=date(2026, 12, 1),
         predicted_cases=10, risk_level=risk_level, trend=TrendDirection.flat,
-        drivers={}, model_version="test", generated_at=datetime.now(timezone.utc),
+        drivers={}, model_version="test", generated_at=datetime.now(UTC),
     )
 
 
@@ -19,8 +19,12 @@ def test_chikungunya_mirrors_dengue_per_division():
         _forecast("khulna", RiskLevel.low),
     ])
     by_division = {r.division_id: r for r in rows}
-    dhaka_chik = next(d for d in by_division["dhaka"].diseases if d.disease == Disease.chikungunya)
-    khulna_chik = next(d for d in by_division["khulna"].diseases if d.disease == Disease.chikungunya)
+    dhaka_chik = next(
+        d for d in by_division["dhaka"].diseases if d.disease == Disease.chikungunya
+    )
+    khulna_chik = next(
+        d for d in by_division["khulna"].diseases if d.disease == Disease.chikungunya
+    )
     assert dhaka_chik.risk_level == RiskLevel.high
     assert khulna_chik.risk_level == RiskLevel.low
     assert dhaka_chik.basis == ForecastBasis.aedes_risk

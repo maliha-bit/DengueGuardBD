@@ -37,5 +37,6 @@ describe('buildIcs', () => {
     expect(ics).toContain('DTEND:20261119T050000Z');
     expect(ics).toContain('LOCATION:Dhaka Care Hospital\\, 12 Hospital Road\\; Dhaka');
     expect(ics.split('\r\n')[0]).toBe('BEGIN:VCALENDAR');
+    expect(ics).toContain('PRODID:-//MosquitoCare BD//Appointments//EN');
   });
 });
