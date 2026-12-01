@@ -12,6 +12,8 @@ export interface LocalizedText {
 
 export type RiskLevel = 'low' | 'medium' | 'high';
 
+export type Disease = 'dengue' | 'chikungunya' | 'malaria';
+
 export type DivisionId =
   'dhaka' | 'chattogram' | 'khulna' | 'rajshahi' | 'barishal' | 'sylhet' | 'rangpur' | 'mymensingh';
 

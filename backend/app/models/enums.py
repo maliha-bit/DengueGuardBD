@@ -24,6 +24,12 @@ class Language(str, enum.Enum):
     bn = "bn"
 
 
+class Disease(str, enum.Enum):
+    dengue = "dengue"
+    chikungunya = "chikungunya"
+    malaria = "malaria"
+
+
 class RiskLevel(str, enum.Enum):
     low = "low"
     medium = "medium"
