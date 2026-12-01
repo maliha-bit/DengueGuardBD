@@ -452,3 +452,21 @@ describe('district ids are mock-only, never sent to the backend', () => {
     expect(body.districtId).toBeUndefined();
   });
 });
+
+describe('lab reports wiring', () => {
+  it('uploads a report via multipart form data, not JSON', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
+      okJsonResponse({
+        reportId: 'r1', testDate: '2026-11-20', labName: 'L', originalFilename: 'a.png',
+        contentType: 'image/png', sizeBytes: 10, createdAt: '2026-11-20T00:00:00Z', values: [],
+      }),
+    );
+    const { api } = await import('./client');
+    const file = new File(['x'], 'a.png', { type: 'image/png' });
+    await api.uploadLabReport(file, '2026-11-20', 'L');
+    const init = fetchSpy.mock.calls[0]![1] as RequestInit;
+    expect(init.body).toBeInstanceOf(FormData);
+    expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+  });
+});

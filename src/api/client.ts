@@ -34,9 +34,14 @@ import type {
   Doctor,
   FeverLogEntry,
   FeverLogInput,
+  HealthProfile,
+  HealthProfileInput,
   HospitalSummary,
   HospitalType,
   Lab,
+  LabReport,
+  LabReportValue,
+  LabReportValueInput,
   LocalizedText,
   LoginInput,
   NotificationPreferences,
@@ -44,6 +49,7 @@ import type {
   PreventionChecklist,
   ProfileInput,
   RegisterInput,
+  ReportDownloadLink,
   TriageAnswers,
   TriageOutcome,
   TriageResult,
@@ -51,6 +57,7 @@ import type {
   ForecastRun,
   Notification,
   PreventionTip,
+  TrendGroup,
   TrendPeriod,
   User,
 } from './types';
@@ -101,6 +108,15 @@ export async function send<T>(
     method,
     headers: authHeaders(body ? { 'Content-Type': 'application/json' } : undefined),
     body: body ? JSON.stringify(body) : undefined,
+  });
+  return handleResponse<T>(response);
+}
+
+export async function sendForm<T>(path: string, method: 'POST', form: FormData): Promise<T> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method,
+    headers: authHeaders(),
+    body: form,
   });
   return handleResponse<T>(response);
 }
@@ -400,6 +416,47 @@ export const api = {
     await send(`/feverlogs/${entryId}`, 'DELETE');
     return { entryId };
   },
+
+  getHealthProfile: (): Promise<HealthProfile> =>
+    USE_MOCK ? mockApi.getHealthProfile() : http('/health-profile'),
+
+  saveHealthProfile: (input: HealthProfileInput): Promise<HealthProfile> =>
+    USE_MOCK ? mockApi.saveHealthProfile(input) : send('/health-profile', 'PUT', input),
+
+  getLabReports: (): Promise<LabReport[]> =>
+    USE_MOCK ? mockApi.getLabReports() : http('/reports'),
+
+  uploadLabReport: (file: File, testDate: string, labName: string): Promise<LabReport> => {
+    if (USE_MOCK) return mockApi.uploadLabReport(file, testDate, labName);
+    const form = new FormData();
+    form.append('file', file);
+    form.append('testDate', testDate);
+    form.append('labName', labName);
+    return sendForm('/reports', 'POST', form);
+  },
+
+  saveLabReportValues: (
+    reportId: string,
+    values: LabReportValueInput[],
+  ): Promise<LabReportValue[]> =>
+    USE_MOCK
+      ? mockApi.saveLabReportValues(reportId, values)
+      : send(`/reports/${reportId}/values`, 'PUT', values),
+
+  // The backend returns 204 with no body, so the reportId is supplied locally, not from the response.
+  deleteLabReport: async (reportId: string): Promise<{ reportId: string }> => {
+    if (USE_MOCK) return mockApi.deleteLabReport(reportId);
+    await send(`/reports/${reportId}`, 'DELETE');
+    return { reportId };
+  },
+
+  getLabReportDownloadLink: (reportId: string): Promise<ReportDownloadLink> =>
+    USE_MOCK
+      ? mockApi.getLabReportDownloadLink(reportId)
+      : send(`/reports/${reportId}/download-link`, 'POST'),
+
+  getReportTrends: (): Promise<TrendGroup[]> =>
+    USE_MOCK ? mockApi.getReportTrends() : http('/reports/trends'),
 
   // No /labs router on the backend yet.
   getLabs: (): Promise<Lab[]> => mockApi.getLabs(),

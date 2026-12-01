@@ -9,6 +9,8 @@ import type {
   DonorRequestInput,
   MisuseReason,
   FeverLogInput,
+  HealthProfileInput,
+  LabReportValueInput,
   NotificationPreferences,
   PasswordChangeInput,
   PreventionChecklist,
@@ -38,6 +40,9 @@ export const queryKeys = {
   appointments: ['appointments'] as const,
   lastTriage: ['me', 'triage', 'latest'] as const,
   feverLog: ['me', 'fever-log'] as const,
+  healthProfile: ['me', 'health-profile'] as const,
+  labReports: ['me', 'lab-reports'] as const,
+  reportTrends: ['me', 'report-trends'] as const,
   checklist: ['me', 'prevention-checklist'] as const,
   labs: ['labs'] as const,
   chatHistory: ['me', 'chat'] as const,
@@ -228,6 +233,62 @@ export function useDeleteFeverLogEntry() {
   const invalidate = useInvalidateFeverLog();
   return useMutation({
     mutationFn: (entryId: string) => api.deleteFeverLogEntry(entryId),
+    onSettled: invalidate,
+  });
+}
+
+export const useHealthProfile = () =>
+  useQuery({ queryKey: queryKeys.healthProfile, queryFn: api.getHealthProfile });
+
+export function useSaveHealthProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: HealthProfileInput) => api.saveHealthProfile(input),
+    onSuccess: (profile) => queryClient.setQueryData(queryKeys.healthProfile, profile),
+  });
+}
+
+export const useLabReports = () =>
+  useQuery({ queryKey: queryKeys.labReports, queryFn: api.getLabReports });
+
+export const useReportTrends = () =>
+  useQuery({ queryKey: queryKeys.reportTrends, queryFn: api.getReportTrends });
+
+function useInvalidateLabReports() {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.labReports });
+    queryClient.invalidateQueries({ queryKey: queryKeys.reportTrends });
+  };
+}
+
+export function useUploadLabReport() {
+  const invalidate = useInvalidateLabReports();
+  return useMutation({
+    mutationFn: ({ file, testDate, labName }: { file: File; testDate: string; labName: string }) =>
+      api.uploadLabReport(file, testDate, labName),
+    onSettled: invalidate,
+  });
+}
+
+export function useSaveLabReportValues() {
+  const invalidate = useInvalidateLabReports();
+  return useMutation({
+    mutationFn: ({
+      reportId,
+      values,
+    }: {
+      reportId: string;
+      values: LabReportValueInput[];
+    }) => api.saveLabReportValues(reportId, values),
+    onSettled: invalidate,
+  });
+}
+
+export function useDeleteLabReport() {
+  const invalidate = useInvalidateLabReports();
+  return useMutation({
+    mutationFn: (reportId: string) => api.deleteLabReport(reportId),
     onSettled: invalidate,
   });
 }

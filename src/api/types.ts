@@ -21,6 +21,58 @@ export type ReportValueType =
 export type ReportValueCategory = 'blood' | 'liver' | 'kidney';
 export type RangeStatus = 'within' | 'above' | 'below';
 
+export interface HealthProfile {
+  bloodGroup: BloodGroup | null;
+  diseaseBeingTreated: Disease | null;
+  updatedAt: string | null;
+}
+export type HealthProfileInput = Pick<HealthProfile, 'bloodGroup' | 'diseaseBeingTreated'>;
+
+export interface LabReportValue {
+  valueId: string;
+  testType: ReportValueType;
+  value: number;
+  unit: string;
+  normalRangeLow: number;
+  normalRangeHigh: number;
+}
+export type LabReportValueInput = Omit<LabReportValue, 'valueId'>;
+
+export interface LabReport {
+  reportId: string;
+  testDate: string;
+  labName: string;
+  originalFilename: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAt: string;
+  values: LabReportValue[];
+}
+
+export interface ReportDownloadLink {
+  downloadUrl: string;
+  expiresAt: string;
+}
+
+export interface TrendPoint {
+  reportId: string;
+  testDate: string;
+  value: number;
+  status: RangeStatus;
+  changeFromPrevious: number | null;
+}
+export interface TrendSeries {
+  testType: ReportValueType;
+  unit: string;
+  normalRangeLow: number;
+  normalRangeHigh: number;
+  points: TrendPoint[];
+}
+export interface TrendGroup {
+  category: ReportValueCategory;
+  series: TrendSeries[];
+}
+
 export type DivisionId =
   'dhaka' | 'chattogram' | 'khulna' | 'rajshahi' | 'barishal' | 'sylhet' | 'rangpur' | 'mymensingh';
 
