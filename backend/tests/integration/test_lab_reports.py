@@ -1,7 +1,10 @@
 import io
+from datetime import UTC, datetime, timedelta
 
+import jwt as pyjwt
 import pytest
 
+from app.config import settings
 from app.services.rate_limit import reset_rate_limits
 
 
@@ -139,3 +142,48 @@ async def test_trends_endpoint_only_includes_my_reports(client):
     resp = await client.get("/api/v1/reports/trends", headers=headers)
     assert resp.status_code == 200
     assert len(resp.json()) > 0
+
+
+async def test_download_link_then_fetch_file(client):
+    tokens = await _register_and_login(client, "rep11@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    report = (await _upload(client, headers)).json()
+
+    link_resp = await client.post(
+        f"/api/v1/reports/{report['reportId']}/download-link", headers=headers,
+    )
+    assert link_resp.status_code == 201
+    download_url = link_resp.json()["downloadUrl"]
+
+    file_resp = await client.get(download_url)
+    assert file_resp.status_code == 200
+    assert file_resp.content == PNG_BYTES
+
+
+async def test_another_user_cannot_get_a_download_link(client):
+    tokens1 = await _register_and_login(client, "rep12@example.com")
+    headers1 = {"Authorization": f"Bearer {tokens1['accessToken']}"}
+    report = (await _upload(client, headers1)).json()
+
+    tokens2 = await _register_and_login(client, "rep13@example.com")
+    headers2 = {"Authorization": f"Bearer {tokens2['accessToken']}"}
+    resp = await client.post(
+        f"/api/v1/reports/{report['reportId']}/download-link", headers=headers2,
+    )
+    assert resp.status_code == 404
+
+
+async def test_expired_download_token_is_rejected(client):
+    tokens = await _register_and_login(client, "rep14@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    report = (await _upload(client, headers)).json()
+
+    expired = pyjwt.encode(
+        {
+            "sub": report["reportId"], "type": "report_file",
+            "exp": datetime.now(UTC) - timedelta(minutes=1),
+        },
+        settings.jwt_secret, algorithm="HS256",
+    )
+    resp = await client.get(f"/api/v1/reports/download/{expired}")
+    assert resp.status_code == 401

@@ -11,6 +11,7 @@ _pwd_context = CryptContext(schemes=["bcrypt"])
 
 ACCESS_TOKEN_EXPIRE_MINUTES = 15
 REFRESH_TOKEN_EXPIRE_DAYS = 7
+REPORT_FILE_TOKEN_EXPIRE_MINUTES = 15
 _ALGORITHM = "HS256"
 
 
@@ -44,6 +45,15 @@ def create_refresh_token(user_id: str) -> str:
 
 def decode_token(token: str) -> dict:
     return jwt.decode(token, settings.jwt_secret, algorithms=[_ALGORITHM])
+
+
+def create_report_file_token(report_id: str) -> str:
+    claims = {
+        "sub": report_id,
+        "type": "report_file",
+        "exp": datetime.now(UTC) + timedelta(minutes=REPORT_FILE_TOKEN_EXPIRE_MINUTES),
+    }
+    return jwt.encode(claims, settings.jwt_secret, algorithm=_ALGORITHM)
 
 
 def hash_token(raw: str) -> str:

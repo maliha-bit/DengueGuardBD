@@ -1,6 +1,7 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+import jwt
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +10,7 @@ from app.deps import get_current_user
 from app.models.lab_reports import LabReport, LabReportValue
 from app.models.user import User
 from app.schemas.lab_reports import (
+    DownloadLinkRead,
     LabReportRead,
     LabReportValueRead,
     LabReportValueWrite,
@@ -16,6 +18,7 @@ from app.schemas.lab_reports import (
 )
 from app.services.file_sniff import ALLOWED_CONTENT_TYPES, MAX_REPORT_BYTES, sniff_content_type
 from app.services.report_trends import build_trends
+from app.services.security import create_report_file_token, decode_token
 from app.services.storage import Storage, get_storage
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -59,6 +62,46 @@ async def get_report_trends(
         await db.execute(select(LabReport).where(LabReport.user_id == current_user.id))
     ).scalars().all()
     return build_trends(list(rows))
+
+
+@router.get("/download/{token}")
+async def download_lab_report_file(
+    token: str,
+    db: AsyncSession = Depends(get_db),
+    storage: Storage = Depends(get_storage),
+) -> Response:
+    try:
+        claims = decode_token(token)
+    except jwt.PyJWTError:
+        raise HTTPException(401, detail="Invalid or expired link") from None
+    if claims.get("type") != "report_file":
+        raise HTTPException(401, detail="Invalid or expired link")
+    report = await db.get(LabReport, claims["sub"])
+    if report is None:
+        raise HTTPException(404, detail="Lab report not found")
+    data = await storage.read(report.storage_key)
+    return Response(
+        content=data,
+        media_type=report.content_type,
+        headers={"Content-Disposition": f'attachment; filename="{report.original_filename}"'},
+    )
+
+
+@router.post("/{report_id}/download-link", response_model=DownloadLinkRead, status_code=201)
+async def create_lab_report_download_link(
+    report_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    report = await _get_owned_report(db, report_id, current_user.id)
+    if report is None:
+        raise HTTPException(404, detail="Lab report not found")
+    token = create_report_file_token(report.id)
+    claims = decode_token(token)
+    return {
+        "download_url": f"/api/v1/reports/download/{token}",
+        "expires_at": claims["exp"],
+    }
 
 
 @router.post("", response_model=LabReportRead, status_code=201)
