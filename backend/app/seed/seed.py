@@ -24,8 +24,11 @@ from app.models import (
     Doctor,
     DoctorSchedule,
     DonorProfile,
+    HealthProfile,
     Hospital,
     Lab,
+    LabReport,
+    LabReportValue,
     LabTest,
     PreventionTask,
     ReportStatusHistory,
@@ -37,11 +40,13 @@ from app.models.enums import (
     BloodGroup,
     BreedingReportStatus,
     BreedingSiteType,
+    Disease,
     DonationType,
     HospitalType,
     LabTestCode,
     Language,
     PreventionTaskStatus,
+    ReportValueType,
     Role,
 )
 from app.seed.data import (
@@ -54,6 +59,7 @@ from app.seed.data import (
     SPECIALTIES,
 )
 from app.services.security import hash_password
+from app.services.storage import get_storage
 
 DEMO_PASSWORD = "Demo@1234"
 
@@ -124,6 +130,9 @@ RESET_TABLES_IN_ORDER = [
     "lab_tests",
     "labs",
     "donor_profiles",
+    "lab_report_values",
+    "lab_reports",
+    "health_profiles",
     "users",
     "districts",
     "divisions",
@@ -448,6 +457,82 @@ async def build_lab_tests(session: AsyncSession, labs: list[Lab], new_objects: l
             )
 
 
+async def build_health_profiles(
+    session: AsyncSession, users: dict[Role, User], new_objects: list
+) -> None:
+    existing = {p.user_id for p in await fetch_all(session, HealthProfile)}
+    citizen = users[Role.citizen]
+    if citizen.id in existing:
+        return
+    new_objects.append(
+        HealthProfile(
+            id=new_id(),
+            user_id=citizen.id,
+            blood_group=BloodGroup.o_pos,
+            disease_being_treated=Disease.dengue,
+            updated_at=datetime.now(UTC),
+        )
+    )
+
+
+_DEMO_REPORT_PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452") + b"\x00" * 32
+
+
+async def build_lab_reports(
+    session: AsyncSession, users: dict[Role, User], new_objects: list
+) -> None:
+    """Two demo reports for the citizen user, 15 days apart: ALT appears in both with a
+    different value (exercises the trend/"change since previous" feature), platelet count
+    only in the first and creatinine only in the second (exercises "first point has no
+    previous"). A tiny hard-coded PNG is written through the storage interface for each,
+    so storage_key always points at a real file."""
+    citizen = users[Role.citizen]
+    existing = {
+        (r.user_id, r.lab_name, r.test_date) for r in await fetch_all(session, LabReport)
+    }
+    storage = get_storage()
+    now = datetime.now(UTC)
+    lab_name = "Dhaka Diagnostic Centre"
+
+    plan = [
+        (20, [
+            (ReportValueType.alt, 60, "U/L", 7, 56),
+            (ReportValueType.platelet_count, 180000, "/µL", 150000, 450000),
+        ]),
+        (5, [
+            (ReportValueType.alt, 40, "U/L", 7, 56),
+            (ReportValueType.creatinine, 1.0, "mg/dL", 0.6, 1.3),
+        ]),
+    ]
+
+    for days_ago, values in plan:
+        test_date = (now - timedelta(days=days_ago)).date()
+        key = (citizen.id, lab_name, test_date)
+        if key in existing:
+            continue
+        existing.add(key)
+        report_id = new_id()
+        report = LabReport(
+            id=report_id,
+            user_id=citizen.id,
+            storage_key=f"{citizen.id}/{report_id}.png",
+            original_filename="report.png",
+            content_type="image/png",
+            size_bytes=len(_DEMO_REPORT_PNG),
+            test_date=test_date,
+            lab_name=lab_name,
+        )
+        report.values = [
+            LabReportValue(
+                id=new_id(), test_type=t, value=v, unit=u,
+                normal_range_low=lo, normal_range_high=hi,
+            )
+            for t, v, u, lo, hi in values
+        ]
+        new_objects.append(report)
+        await storage.save(report.storage_key, _DEMO_REPORT_PNG)
+
+
 async def build_donor_users(
     session: AsyncSession,
     districts: dict[str, District],
@@ -676,6 +761,8 @@ async def run(reset_first: bool) -> None:
         reports = await build_breeding_reports(
             session, users[Role.citizen], districts, rng, phase_b
         )
+        await build_health_profiles(session, users, phase_b)
+        await build_lab_reports(session, users, phase_b)
         session.add_all(phase_b)
         await session.flush()
 
