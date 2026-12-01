@@ -236,6 +236,12 @@ on every push to `frontend`, live at https://maliha-bit.github.io/DengueGuardBD/
 builds use the `/DengueGuardBD/` base path (set in `vite.config.ts`, case-sensitive), and `404.html` is a
 copy of `index.html` so deep links work.
 
+> **Lab report file storage.** Uploaded test-report files (JPG/PNG/PDF) are written to local disk
+> under `backend/var/uploads` behind a storage interface (`backend/app/services/storage.py`). On
+> free/ephemeral hosting this storage does not persist across deploys or restarts — it is meant to
+> move to cloud object storage (e.g. S3-compatible storage) later by swapping in one new class, with
+> no change to any router.
+
 ## Contributions
 
 Taken from git commit authorship (see `JOURNAL.md` for the day-by-day breakdown).
