@@ -5,7 +5,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
-from app.models.enums import AgeGroup, Disease, FeverDays, TriageOutcome, UrineOutput
+from app.models.enums import AgeGroup, BloodGroup, Disease, FeverDays, TriageOutcome, UrineOutput
 from app.models.mixins import UUIDPkMixin, enum_column
 
 
@@ -44,4 +44,13 @@ class ChecklistProgress(Base, UUIDPkMixin):
 
     user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), unique=True)
     checked: Mapped[list[str]] = mapped_column(ARRAY(String), default=list)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class HealthProfile(Base, UUIDPkMixin):
+    __tablename__ = "health_profiles"
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), unique=True)
+    blood_group: Mapped[BloodGroup | None] = mapped_column(enum_column(BloodGroup))
+    disease_being_treated: Mapped[Disease | None] = mapped_column(enum_column(Disease))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
