@@ -30,6 +30,7 @@ backend/__pycache__/
 backend/**/__pycache__/
 backend/.pytest_cache/
 backend/.ruff_cache/
+backend/var/
 backend/.env
 backend/.venv/
 backend/.pytest_cache/
