@@ -3,13 +3,25 @@
  * (a scanned PDF). Everything here only ever produces text for `reportParsing.ts` to parse
  * into form fields the user must still review before saving — nothing is read directly into
  * a saved value. */
-// The legacy build (not the default browser-only entry) also runs cleanly under Node-based
-// test runners (Vitest), avoiding a console warning with no production behaviour difference.
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+// Type-only: erased at build time, so it never pulls pdfjs-dist into the static bundle.
+import type * as PdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { readAsArrayBuffer, sniffContentType } from './file';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+// Loaded dynamically (like tesseract.js below) so pdf.js's ~1 MB only ships to someone who
+// actually scans a PDF, not to every visitor of the page that can scan a JPG/PNG.
+// The legacy build (not the default browser-only entry) also runs cleanly under Node-based
+// test runners (Vitest), avoiding a console warning with no production behaviour difference.
+let pdfjsPromise: Promise<typeof PdfjsLib> | null = null;
+function loadPdfjs(): Promise<typeof PdfjsLib> {
+  pdfjsPromise ??= Promise.all([
+    import('pdfjs-dist/legacy/build/pdf.mjs'),
+    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
+  ]).then(([pdfjsLib, { default: workerUrl }]) => {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+    return pdfjsLib;
+  });
+  return pdfjsPromise;
+}
 
 export async function recognizeImageText(file: Blob): Promise<string> {
   const { createWorker } = await import('tesseract.js');
@@ -22,7 +34,7 @@ export async function recognizeImageText(file: Blob): Promise<string> {
   }
 }
 
-async function renderPageToBlob(page: pdfjsLib.PDFPageProxy): Promise<Blob> {
+async function renderPageToBlob(page: PdfjsLib.PDFPageProxy): Promise<Blob> {
   const viewport = page.getViewport({ scale: 2 });
   const canvas = document.createElement('canvas');
   canvas.width = viewport.width;
@@ -36,6 +48,7 @@ async function renderPageToBlob(page: pdfjsLib.PDFPageProxy): Promise<Blob> {
 }
 
 export async function extractPdfText(file: Blob): Promise<string> {
+  const pdfjsLib = await loadPdfjs();
   const data = await readAsArrayBuffer(file);
   const pdf = await pdfjsLib.getDocument({ data }).promise;
   const pages: string[] = [];
