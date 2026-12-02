@@ -4,7 +4,7 @@ from typing import Any
 from pydantic import model_validator
 
 from app.models.enums import RangeStatus, ReportValueCategory, ReportValueType
-from app.schemas.common import CamelModel
+from app.schemas.common import CamelModel, LocalizedText
 
 
 class LabReportValueWrite(CamelModel):
@@ -95,3 +95,20 @@ class TrendSeries(CamelModel):
 class TrendGroup(CamelModel):
     category: ReportValueCategory
     series: list[TrendSeries]
+
+
+class ReportExplanationSection(CamelModel):
+    test_type: ReportValueType
+    category: ReportValueCategory
+    status: RangeStatus
+    change_from_previous: float | None
+    text: LocalizedText
+
+
+class ReportExplanationRead(CamelModel):
+    report_id: str
+    urgent: bool
+    urgent_message: LocalizedText | None
+    sections: list[ReportExplanationSection]
+    guidance: LocalizedText | None
+    disclaimer: LocalizedText
