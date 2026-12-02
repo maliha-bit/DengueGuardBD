@@ -1,4 +1,7 @@
+from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REQUIRED_CORS_ORIGINS = ("https://maliha-bit.github.io", "http://localhost:5173")
 
 
 class Settings(BaseSettings):
@@ -7,6 +10,7 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: str
     cors_origins: str = ""
+    upload_folder: str = "uploads"
     env: str = "development"
     # Optional: point tests at a separate Neon branch/database so a test run
     # can never compete with the app for connections. Falls back to
@@ -16,11 +20,29 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        # Always allow the GitHub Pages frontend and local dev, regardless of
+        # whatever CORS_ORIGINS is set to in the environment.
+        configured = {origin.strip() for origin in self.cors_origins.split(",") if origin.strip()}
+        return sorted(configured | set(REQUIRED_CORS_ORIGINS))
 
     @property
     def effective_test_database_url(self) -> str:
         return self.test_database_url or self.database_url
 
 
-settings = Settings()
+def _load_settings(**overrides) -> Settings:
+    try:
+        return Settings(**overrides)
+    except ValidationError as exc:
+        missing = [str(err["loc"][0]).upper() for err in exc.errors() if err["type"] == "missing"]
+        if not missing:
+            raise
+        raise RuntimeError(
+            "Missing required environment variable(s): "
+            + ", ".join(missing)
+            + ". Set them in backend/.env (see backend/.env.example) or in your hosting "
+            "provider's dashboard before starting the app."
+        ) from None
+
+
+settings = _load_settings()
