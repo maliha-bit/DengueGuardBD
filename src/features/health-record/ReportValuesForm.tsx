@@ -5,6 +5,7 @@ import type { LabReport, LabReportValueInput, ReportValueCategory, ReportValueTy
 import { Button, Input, useToast } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useLocale } from '@/lib/useLocale';
+import type { ParsedReportValue } from './reportParsing';
 import { DEFAULT_NORMAL_RANGE, DEFAULT_UNIT, REPORT_VALUE_CATEGORY } from './reportValueUtils';
 
 const CATEGORY_ORDER: ReportValueCategory[] = ['blood', 'liver', 'kidney'];
@@ -18,26 +19,40 @@ interface RowState {
   high: string;
 }
 
-function initialRows(report: LabReport): Record<ReportValueType, RowState> {
+function initialRows(
+  report: LabReport,
+  prefill?: Partial<Record<ReportValueType, ParsedReportValue>>,
+): Record<ReportValueType, RowState> {
   const rows = {} as Record<ReportValueType, RowState>;
   for (const testType of TYPE_ORDER) {
     const existing = report.values.find((v) => v.testType === testType);
+    const scanned = prefill?.[testType];
     const [defaultLow, defaultHigh] = DEFAULT_NORMAL_RANGE[testType];
-    rows[testType] = existing
-      ? {
-          included: true,
-          value: String(existing.value),
-          unit: existing.unit,
-          low: String(existing.normalRangeLow),
-          high: String(existing.normalRangeHigh),
-        }
-      : {
-          included: false,
-          value: '',
-          unit: DEFAULT_UNIT[testType],
-          low: String(defaultLow),
-          high: String(defaultHigh),
-        };
+    if (existing) {
+      rows[testType] = {
+        included: true,
+        value: String(existing.value),
+        unit: existing.unit,
+        low: String(existing.normalRangeLow),
+        high: String(existing.normalRangeHigh),
+      };
+    } else if (scanned) {
+      rows[testType] = {
+        included: true,
+        value: String(scanned.value),
+        unit: scanned.unit || DEFAULT_UNIT[testType],
+        low: scanned.normalRangeLow !== undefined ? String(scanned.normalRangeLow) : String(defaultLow),
+        high: scanned.normalRangeHigh !== undefined ? String(scanned.normalRangeHigh) : String(defaultHigh),
+      };
+    } else {
+      rows[testType] = {
+        included: false,
+        value: '',
+        unit: DEFAULT_UNIT[testType],
+        low: String(defaultLow),
+        high: String(defaultHigh),
+      };
+    }
   }
   return rows;
 }
@@ -47,15 +62,20 @@ function initialRows(report: LabReport): Record<ReportValueType, RowState> {
  * in — it would build the same LabReportValueInput[] shape a human fills here. */
 export function ReportValuesForm({
   report,
+  prefill,
   onSaved,
 }: {
   report: LabReport;
+  prefill?: Partial<Record<ReportValueType, ParsedReportValue>>;
   onSaved?: () => void;
 }) {
   const { t } = useLocale();
   const toast = useToast();
   const save = useSaveLabReportValues();
-  const [rows, setRows] = useState<Record<ReportValueType, RowState>>(() => initialRows(report));
+  const [rows, setRows] = useState<Record<ReportValueType, RowState>>(() =>
+    initialRows(report, prefill),
+  );
+  const hasPrefill = prefill ? Object.keys(prefill).length > 0 : false;
 
   const setRow = (testType: ReportValueType, patch: Partial<RowState>) => {
     setRows((prev) => {
@@ -90,6 +110,11 @@ export function ReportValuesForm({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-2xl bg-brand-canvas p-4">
+      {hasPrefill && (
+        <p role="status" className="rounded-xl bg-brand-lime-soft p-3 text-sm font-medium">
+          {t('healthRecord.values.checkPrefill')}
+        </p>
+      )}
       {CATEGORY_ORDER.map((category) => {
         const types = TYPE_ORDER.filter((testType) => REPORT_VALUE_CATEGORY[testType] === category);
         return (

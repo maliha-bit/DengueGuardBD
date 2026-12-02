@@ -1,14 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ClipboardList, Download, FileText, Trash2 } from 'lucide-react';
 import { useDeleteLabReport, useLabReportDownloadLink, useLabReports } from '@/api/queries';
-import type { LabReport } from '@/api/types';
+import type { LabReport, ReportValueType } from '@/api/types';
 import { QueryState } from '@/components/QueryState';
 import { Button, Card, EmptyState, Modal, SkeletonCard, useToast } from '@/components/ui';
 import { useLocale } from '@/lib/useLocale';
+import type { ParsedReportValue } from './reportParsing';
 import { ReportValuesForm } from './ReportValuesForm';
 
-/** Uploaded lab reports: view, download (15-minute signed link), delete, and edit values. */
-export function ReportList() {
+export interface PendingPrefill {
+  reportId: string;
+  values: Partial<Record<ReportValueType, ParsedReportValue>>;
+}
+
+/** Uploaded lab reports: view, download (15-minute signed link), delete, and edit values.
+ * `pendingPrefill` (from a just-finished scan-and-upload) auto-expands that report's values
+ * form with the scanned values already filled in, pending the user's review. */
+export function ReportList({ pendingPrefill }: { pendingPrefill?: PendingPrefill | null }) {
   const { t, n, d } = useLocale();
   const toast = useToast();
   const query = useLabReports();
@@ -16,6 +24,12 @@ export function ReportList() {
   const downloadLink = useLabReportDownloadLink();
   const [confirming, setConfirming] = useState<LabReport | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (pendingPrefill && Object.keys(pendingPrefill.values).length > 0) {
+      setExpandedId(pendingPrefill.reportId);
+    }
+  }, [pendingPrefill]);
 
   const confirmDelete = async () => {
     if (!confirming) return;
@@ -107,7 +121,15 @@ export function ReportList() {
                   </ul>
                 )}
                 {expandedId === report.reportId && (
-                  <ReportValuesForm report={report} onSaved={() => setExpandedId(null)} />
+                  <ReportValuesForm
+                    report={report}
+                    prefill={
+                      pendingPrefill?.reportId === report.reportId
+                        ? pendingPrefill.values
+                        : undefined
+                    }
+                    onSaved={() => setExpandedId(null)}
+                  />
                 )}
               </li>
             ))}

@@ -1,12 +1,23 @@
 import { useId, useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { ScanLine, Upload } from 'lucide-react';
 import { useUploadLabReport } from '@/api/queries';
+import type { LabReport, ReportValueType } from '@/api/types';
 import { Button, Card, Input, useToast } from '@/components/ui';
+import { extractReportText } from '@/lib/ocr';
 import { useLocale } from '@/lib/useLocale';
+import { parseReportText, type ParsedReportValue } from './reportParsing';
 import { validateReportFile, type ReportFileError } from './reportValueUtils';
 
-/** Lab report upload: JPG/PNG/PDF up to 10 MB, content-sniffed client-side first (FR42). */
-export function ReportUploadForm() {
+type Prefill = Partial<Record<ReportValueType, ParsedReportValue>>;
+
+/** Lab report upload: JPG/PNG/PDF up to 10 MB, content-sniffed client-side first (FR42).
+ * Scanning the file (OCR for photos, pdf.js for PDFs) only ever prefills the values form
+ * after upload — the user still reviews and confirms every field before saving (FR43). */
+export function ReportUploadForm({
+  onUploaded,
+}: {
+  onUploaded?: (report: LabReport, prefill: Prefill) => void;
+}) {
   const { t } = useLocale();
   const toast = useToast();
   const upload = useUploadLabReport();
@@ -16,9 +27,12 @@ export function ReportUploadForm() {
   const [fileError, setFileError] = useState<ReportFileError | null>(null);
   const [testDate, setTestDate] = useState('');
   const [labName, setLabName] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const [prefill, setPrefill] = useState<Prefill>({});
 
   const onFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0] ?? null;
+    setPrefill({});
     if (!selected) {
       setFile(null);
       setFileError(null);
@@ -29,16 +43,31 @@ export function ReportUploadForm() {
     setFile(error ? null : selected);
   };
 
+  const scanFile = async () => {
+    if (!file) return;
+    setScanning(true);
+    try {
+      const text = await extractReportText(file);
+      setPrefill(parseReportText(text));
+    } catch {
+      setPrefill({});
+    } finally {
+      setScanning(false);
+    }
+  };
+
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!file || fileError) return;
     try {
-      await upload.mutateAsync({ file, testDate, labName });
+      const report = await upload.mutateAsync({ file, testDate, labName });
       toast({ tone: 'success', message: t('healthRecord.reports.uploaded') });
+      onUploaded?.(report, prefill);
       setFile(null);
       setFileError(null);
       setTestDate('');
       setLabName('');
+      setPrefill({});
       if (fileInputRef.current) fileInputRef.current.value = '';
     } catch {
       toast({ tone: 'error', message: t('healthRecord.reports.uploadError') });
@@ -67,6 +96,25 @@ export function ReportUploadForm() {
             </p>
           )}
         </div>
+
+        {file && !fileError && (
+          <div className="flex flex-col gap-1.5">
+            <Button
+              type="button"
+              variant="secondary"
+              leadingIcon={ScanLine}
+              loading={scanning}
+              onClick={scanFile}
+            >
+              {t('healthRecord.reports.scanButton')}
+            </Button>
+            {scanning && (
+              <p role="status" className="text-xs text-brand-muted">
+                {t('healthRecord.reports.scanning')}
+              </p>
+            )}
+          </div>
+        )}
 
         <Input
           type="date"

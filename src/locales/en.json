@@ -907,6 +907,8 @@
       },
       "testDate": "Test date",
       "labName": "Lab name",
+      "scanButton": "Scan report (fill values automatically)",
+      "scanning": "Reading your report…",
       "upload": "Upload report",
       "uploaded": "Report uploaded.",
       "uploadError": "Could not upload the report. Please try again.",
@@ -924,6 +926,7 @@
     "values": {
       "add": "Add values",
       "edit": "Edit values",
+      "checkPrefill": "We read these values from your report. Please check them before saving.",
       "save": "Save values",
       "saved": "Values saved.",
       "saveError": "Could not save values. Please try again.",
