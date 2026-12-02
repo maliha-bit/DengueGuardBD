@@ -231,10 +231,64 @@ These numbers hold only for the 2024 test season; a 2025 holdout is weaker (beat
 
 ## Deployment
 
-`.github/workflows/deploy.yml` builds with `VITE_USE_MOCK=true` and deploys `dist/` to GitHub Pages
-on every push to `frontend`, live at https://maliha-bit.github.io/DengueGuardBD/. Production
-builds use the `/DengueGuardBD/` base path (set in `vite.config.ts`, case-sensitive), and `404.html` is a
-copy of `index.html` so deep links work.
+`.github/workflows/deploy.yml` deploys `dist/` to GitHub Pages on every push to `frontend`, live at
+https://maliha-bit.github.io/DengueGuardBD/. Production builds use the `/DengueGuardBD/` base path
+(set in `vite.config.ts`, case-sensitive), and `404.html` is a copy of `index.html` so deep links
+work. The build step reads `VITE_USE_MOCK`/`VITE_API_URL` from the repo's Actions variables (see
+step 5 below) and defaults to `VITE_USE_MOCK=true` when they're unset, so the live demo keeps
+running on mock data until those variables are set.
+
+### 1. Backend (Render)
+
+Create the service from this repo via Render's **New +** → **Blueprint**, pointing at this repo —
+Render reads the repo-root `render.yaml` and creates the `dengueguard-bd-api` web service from it
+(region and plan also come from the blueprint).
+
+### 2. Environment variables to set in the Render dashboard
+
+`render.yaml` marks two variables as not synced, so Render will prompt for them when the Blueprint
+is created (names only — never paste real values anywhere they'd get committed):
+
+- `DATABASE_URL` — your Neon connection string, `postgresql+asyncpg://...`, using the `-pooler`
+  endpoint Neon gives you, with `?ssl=require`.
+- `JWT_SECRET` — see step 3.
+
+`CORS_ORIGINS`, `UPLOAD_FOLDER`, `ENV` and `PYTHON_VERSION` already ship with safe defaults from
+`render.yaml` and don't need to be set manually.
+
+### 3. Generating a strong `JWT_SECRET`
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+Run it locally and paste the output straight into the Render dashboard field — never into a file
+that gets committed.
+
+### 4. Running the seed once
+
+Open a Shell on the Render service (Render dashboard → the service → **Shell**) and run:
+
+```bash
+python -m app.seed
+```
+
+### 5. Switching GitHub Pages to the real backend
+
+In this repo's **Settings → Secrets and variables → Actions → Variables** tab, add:
+
+- `VITE_USE_MOCK` = `false`
+- `VITE_API_URL` = `https://<your-render-service>.onrender.com/api/v1`
+
+then re-run the "Deploy to GitHub Pages" workflow (Actions tab → **Run workflow**, or push to
+`frontend`).
+
+### Free-tier cold starts
+
+Render's free tier spins the service down after inactivity — the first request after idle can take
+roughly 50 seconds. Neon's free tier also idles its compute. Both are already handled on the
+backend side: `backend/app/db.py`'s connect timeout fails fast instead of hanging, and
+`pool_pre_ping` re-establishes a stale connection instead of erroring on it.
 
 ## Contributions
 
