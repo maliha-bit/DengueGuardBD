@@ -32,7 +32,18 @@ class Base(DeclarativeBase):
 # of stalling the process.
 CONNECT_ARGS = {"timeout": 10, "command_timeout": 20}
 
-engine: AsyncEngine = create_async_engine(settings.database_url, connect_args=CONNECT_ARGS)
+# Render's free tier runs a single small instance and Neon's free tier caps total
+# connections; keep the pool small, recycle before Neon's idle-connection timeout,
+# and verify a connection is alive before handing it out (pool_pre_ping) so a
+# suspended/recycled Neon endpoint fails one query instead of every request after it.
+engine: AsyncEngine = create_async_engine(
+    settings.database_url,
+    connect_args=CONNECT_ARGS,
+    pool_size=5,
+    max_overflow=5,
+    pool_recycle=300,
+    pool_pre_ping=True,
+)
 async_session_maker = async_sessionmaker(engine, expire_on_commit=False)
 
 
