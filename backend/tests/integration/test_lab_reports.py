@@ -237,3 +237,61 @@ async def test_explain_danger_threshold_returns_urgent(client):
     )
     resp = await client.get(f"/api/v1/reports/{report['reportId']}/explain", headers=headers)
     assert resp.json()["urgent"] is True
+
+
+async def test_explain_change_from_previous_through_real_reports(client):
+    """Integration-level proof (not just the unit-tested transient-object case) that the
+    explain route's "change since previous" skips a report missing the type, using real,
+    separately-queried, persisted rows (Review Focus item 1)."""
+    tokens = await _register_and_login(client, "rep19@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+
+    async def _upload_on(test_date: str, filename: str):
+        return await client.post(
+            "/api/v1/reports",
+            files={"file": (filename, io.BytesIO(PNG_BYTES), "image/png")},
+            data={"testDate": test_date, "labName": "Dhaka Diagnostic"},
+            headers=headers,
+        )
+
+    report1 = (await _upload_on("2026-10-01", "a.png")).json()
+    await client.put(
+        f"/api/v1/reports/{report1['reportId']}/values",
+        json=[
+            {
+                "testType": "alt", "value": 20, "unit": "U/L",
+                "normalRangeLow": 7, "normalRangeHigh": 56,
+            },
+        ],
+        headers=headers,
+    )
+
+    report2 = (await _upload_on("2026-10-15", "b.png")).json()
+    await client.put(
+        f"/api/v1/reports/{report2['reportId']}/values",
+        json=[
+            {
+                "testType": "creatinine", "value": 1.0, "unit": "mg/dL",
+                "normalRangeLow": 0.6, "normalRangeHigh": 1.3,
+            },
+        ],
+        headers=headers,
+    )
+
+    report3 = (await _upload_on("2026-11-01", "c.png")).json()
+    await client.put(
+        f"/api/v1/reports/{report3['reportId']}/values",
+        json=[
+            {
+                "testType": "alt", "value": 35, "unit": "U/L",
+                "normalRangeLow": 7, "normalRangeHigh": 56,
+            },
+        ],
+        headers=headers,
+    )
+
+    resp = await client.get(f"/api/v1/reports/{report3['reportId']}/explain", headers=headers)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["urgent"] is False
+    assert body["sections"][0]["changeFromPrevious"] == 15
