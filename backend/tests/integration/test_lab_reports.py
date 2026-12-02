@@ -187,3 +187,53 @@ async def test_expired_download_token_is_rejected(client):
     )
     resp = await client.get(f"/api/v1/reports/download/{expired}")
     assert resp.status_code == 401
+
+
+async def test_explain_requires_ownership(client):
+    tokens1 = await _register_and_login(client, "rep15@example.com")
+    headers1 = {"Authorization": f"Bearer {tokens1['accessToken']}"}
+    report = (await _upload(client, headers1)).json()
+
+    tokens2 = await _register_and_login(client, "rep16@example.com")
+    headers2 = {"Authorization": f"Bearer {tokens2['accessToken']}"}
+    resp = await client.get(f"/api/v1/reports/{report['reportId']}/explain", headers=headers2)
+    assert resp.status_code == 404
+
+
+async def test_explain_normal_report(client):
+    tokens = await _register_and_login(client, "rep17@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    report = (await _upload(client, headers)).json()
+    await client.put(
+        f"/api/v1/reports/{report['reportId']}/values",
+        json=[
+            {
+                "testType": "alt", "value": 30, "unit": "U/L",
+                "normalRangeLow": 7, "normalRangeHigh": 56,
+            },
+        ],
+        headers=headers,
+    )
+    resp = await client.get(f"/api/v1/reports/{report['reportId']}/explain", headers=headers)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["urgent"] is False
+    assert "doctor" in body["disclaimer"]["en"].lower()
+
+
+async def test_explain_danger_threshold_returns_urgent(client):
+    tokens = await _register_and_login(client, "rep18@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    report = (await _upload(client, headers)).json()
+    await client.put(
+        f"/api/v1/reports/{report['reportId']}/values",
+        json=[
+            {
+                "testType": "creatinine", "value": 2.5, "unit": "mg/dL",
+                "normalRangeLow": 0.6, "normalRangeHigh": 1.3,
+            },
+        ],
+        headers=headers,
+    )
+    resp = await client.get(f"/api/v1/reports/{report['reportId']}/explain", headers=headers)
+    assert resp.json()["urgent"] is True

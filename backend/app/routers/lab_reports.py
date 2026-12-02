@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
 from app.deps import get_current_user
+from app.models.health_records import HealthProfile
 from app.models.lab_reports import LabReport, LabReportValue
 from app.models.user import User
 from app.schemas.lab_reports import (
@@ -14,9 +15,12 @@ from app.schemas.lab_reports import (
     LabReportRead,
     LabReportValueRead,
     LabReportValueWrite,
+    ReportExplanationRead,
     TrendGroup,
 )
+from app.services.danger_thresholds import previous_values
 from app.services.file_sniff import ALLOWED_CONTENT_TYPES, MAX_REPORT_BYTES, sniff_content_type
+from app.services.report_explanations import build_explanation
 from app.services.report_trends import build_trends
 from app.services.security import create_report_file_token, decode_token
 from app.services.storage import Storage, get_storage
@@ -85,6 +89,28 @@ async def download_lab_report_file(
         media_type=report.content_type,
         headers={"Content-Disposition": f'attachment; filename="{report.original_filename}"'},
     )
+
+
+@router.get("/{report_id}/explain", response_model=ReportExplanationRead)
+async def explain_lab_report(
+    report_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> ReportExplanationRead:
+    report = await _get_owned_report(db, report_id, current_user.id)
+    if report is None:
+        raise HTTPException(404, detail="Lab report not found")
+    all_reports = (
+        await db.execute(select(LabReport).where(LabReport.user_id == current_user.id))
+    ).scalars().all()
+    previous = previous_values(list(all_reports), report)
+    profile = (
+        await db.execute(
+            select(HealthProfile).where(HealthProfile.user_id == current_user.id)
+        )
+    ).scalar_one_or_none()
+    disease = profile.disease_being_treated if profile else None
+    return build_explanation(report, previous, disease)
 
 
 @router.post("/{report_id}/download-link", response_model=DownloadLinkRead, status_code=201)
