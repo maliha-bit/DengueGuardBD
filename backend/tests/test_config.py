@@ -33,6 +33,19 @@ def test_load_settings_reraises_non_missing_validation_errors(monkeypatch):
         _load_settings(_env_file=None, database_url="x", jwt_secret="y", env=123456)
 
 
+def test_load_settings_reports_other_errors_alongside_a_missing_var(monkeypatch):
+    # final-review finding: a missing var and an unrelated type error in the same
+    # ValidationError must not cause the type error to be silently dropped — an
+    # operator who fixes DATABASE_URL and redeploys should not then hit a brand
+    # new, previously-hidden error.
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(RuntimeError) as exc_info:
+        _load_settings(_env_file=None, jwt_secret="y", env=123456)
+    message = str(exc_info.value)
+    assert "DATABASE_URL" in message
+    assert "ENV" in message
+
+
 def test_cors_origins_list_always_includes_required_origins():
     s = Settings(_env_file=None, database_url="x", jwt_secret="y", cors_origins="https://example.com")
     assert set(REQUIRED_CORS_ORIGINS) <= set(s.cors_origins_list)

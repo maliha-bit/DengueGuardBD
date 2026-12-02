@@ -35,14 +35,19 @@ def _load_settings(**overrides) -> Settings:
         return Settings(**overrides)
     except ValidationError as exc:
         missing = [str(err["loc"][0]).upper() for err in exc.errors() if err["type"] == "missing"]
+        other = [err for err in exc.errors() if err["type"] != "missing"]
         if not missing:
             raise
-        raise RuntimeError(
-            "Missing required environment variable(s): "
-            + ", ".join(missing)
-            + ". Set them in backend/.env (see backend/.env.example) or in your hosting "
+        message = "Missing required environment variable(s): " + ", ".join(missing) + "."
+        if other:
+            message += " Also invalid: " + "; ".join(
+                f"{str(err['loc'][0]).upper()}: {err['msg']}" for err in other
+            ) + "."
+        message += (
+            " Set them in backend/.env (see backend/.env.example) or in your hosting "
             "provider's dashboard before starting the app."
-        ) from None
+        )
+        raise RuntimeError(message) from None
 
 
 settings = _load_settings()
