@@ -496,7 +496,9 @@ export type ChatContent =
   | { type: 'user'; text: string }
   | { type: 'reply'; answer: ChatAnswer | null; tool: ChatTool | null }
   | { type: 'redFlag'; flags: RedFlagId[] }
-  | { type: 'error'; question: string };
+  | { type: 'error'; question: string }
+  | { type: 'reportExplanation'; explanation: ReportExplanation | null }
+  | { type: 'loginRequired' };
 
 export type ChatFeedback = 'up' | 'down';
 

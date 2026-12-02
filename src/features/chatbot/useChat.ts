@@ -8,6 +8,7 @@ import { detectLanguage } from '@/lib/language';
 import { useLocale } from '@/lib/useLocale';
 import { getChatSession, setChatSession } from './chatSession';
 import { detectRedFlags } from './redFlags';
+import { isExplainReportIntent } from './reportIntent';
 
 let nextId = 1;
 const makeMessage = (
@@ -78,6 +79,43 @@ export function useChat() {
         return;
       }
 
+      if (isExplainReportIntent(text)) {
+        if (!isLoggedIn) {
+          commit([...base, userMessage, makeMessage('assistant', userLang, { type: 'loginRequired' })]);
+          return;
+        }
+        const gen = generation.current;
+        commit([...base, userMessage]);
+        setPending(true);
+        try {
+          const reports = await api.getLabReports();
+          if (gen !== generation.current) return;
+          if (reports.length === 0) {
+            commit([
+              ...messagesRef.current,
+              makeMessage('assistant', userLang, { type: 'reportExplanation', explanation: null }),
+            ]);
+            return;
+          }
+          const latest = [...reports].sort((a, b) => b.testDate.localeCompare(a.testDate))[0];
+          const explanation = latest ? await api.getReportExplanation(latest.reportId) : null;
+          if (gen !== generation.current) return;
+          commit([
+            ...messagesRef.current,
+            makeMessage('assistant', userLang, { type: 'reportExplanation', explanation }),
+          ]);
+        } catch {
+          if (gen !== generation.current) return;
+          commit([
+            ...messagesRef.current,
+            makeMessage('assistant', userLang, { type: 'error', question: text }),
+          ]);
+        } finally {
+          if (gen === generation.current) setPending(false);
+        }
+        return;
+      }
+
       const gen = generation.current;
       commit([...base, userMessage]);
       setPending(true);
@@ -102,7 +140,7 @@ export function useChat() {
         if (gen === generation.current) setPending(false);
       }
     },
-    [commit, divisionId, lang],
+    [commit, divisionId, lang, isLoggedIn],
   );
 
   const send = useCallback(

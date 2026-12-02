@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot, Info, MessageSquarePlus, SendHorizontal } from 'lucide-react';
 import { Button, Skeleton, SkeletonGroup } from '@/components/ui';
+import { useSession } from '@/app/session';
 import { useLocale } from '@/lib/useLocale';
 import { ChatMessageItem } from './ChatMessageItem';
 import { useChat } from './useChat';
@@ -10,7 +11,9 @@ export const SUGGESTIONS = ['symptoms', 'avoid', 'water', 'ns1', 'risk', 'beds']
 /** AI chatbot (UC18–UC20). Public; mock answers until the backend is ready. */
 export default function ChatbotPage() {
   const { t } = useLocale();
+  const { isLoggedIn } = useSession();
   const chat = useChat();
+  const suggestions = isLoggedIn ? [...SUGGESTIONS, 'explainReport' as const] : SUGGESTIONS;
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -98,7 +101,7 @@ export default function ChatbotPage() {
                 aria-label={t('chatbot.suggestionsLabel')}
                 className="mt-5 flex flex-wrap justify-center gap-2"
               >
-                {SUGGESTIONS.map((key) => (
+                {suggestions.map((key) => (
                   <li key={key}>
                     <button
                       type="button"

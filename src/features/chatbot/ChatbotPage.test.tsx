@@ -13,7 +13,7 @@ async function ask(u: ReturnType<typeof userEvent.setup>, text: string) {
 }
 
 describe('Chatbot (/chatbot)', () => {
-  it('shows the assistant header, a "Not a diagnosis" note and 6 suggestions', async () => {
+  it('shows the assistant header, a "Not a diagnosis" note and 7 suggestions (logged in)', async () => {
     const u = userEvent.setup();
     renderApp('/chatbot');
     expect(
@@ -23,7 +23,8 @@ describe('Chatbot (/chatbot)', () => {
     const chips = within(
       await screen.findByRole('list', { name: 'Suggested questions' }),
     ).getAllByRole('button');
-    expect(chips).toHaveLength(6);
+    // 6 base suggestions + "Explain my latest report", shown only to logged-in users.
+    expect(chips).toHaveLength(7);
     expect(chips[0]).toHaveTextContent('What are dengue symptoms?');
 
     await u.click(screen.getByRole('button', { name: 'বাংলা' }));
@@ -217,5 +218,63 @@ describe('Chatbot (/chatbot)', () => {
   it('is linked from the dashboard quick action', () => {
     renderApp('/');
     expect(screen.getByRole('link', { name: /Ask chatbot/ })).toHaveAttribute('href', '/chatbot');
+  });
+
+  describe('Explain my latest report', () => {
+    const png = () =>
+      new File(
+        [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0])],
+        'r.png',
+        { type: 'image/png' },
+      );
+
+    it('answers with the report explanation, ending in the doctor disclaimer', async () => {
+      const report = await mockApi.uploadLabReport(png(), '2026-11-01', 'Lab A');
+      await mockApi.saveLabReportValues(report.reportId, [
+        { testType: 'alt', value: 30, unit: 'U/L', normalRangeLow: 7, normalRangeHigh: 56 },
+      ]);
+      const u = userEvent.setup();
+      renderApp('/chatbot');
+      await ask(u, 'Explain my latest report');
+      expect(
+        await within(log()).findByText(/This is not a diagnosis\. Please show this report to a doctor\./),
+      ).toBeInTheDocument();
+      expect(within(log()).getByText('ALT')).toBeInTheDocument();
+    });
+
+    it('shows the urgent message instead of a normal explanation when a danger threshold is hit', async () => {
+      const report = await mockApi.uploadLabReport(png(), '2026-11-01', 'Lab B');
+      await mockApi.saveLabReportValues(report.reportId, [
+        { testType: 'creatinine', value: 2.6, unit: 'mg/dL', normalRangeLow: 0.6, normalRangeHigh: 1.3 },
+      ]);
+      const u = userEvent.setup();
+      renderApp('/chatbot');
+      await ask(u, 'explain my report');
+      expect(await within(log()).findByText(/Go to a hospital now/)).toBeInTheDocument();
+      expect(within(log()).getByRole('link', { name: /999/ })).toHaveAttribute('href', 'tel:999');
+    });
+
+    it('tells a user with no reports yet where to add one', async () => {
+      const u = userEvent.setup();
+      renderApp('/chatbot');
+      await ask(u, 'explain my report');
+      expect(
+        await within(log()).findByText("You don't have any lab reports yet."),
+      ).toBeInTheDocument();
+      expect(within(log()).getByRole('link', { name: /health record/i })).toHaveAttribute(
+        'href',
+        '/health-record',
+      );
+    });
+
+    it('asks an anonymous user to log in first', async () => {
+      window.history.replaceState(null, '', '/?as=guest');
+      const u = userEvent.setup();
+      renderApp('/chatbot');
+      await ask(u, 'explain my report');
+      expect(
+        await within(log()).findByText('Please log in to see your report explanation.'),
+      ).toBeInTheDocument();
+    });
   });
 });

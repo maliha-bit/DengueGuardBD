@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import type { ChatFeedback, ChatMessage, ChatTool, RedFlagId } from '@/api/types';
+import type { ChatFeedback, ChatMessage, ChatTool, RedFlagId, ReportExplanation } from '@/api/types';
 import { useEmergency } from '@/app/emergency';
 import { EmergencyNumbers } from '@/components/EmergencyNumbers';
 import { Badge, Button, buttonClasses, useToast } from '@/components/ui';
@@ -108,6 +108,18 @@ function AssistantBody({
   const { content } = message;
 
   if (content.type === 'redFlag') return <RedFlagCard flags={content.flags} message={message} />;
+
+  if (content.type === 'loginRequired') {
+    return (
+      <div lang={message.lang} className="rounded-3xl rounded-tl-md bg-white p-4 text-sm">
+        <p>{tm('chatbot.explainReport.loginRequired')}</p>
+      </div>
+    );
+  }
+
+  if (content.type === 'reportExplanation') {
+    return <ReportExplanationCard explanation={content.explanation} message={message} />;
+  }
 
   if (content.type === 'error') {
     return (
@@ -221,6 +233,90 @@ function RedFlagCard({ flags, message }: { flags: RedFlagId[]; message: ChatMess
         <NearestHospital position={null} />
       </div>
     </section>
+  );
+}
+
+/** "Explain my latest report" (FR45/FR46): the urgent branch reuses the red-flag card's
+ * emergency-help layout; the normal branch lists one plain-language section per test, the
+ * disease guidance, and always ends with the doctor disclaimer carried on the data itself. */
+function ReportExplanationCard({
+  explanation,
+  message,
+}: {
+  explanation: ReportExplanation | null;
+  message: ChatMessage;
+}) {
+  const tm = useMessageT(message);
+  const { openEmergency } = useEmergency();
+  const lang = message.lang;
+
+  if (!explanation) {
+    return (
+      <div lang={message.lang} className="rounded-3xl rounded-tl-md bg-white p-4 text-sm">
+        <p>{tm('chatbot.explainReport.noReports')}</p>
+        <Link
+          to="/health-record"
+          className="mt-2 inline-block font-medium underline-offset-2 hover:underline"
+        >
+          {tm('chatbot.explainReport.noReportsLink')}
+        </Link>
+      </div>
+    );
+  }
+
+  if (explanation.urgent) {
+    return (
+      <section
+        lang={message.lang}
+        aria-labelledby={`${message.messageId}-explain-title`}
+        className="on-dark rounded-3xl rounded-tl-md bg-[#C9353A] p-4 text-white"
+      >
+        <h2
+          id={`${message.messageId}-explain-title`}
+          className="flex items-center gap-2 text-lg font-semibold"
+        >
+          <Siren aria-hidden="true" className="h-5 w-5" />
+          {tm('chatbot.explainReport.urgentTitle')}
+        </h2>
+        <p className="mt-1 text-sm text-white/90">{explanation.urgentMessage?.[lang]}</p>
+        <div className="mt-3 rounded-2xl bg-white p-3 text-brand-ink">
+          <EmergencyNumbers layout="sheet" />
+          <Button
+            className="mt-2"
+            variant="dark"
+            fullWidth
+            leadingIcon={Siren}
+            aria-haspopup="dialog"
+            onClick={openEmergency}
+          >
+            {tm('chatbot.redFlag.openEmergency')}
+          </Button>
+        </div>
+        <div className="mt-3 text-brand-ink">
+          <p className="mb-1.5 text-sm font-medium text-white">{tm('emergency.nearestTitle')}</p>
+          <NearestHospital position={null} />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <div lang={message.lang} className="rounded-3xl rounded-tl-md bg-white p-4 text-sm">
+      <p className="font-medium">{tm('chatbot.explainReport.title')}</p>
+      <ul className="mt-2 flex flex-col gap-2">
+        {explanation.sections.map((section) => (
+          <li key={section.testType} className="rounded-2xl bg-brand-canvas p-3">
+            <p className="font-medium">{tm(`healthRecord.valueTypes.${section.testType}`)}</p>
+            <p className="mt-1">{section.text[lang]}</p>
+          </li>
+        ))}
+      </ul>
+      {explanation.guidance && <p className="mt-3">{explanation.guidance[lang]}</p>}
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-muted">
+        <Info aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+        {explanation.disclaimer[lang]}
+      </p>
+    </div>
   );
 }
 

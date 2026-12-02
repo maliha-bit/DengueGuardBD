@@ -1038,7 +1038,8 @@
       "water": "How much water should I drink?",
       "ns1": "Where can I get an NS1 test?",
       "risk": "Which division has high risk today?",
-      "beds": "Find a hospital bed near me"
+      "beds": "Find a hospital bed near me",
+      "explainReport": "Explain my latest report"
     },
     "logLabel": "Conversation",
     "typing": "Assistant is typing…",
@@ -1066,6 +1067,13 @@
       "risk": "Here is today's dengue risk:",
       "labs": "Here are labs that do dengue tests:",
       "booking": "Here is the earliest free doctor time I found:"
+    },
+    "explainReport": {
+      "loginRequired": "Please log in to see your report explanation.",
+      "noReports": "You don't have any lab reports yet.",
+      "noReportsLink": "Go to your health record",
+      "title": "Here is an explanation of your latest report:",
+      "urgentTitle": "This needs urgent attention"
     },
     "redFlag": {
       "title": "This may be an emergency",
