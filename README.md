@@ -103,6 +103,36 @@ e2e-preview/      Playwright tests against the production build (PWA)
   empty in either language, or if `{{placeholders}}` differ between languages.
 - Medical screens show "Follows DGHS/WHO guidance. Not a diagnosis."
 
+## Report reading and explanation
+
+- Scanning a report photo or PDF (JPG/PNG via `tesseract.js`, PDF text layer or page-render-then-OCR
+  via `pdf.js`) runs entirely in the browser, in `src/lib/ocr.ts` and
+  `src/features/health-record/reportParsing.ts`. It only ever **prefills** the report values form —
+  the user must review and confirm every field, with a "check these values" message, before anything
+  is saved. Nothing is read directly into a saved value.
+- `GET /reports/{id}/explain` returns a rule-based, bilingual, plain-language explanation of a lab
+  report the caller owns: what each measured test is, whether it's within/above/below the normal
+  range printed on that report, and the change since the previous report that measured the same
+  test. It never names a medicine or a dose and never diagnoses; every normal explanation ends with
+  "This is not a diagnosis. Please show this report to a doctor." The frontend ports the same logic
+  (`src/features/health-record/reportExplanation.ts`) for mock mode on GitHub Pages, which has no
+  backend to call.
+- Danger thresholds (`backend/app/services/danger_thresholds.py`, ported to
+  `src/features/health-record/reportExplanation.ts`) are checked **before** any explanation is built;
+  if any is hit, the urgent "go to a hospital now" message is returned instead of the normal
+  explanation:
+  - platelet count below 20,000/µL
+  - platelet count fallen 50% or more since the previous report that measured it
+  - haematocrit risen 20% or more above the previous report that measured it
+  - ALT or AST at or above 1,000 U/L
+  - creatinine above 2.0 mg/dL
+
+  These five numbers are a first-pass safety net, not clinical guidance, and must be reviewed and
+  confirmed by a licensed doctor before being relied on for real patient-safety decisions.
+- The chatbot's "Explain my latest report" (button and typed intent, English and Bangla) calls the
+  same explanation for the logged-in user's most recent report, in both real and mock mode. A user
+  with no reports yet is pointed to their health record; an anonymous user is asked to log in first.
+
 ## Performance
 
 Every page is lazy-loaded through `src/lib/lazyPage.tsx`, which wraps `React.lazy` and adds
