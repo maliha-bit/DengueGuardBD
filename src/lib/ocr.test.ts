@@ -10,7 +10,7 @@ vi.mock('tesseract.js', () => ({
 const renderPromise = Promise.resolve();
 let textContentItems: Array<{ str: string }> = [{ str: 'ALT 30 U/L' }];
 
-vi.mock('pdfjs-dist', () => ({
+vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
   GlobalWorkerOptions: { workerSrc: '' },
   getDocument: vi.fn(() => ({
     promise: Promise.resolve({

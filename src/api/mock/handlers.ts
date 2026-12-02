@@ -51,6 +51,7 @@ import type {
   Notification,
   PreventionTip,
   ReportDownloadLink,
+  ReportExplanation,
   RiskLevel,
   TrendGroup,
   TrendPeriod,
@@ -81,6 +82,7 @@ import { answerQuestion } from './chatService';
 import { createCommunityStore, seedInbox } from './communityStore';
 import { createHealthStore } from './healthStore';
 import { createStaffStore, DEMO_ACCOUNTS, type DemoAccountId } from './staffStore';
+import { buildReportExplanation } from '@/features/health-record/reportExplanation';
 import { buildTrends } from '@/features/health-record/reportTrends';
 import { isStaffRole } from '@/lib/access';
 import { readAsArrayBuffer, readAsDataUrl, sniffContentType } from '@/lib/file';
@@ -642,6 +644,15 @@ export const mockApi = {
 
   getReportTrends: () =>
     respond<TrendGroup[]>(() => buildTrends(health.listLabReports(currentUser.userId)), []),
+
+  getReportExplanation: (reportId: string) =>
+    mutate<ReportExplanation>(() =>
+      buildReportExplanation(
+        health.listLabReports(currentUser.userId),
+        reportId,
+        health.getHealthProfile(currentUser.userId).diseaseBeingTreated,
+      ),
+    ),
 
   getLabs: () => respond<Lab[]>(activeLabs, []),
 

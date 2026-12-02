@@ -73,6 +73,22 @@ export interface TrendGroup {
   series: TrendSeries[];
 }
 
+export interface ReportExplanationSection {
+  testType: ReportValueType;
+  category: ReportValueCategory;
+  status: RangeStatus;
+  changeFromPrevious: number | null;
+  text: LocalizedText;
+}
+export interface ReportExplanation {
+  reportId: string;
+  urgent: boolean;
+  urgentMessage: LocalizedText | null;
+  sections: ReportExplanationSection[];
+  guidance: LocalizedText | null;
+  disclaimer: LocalizedText;
+}
+
 export type DivisionId =
   'dhaka' | 'chattogram' | 'khulna' | 'rajshahi' | 'barishal' | 'sylhet' | 'rangpur' | 'mymensingh';
 

@@ -50,6 +50,7 @@ import type {
   ProfileInput,
   RegisterInput,
   ReportDownloadLink,
+  ReportExplanation,
   TriageAnswers,
   TriageOutcome,
   TriageResult,
@@ -457,6 +458,9 @@ export const api = {
 
   getReportTrends: (): Promise<TrendGroup[]> =>
     USE_MOCK ? mockApi.getReportTrends() : http('/reports/trends'),
+
+  getReportExplanation: (reportId: string): Promise<ReportExplanation> =>
+    USE_MOCK ? mockApi.getReportExplanation(reportId) : http(`/reports/${reportId}/explain`),
 
   // No /labs router on the backend yet.
   getLabs: (): Promise<Lab[]> => mockApi.getLabs(),

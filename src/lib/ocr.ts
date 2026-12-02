@@ -3,8 +3,10 @@
  * (a scanned PDF). Everything here only ever produces text for `reportParsing.ts` to parse
  * into form fields the user must still review before saving — nothing is read directly into
  * a saved value. */
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+// The legacy build (not the default browser-only entry) also runs cleanly under Node-based
+// test runners (Vitest), avoiding a console warning with no production behaviour difference.
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { readAsArrayBuffer, sniffContentType } from './file';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
