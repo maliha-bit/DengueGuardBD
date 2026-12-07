@@ -152,6 +152,7 @@
   "dashboard": {
     "title": "Dengue Risk Overview",
     "subtitle": "7-day forecast for your division",
+    "forecastStale": "Showing the last available forecast",
     "riskToday": {
       "title": "Division risk today",
       "open": "Open risk map",

@@ -1,12 +1,13 @@
 import { AlertTriangle, Gauge, ShieldAlert, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useLatestForecast } from '@/api/queries';
 import type { RiskLevel } from '@/api/types';
+import { Freshness } from '@/components/Freshness';
 import { QueryState } from '@/components/QueryState';
 import { Card, EmptyState, Skeleton, SkeletonGroup, StatValue } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useLocale } from '@/lib/useLocale';
 import { CardLink } from './CardLink';
-import { summarizeToday, type TodaySummary } from './forecastSummary';
+import { isForecastStale, summarizeToday, type TodaySummary } from './forecastSummary';
 
 const LEVELS: Array<{ level: RiskLevel; icon: LucideIcon; bg: string }> = [
   { level: 'high', icon: ShieldAlert, bg: 'bg-brand-risk-high' },
@@ -147,6 +148,14 @@ export function RiskTodayCard({ className }: { className?: string }) {
           const summary = summarizeToday(run);
           return (
             <div className="flex flex-1 flex-col">
+              {isForecastStale(run) && (
+                <Freshness
+                  updatedAt={run.generatedAt}
+                  stale
+                  staleText={t('dashboard.forecastStale')}
+                  className="mb-2"
+                />
+              )}
               <StatValue
                 value={summary.counts.high}
                 unit={t('dashboard.riskToday.highUnit', { total: n(summary.total) })}

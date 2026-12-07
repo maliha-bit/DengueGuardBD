@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ForecastRun, RiskLevel } from '@/api/types';
-import { outlookMatrix, summarizeToday } from './forecastSummary';
+import { isForecastStale, outlookMatrix, summarizeToday } from './forecastSummary';
 
 const days = ['2026-11-16', '2026-11-22'];
 
@@ -62,5 +62,16 @@ describe('outlookMatrix', () => {
     ]);
     expect(rows[0]?.cells.map((c) => c?.riskLevel)).toEqual(['medium', 'low']);
     expect(rows[1]?.cells).toEqual([undefined, undefined]);
+  });
+});
+
+describe('isForecastStale', () => {
+  it('is true when no day in the run equals today', () => {
+    expect(isForecastStale(run, new Date('2026-12-07'))).toBe(true);
+  });
+
+  it('is false when today is among the run days', () => {
+    const todayRun: ForecastRun = { ...run, days: ['2026-12-07', '2026-12-08'] };
+    expect(isForecastStale(todayRun, new Date('2026-12-07'))).toBe(false);
   });
 });

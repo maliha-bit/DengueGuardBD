@@ -1,8 +1,9 @@
 from datetime import UTC, date, datetime
 
 import pytest
-from dengueguard_ml.predict import DivisionForecast
+from dengueguard_ml.predict import DivisionForecast, ForecastPredictor
 
+from app.ml import forecast_adapter
 from app.ml.forecast_adapter import (
     ForecastAdapterError,
     build_forecast_run,
@@ -39,6 +40,16 @@ def test_map_trend_enum_mapping(ml_trend, expected):
 def test_map_trend_rejects_unknown_value():
     with pytest.raises(ForecastAdapterError):
         map_trend("sideways")
+
+
+def test_get_predictor_is_not_cached_across_calls(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        ForecastPredictor, "load", classmethod(lambda cls: calls.append(1) or object())
+    )
+    forecast_adapter.get_predictor()
+    forecast_adapter.get_predictor()
+    assert len(calls) == 2
 
 
 def test_map_drivers_keeps_only_our_vocabulary():

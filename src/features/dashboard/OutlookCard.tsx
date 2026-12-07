@@ -1,13 +1,14 @@
 import { CalendarRange } from 'lucide-react';
 import { useDivisions, useLatestForecast } from '@/api/queries';
 import type { RiskLevel } from '@/api/types';
+import { Freshness } from '@/components/Freshness';
 import { QueryState } from '@/components/QueryState';
 import { Card, EmptyState, Skeleton, SkeletonGroup } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatWeekday } from '@/lib/format';
 import { useLocale } from '@/lib/useLocale';
 import { CardLink } from './CardLink';
-import { outlookMatrix } from './forecastSummary';
+import { isForecastStale, outlookMatrix } from './forecastSummary';
 
 /* Lavender shades by risk; size also grows with risk so colour is never the only cue. */
 const dotClass: Record<RiskLevel, string> = {
@@ -50,8 +51,17 @@ export function OutlookCard({ className }: { className?: string }) {
       >
         {(run) => {
           const rows = outlookMatrix(run, divisions.data ?? []);
+          const stale = isForecastStale(run);
           return (
             <div className="flex flex-1 flex-col">
+              {stale && (
+                <Freshness
+                  updatedAt={run.generatedAt}
+                  stale
+                  staleText={t('dashboard.forecastStale')}
+                  className="mb-2"
+                />
+              )}
               <div className="overflow-x-auto">
                 <table className="w-full table-fixed border-separate border-spacing-y-1.5">
                   <caption className="sr-only">{t('dashboard.outlook.caption')}</caption>
@@ -60,18 +70,21 @@ export function OutlookCard({ className }: { className?: string }) {
                       <th scope="col" className="w-[30%] text-left">
                         <span className="sr-only">{t('dashboard.outlook.division')}</span>
                       </th>
-                      {run.days.map((day, i) => (
-                        <th
-                          key={day}
-                          scope="col"
-                          className={cn(
-                            'pb-1 text-center text-[11px] font-medium',
-                            i === 0 ? 'text-brand-ink' : 'text-brand-muted',
-                          )}
-                        >
-                          {i === 0 ? t('dashboard.outlook.today') : formatWeekday(day, lang)}
-                        </th>
-                      ))}
+                      {run.days.map((day, i) => {
+                        const isToday = !stale && i === 0;
+                        return (
+                          <th
+                            key={day}
+                            scope="col"
+                            className={cn(
+                              'pb-1 text-center text-[11px] font-medium',
+                              isToday ? 'text-brand-ink' : 'text-brand-muted',
+                            )}
+                          >
+                            {isToday ? t('dashboard.outlook.today') : formatWeekday(day, lang)}
+                          </th>
+                        );
+                      })}
                     </tr>
                   </thead>
                   <tbody>

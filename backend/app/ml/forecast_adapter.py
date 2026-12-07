@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from functools import lru_cache
 
 from dengueguard_ml.config import ML_ROOT
 from dengueguard_ml.loading import load_monthly_dataset
@@ -44,7 +43,6 @@ def load_history():
         raise ForecastAdapterError(f"could not load forecast history: {e}") from e
 
 
-@lru_cache(maxsize=1)
 def get_predictor() -> ForecastPredictor:
     try:
         return ForecastPredictor.load()
@@ -144,6 +142,10 @@ async def run_forecast(db: AsyncSession, triggered_by: User) -> ForecastRunOutco
         history = load_history()
         predictor = get_predictor()
         results = predictor.predict(history)
+        # Release the model and its history as soon as inference is done -- on the 512 MB
+        # Render free tier, nothing past this point needs either in memory.
+        del predictor
+        del history
         generated_at = datetime.now(UTC)
         forecasts, ok_divisions, unavailable = build_forecast_run(
             results, run.id, generated_at.date(), generated_at

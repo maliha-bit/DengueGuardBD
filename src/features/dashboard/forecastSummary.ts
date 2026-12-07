@@ -36,6 +36,12 @@ export function summarizeToday(run: ForecastRun): TodaySummary {
   return { total: byDivision.size, counts, rising, falling };
 }
 
+/** True when no day in the run equals today -- the run is stale, not a live "today" forecast. */
+export function isForecastStale(run: ForecastRun, today: Date = new Date()): boolean {
+  const todayIso = today.toISOString().slice(0, 10);
+  return !run.days.includes(todayIso);
+}
+
 export interface OutlookRow {
   division: Division;
   cells: Array<Forecast | undefined>;

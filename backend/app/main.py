@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -21,8 +23,19 @@ from app.routers import (
     triage,
     users,
 )
+from app.services import forecast_scheduler
 
-app = FastAPI(title="MosquitoCare BD API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    forecast_scheduler.start(app)
+    try:
+        yield
+    finally:
+        await forecast_scheduler.stop()
+
+
+app = FastAPI(title="MosquitoCare BD API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
