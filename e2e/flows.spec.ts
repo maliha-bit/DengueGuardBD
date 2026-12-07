@@ -112,8 +112,8 @@ test('chatbot: "my gums are bleeding" shows the emergency card', async ({ page }
 
 test('language: switching to Bangla changes the dashboard title', async ({ page }) => {
   await openApp(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dengue Risk Overview');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mosquito Disease Risk Overview');
   await page.getByRole('button', { name: 'বাংলা' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ডেঙ্গু ঝুঁকির সারসংক্ষেপ');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('মশাবাহিত রোগের ঝুঁকির সারসংক্ষেপ');
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 });

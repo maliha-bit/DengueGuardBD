@@ -7,7 +7,7 @@ describe('Dashboard (/)', () => {
   it('opens directly on the dashboard inside the app shell', async () => {
     renderApp('/');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Dengue Risk Overview' }),
+      screen.getByRole('heading', { level: 1, name: 'Mosquito Disease Risk Overview' }),
     ).toBeInTheDocument();
     expect(screen.getByText('7-day forecast for your division')).toBeInTheDocument();
 
@@ -56,7 +56,7 @@ describe('Dashboard (/)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'ডেঙ্গু ঝুঁকির সারসংক্ষেপ' }),
+      await screen.findByRole('heading', { level: 1, name: 'মশাবাহিত রোগের ঝুঁকির সারসংক্ষেপ' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'কাছের শয্যা' })).toBeInTheDocument();
     expect(screen.getByText('ডা. ফারহানা আক্তার')).toBeInTheDocument();

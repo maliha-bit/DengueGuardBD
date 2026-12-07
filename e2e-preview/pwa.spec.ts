@@ -8,7 +8,7 @@ test('production build: base path, manifest, service worker and offline reload',
   request,
 }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1, name: 'Dengue Risk Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mosquito Disease Risk Overview' })).toBeVisible();
 
   // Manifest under the base path.
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
@@ -47,7 +47,7 @@ test('production build: base path, manifest, service worker and offline reload',
   // Offline: the app shell, pages and both languages come from the cache.
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dengue Risk Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mosquito Disease Risk Overview' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'You are offline' })).toBeVisible();
   await page.getByRole('link', { name: 'Offline help' }).first().click();
   await expect(page).toHaveURL(new RegExp(`${BASE}offline$`));

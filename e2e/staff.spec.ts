@@ -23,7 +23,7 @@ test('hospital staff updates beds and the citizen hospital page shows the new nu
   await expect(page.getByText(/^Last updated .*(now|second)/)).toBeVisible();
 
   await switchRole(page, 'Citizen');
-  await expect(page.getByRole('heading', { level: 1, name: 'Dengue Risk Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mosquito Disease Risk Overview' })).toBeVisible();
   await navigate(page, 'Hospitals');
   const card = page.getByRole('article').filter({ hasText: HOSPITAL });
   await expect(card.getByRole('progressbar', { name: 'General beds' })).toHaveAttribute(

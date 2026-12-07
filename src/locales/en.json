@@ -150,7 +150,7 @@
     "emptyMessage": "Risk alerts and appointment updates will appear here."
   },
   "dashboard": {
-    "title": "Dengue Risk Overview",
+    "title": "Mosquito Disease Risk Overview",
     "subtitle": "7-day forecast for your division",
     "forecastStale": "Showing the last available forecast",
     "riskToday": {

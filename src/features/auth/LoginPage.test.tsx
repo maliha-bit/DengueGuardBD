@@ -43,7 +43,7 @@ describe('Login (/login)', () => {
     await u.type(screen.getByLabelText('Password'), 'rightpass');
     await u.click(screen.getByRole('button', { name: 'Log in' }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Dengue Risk Overview' }),
+      await screen.findByRole('heading', { level: 1, name: 'Mosquito Disease Risk Overview' }),
     ).toBeInTheDocument();
   });
 
@@ -56,7 +56,7 @@ describe('Login (/login)', () => {
     await u.click(screen.getByRole('button', { name: 'Log in' }));
     expect((await screen.findAllByRole('link', { name: 'Approvals' })).length).toBeGreaterThan(0);
     expect(
-      screen.queryByRole('heading', { level: 1, name: 'Dengue Risk Overview' }),
+      screen.queryByRole('heading', { level: 1, name: 'Mosquito Disease Risk Overview' }),
     ).toBeNull();
   });
 });
