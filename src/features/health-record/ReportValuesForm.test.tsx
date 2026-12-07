@@ -85,7 +85,7 @@ describe('ReportValuesForm prefill', () => {
     await u.click(screen.getByRole('button', { name: 'Save values' }));
 
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
-    const [, values] = spy.mock.calls[0];
+    const [, values] = spy.mock.calls[0]!;
     expect(values).toEqual([
       expect.objectContaining({ testType: 'platelet_count', value: 95000 }),
     ]);
