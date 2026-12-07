@@ -57,6 +57,22 @@ def test_cors_origins_list_required_origins_present_even_when_unset():
     assert set(s.cors_origins_list) == set(REQUIRED_CORS_ORIGINS)
 
 
+def test_effective_test_database_url_refuses_to_fall_back_when_unset():
+    s = Settings(_env_file=None, database_url="postgresql+asyncpg://u:p@h/db", jwt_secret="y")
+    with pytest.raises(RuntimeError, match="TEST_DATABASE_URL"):
+        _ = s.effective_test_database_url
+
+
+def test_effective_test_database_url_uses_it_when_set():
+    s = Settings(
+        _env_file=None,
+        database_url="postgresql+asyncpg://u:p@h/db",
+        jwt_secret="y",
+        test_database_url="postgresql+asyncpg://u:p@h/testdb",
+    )
+    assert s.effective_test_database_url == "postgresql+asyncpg://u:p@h/testdb"
+
+
 def test_upload_folder_defaults_to_uploads():
     s = Settings(_env_file=None, database_url="x", jwt_secret="y")
     assert s.upload_folder == "uploads"

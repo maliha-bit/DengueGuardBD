@@ -12,10 +12,9 @@ class Settings(BaseSettings):
     cors_origins: str = ""
     upload_folder: str = "uploads"
     env: str = "development"
-    # Optional: point tests at a separate Neon branch/database so a test run
-    # can never compete with the app for connections. Falls back to
-    # database_url when unset (tests still isolate via a rolled-back
-    # transaction, just not at the database/schema level).
+    # Required for the test suite: a separate Neon branch/database so a test
+    # run can never compete with, or write against, the real database. Unset
+    # in production, where nothing reads this. See effective_test_database_url.
     test_database_url: str | None = None
     # Local disk path for uploaded lab report files (dev only — see Storage in
     # app/services/storage.py for the interface that lets this move to cloud storage).
@@ -30,7 +29,15 @@ class Settings(BaseSettings):
 
     @property
     def effective_test_database_url(self) -> str:
-        return self.test_database_url or self.database_url
+        # The test suite must never silently fall back to DATABASE_URL -- that would
+        # let a test run contend with, or even mutate, the real/production database.
+        if self.test_database_url is None:
+            raise RuntimeError(
+                "TEST_DATABASE_URL is not set. The test suite refuses to run against "
+                "DATABASE_URL. Set TEST_DATABASE_URL in backend/.env to a separate "
+                "Neon branch (see backend/.env.example)."
+            )
+        return self.test_database_url
 
 
 def _load_settings(**overrides) -> Settings:
