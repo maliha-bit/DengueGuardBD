@@ -48,11 +48,13 @@ Even with `VITE_USE_MOCK=false`, several features have no backend route yet and 
 data regardless of the flag: donors, labs, the chatbot, notifications, breeding-site reports,
 citizen appointment booking, the bed/case-trend/weather-driver/prevention-tip widgets, password
 change, notification preferences, alert subscriptions, division districts, a hospital's doctor
-listing, and triage history. The entire staff side is in the same state: there is no real staff
-login path through this phase's auth (registering only creates citizen accounts), and the
-hospital-staff beds/doctors/schedule screens also send a different shape or HTTP method than the
-backend expects. Only the hospital-staff doctor list (read-only) and admin's forecast-run screen
-talk to the real backend. See
+listing, and triage history. Most of the staff side is in the same state: registering only creates
+citizen accounts, so an *approved* staff/admin account (e.g. a demo one) is the only way in, and
+the hospital-staff beds/doctors/schedule screens still send a different shape or HTTP method than
+the backend expects. Logging in as an already-approved staff or admin account now lands on that
+role's portal (the user menu's **Open staff portal** link also reaches it from the citizen side),
+but only the hospital-staff doctor list (read-only) and admin's forecast-run screen inside it talk
+to the real backend. See
 `docs/superpowers/plans/2026-11-30-b10-frontend-integration.md` for the endpoint-by-endpoint
 breakdown and which backend phase each one is waiting on.
 
@@ -173,8 +175,11 @@ uvicorn app.main:app --reload --port 8000
 
 `GET http://localhost:8000/api/v1/health` returns `{"status", "version", "database"}`. `database`
 is `"disconnected"` until `.env` has a real, reachable `DATABASE_URL`. Seeding does not create a
-forecast; trigger one as an admin (`POST /api/v1/admin/forecasts/run`) or run the ML module's own
-`forecast` command below, then `GET /api/v1/forecasts/latest` returns 7 days for all 8 divisions.
+forecast, but the backend runs one itself at startup if the latest stored run
+doesn't already cover today, and again every 24h after that (see **Running/refreshing the
+forecast** under Deployment) — or trigger one immediately as an admin
+(`POST /api/v1/admin/forecasts/run`), or run the ML module's own `forecast` command below. Either
+way, `GET /api/v1/forecasts/latest` then returns 7 days for all 8 divisions.
 
 Run tests with `pytest` (per-file timeout already set to 60s in `pyproject.toml`), lint with
 `ruff check .`.
@@ -286,6 +291,18 @@ is created (names only — never paste real values anywhere they'd get committed
 `CORS_ORIGINS`, `UPLOAD_FOLDER`, `ENV` and `PYTHON_VERSION` already ship with safe defaults from
 `render.yaml` and don't need to be set manually.
 
+Two more are optional, with safe defaults, but worth setting explicitly before seeding a real
+production deployment:
+
+- `DEMO_PASSWORD` — the password the seed script hashes for every demo account. Defaults to the
+  public `Demo@1234` used in this repo; set it to something else before seeding a deployment
+  whose demo accounts shouldn't be guessable.
+- `DEMO_ACCOUNTS_ENABLED` — set to `false` before seeding a deployment that must not ship demo
+  logins at all (a seed run then creates no demo accounts, and skips the demo-account-attributed
+  rows that depend on them). Only affects *future* seed runs — it does not retroactively remove
+  demo accounts an earlier seed run already created on that database; re-seed with `--reset`, or
+  delete those rows by hand, for that.
+
 ### 3. Generating a strong `JWT_SECRET`
 
 ```bash
@@ -303,7 +320,22 @@ Open a Shell on the Render service (Render dashboard → the service → **Shell
 python -m app.seed
 ```
 
-### 5. Switching GitHub Pages to the real backend
+### 5. Running/refreshing the forecast
+
+Seeding does not create a forecast run on its own. The backend handles this itself once deployed:
+at startup, and again every 24h, it checks whether the latest stored forecast run
+already covers today and starts a new one if not — so a freshly deployed or long-idle instance
+catches up without anyone triggering it by hand. Each run loads the model, predicts, then releases
+both from memory immediately afterward, so only one run's worth of memory is ever held at a time on
+Render's 512 MB free tier.
+
+To trigger a run immediately instead of waiting for the automatic check — right after the first
+deploy, for example — sign in as the admin demo account and use the admin portal's **Run forecast**
+screen, or call `POST /api/v1/admin/forecasts/run` directly as an authenticated admin. If a stored
+forecast doesn't cover today by the time someone loads the dashboard, it still renders with a
+"Showing the last available forecast" label rather than an empty state.
+
+### 6. Switching GitHub Pages to the real backend
 
 In this repo's **Settings → Secrets and variables → Actions → Variables** tab, add:
 
