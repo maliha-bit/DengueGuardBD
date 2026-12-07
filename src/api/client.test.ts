@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TriageAnswers } from './types';
-import { ApiError, http } from './client';
+import { ApiError, http, REQUEST_TIMEOUT_MS } from './client';
 import { getAccessToken, onUnauthorized, setTokens } from './tokenStore';
 
 function okJsonResponse(body: unknown): Response {
@@ -18,6 +18,9 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
+  // Defense in depth: a test whose assertions fail before reaching its own `useRealTimers()`
+  // call must not leave fake timers active for every later test in this file.
+  vi.useRealTimers();
 });
 
 describe('client.ts real-mode fetch behavior', () => {
@@ -50,6 +53,25 @@ describe('client.ts real-mode fetch behavior', () => {
     await expect(http('/whatever')).rejects.toBeInstanceOf(ApiError);
     expect(getAccessToken()).toBeNull();
     expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects instead of hanging forever when fetch never settles', async () => {
+    vi.useFakeTimers();
+    // A real fetch rejects when its AbortSignal fires; a bare never-resolving Promise would not,
+    // so this mock honors the signal the way the real implementation does.
+    vi.spyOn(global, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          (init as RequestInit)?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        }),
+    );
+    const promise = http('/whatever');
+    const assertion = expect(promise).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 1000);
+    await assertion;
+    vi.useRealTimers();
   });
 });
 

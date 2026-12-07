@@ -66,6 +66,14 @@ import type {
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1';
 
+/**
+ * Render's free tier can take tens of seconds to wake from an idle sleep, with the connection
+ * genuinely open (not erroring) the whole time. Without a bound, a query just sits in `isPending`
+ * (skeleton) for however long that takes -- indistinguishable from "stuck forever". This caps a
+ * single request so QueryState's error+Retry UI shows up within a bounded wait instead.
+ */
+export const REQUEST_TIMEOUT_MS = 20_000;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -95,8 +103,24 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
+/**
+ * A bare `AbortSignal.timeout(ms)` schedules a real timer that keeps running even after the
+ * request settles on its own, and isn't guaranteed to be unref'd in every runtime -- under a test
+ * suite making many calls, the leftover timers pile up and starve unrelated later tests. An
+ * AbortController cleared in `finally` as soon as the request settles has no such leak.
+ */
+async function fetchWithTimeout(input: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function http<T>(path: string): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, { headers: authHeaders() });
+  const response = await fetchWithTimeout(`${BASE_URL}${path}`, { headers: authHeaders() });
   return handleResponse<T>(response);
 }
 
@@ -105,7 +129,7 @@ export async function send<T>(
   method: 'PUT' | 'PATCH' | 'POST' | 'DELETE',
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, {
+  const response = await fetchWithTimeout(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(body ? { 'Content-Type': 'application/json' } : undefined),
     body: body ? JSON.stringify(body) : undefined,
@@ -114,7 +138,7 @@ export async function send<T>(
 }
 
 export async function sendForm<T>(path: string, method: 'POST', form: FormData): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, {
+  const response = await fetchWithTimeout(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(),
     body: form,
