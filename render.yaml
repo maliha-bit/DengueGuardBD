@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dengueguard-bd-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt && pip install -e ../ml
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://maliha-bit.github.io,http://localhost:5173
+      - key: UPLOAD_FOLDER
+        value: uploads
+      - key: ENV
+        value: production

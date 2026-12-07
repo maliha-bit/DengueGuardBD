@@ -31,8 +31,11 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # No backend yet: the demo runs on simulated mock data.
-          VITE_USE_MOCK: 'true'
+          # Reads repo variables (Settings -> Secrets and variables -> Actions -> Variables)
+          # so the live site can switch from mock data to the real backend without a code
+          # change. Defaults to mock-only when the repo variables are unset.
+          VITE_USE_MOCK: ${{ vars.VITE_USE_MOCK || 'true' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
