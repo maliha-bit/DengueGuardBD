@@ -13,7 +13,7 @@ export interface SessionValue {
   user: User | null;
   signIn: () => void;
   signOut: () => void;
-  loginWithCredentials: (input: LoginInput) => Promise<void>;
+  loginWithCredentials: (input: LoginInput) => Promise<User>;
   registerAccount: (input: RegisterInput) => Promise<void>;
 }
 

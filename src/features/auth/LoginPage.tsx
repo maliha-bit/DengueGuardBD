@@ -8,6 +8,7 @@ import { ApiError } from '@/api/client';
 import { useSession } from '@/app/session';
 import { PageHeader } from '@/components/PageHeader';
 import { Button, Card, Input } from '@/components/ui';
+import { isStaffRole, PORTAL_PATH } from '@/lib/access';
 import { useLocale } from '@/lib/useLocale';
 
 function loginSchema() {
@@ -37,8 +38,8 @@ export default function LoginPage() {
   const submit = handleSubmit(async (values) => {
     setServerError(null);
     try {
-      await loginWithCredentials(values);
-      navigate('/');
+      const user = await loginWithCredentials(values);
+      navigate(isStaffRole(user.role) ? PORTAL_PATH[user.role] : '/');
     } catch (error) {
       setServerError(
         error instanceof ApiError && error.status === 401

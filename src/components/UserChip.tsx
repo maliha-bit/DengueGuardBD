@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, FlaskConical, LogIn, LogOut, UserRound } from 'lucide-react';
+import { ChevronDown, FlaskConical, LayoutDashboard, LogIn, LogOut, UserRound } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { USE_MOCK } from '@/api/client';
 import { DEMO_ACCOUNT_IDS, DEMO_ACCOUNTS, type DemoAccountId } from '@/api/mock/staffStore';
@@ -160,6 +160,20 @@ function UserMenu({
         <UserRound aria-hidden="true" className="h-4 w-4" />
         {t('userMenu.profile')}
       </Link>
+
+      {isStaffRole(role) && (
+        <Link
+          to={PORTAL_PATH[role]}
+          onClick={onClose}
+          className={cn(
+            buttonClasses({ variant: 'secondary', fullWidth: true }),
+            'mt-2 justify-start',
+          )}
+        >
+          <LayoutDashboard aria-hidden="true" className="h-4 w-4" />
+          {t('userMenu.openPortal')}
+        </Link>
+      )}
 
       {USE_MOCK && (
         <fieldset className="mt-5 rounded-2xl bg-brand-canvas p-4">

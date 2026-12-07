@@ -1496,6 +1496,7 @@
   "userMenu": {
     "title": "Account",
     "profile": "Open profile",
+    "openPortal": "Open staff portal",
     "demoRole": "Demo role",
     "demoHint": "Development only. Each role is a separate test account, so you can try both sides of a flow (citizen and donor, staff and admin).",
     "later": "Later phase",

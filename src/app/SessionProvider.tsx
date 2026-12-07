@@ -74,6 +74,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // Seed immediately so the topbar shows the real user without a stale cached 401 error
       // from the guest-mode useCurrentUser() call lingering until something else refetches it.
       queryClient.setQueryData(queryKeys.me, signedInUser);
+      return signedInUser;
     },
     [queryClient],
   );

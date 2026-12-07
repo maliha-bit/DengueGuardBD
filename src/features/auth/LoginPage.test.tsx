@@ -18,6 +18,8 @@ const demoUser: User = {
   notificationPrefs: { appointmentReminders: true, donorRequests: true, reportUpdates: true },
 };
 
+const demoAdmin: User = { ...demoUser, userId: 'u-admin', role: 'admin', email: 'admin@b.com' };
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -43,5 +45,18 @@ describe('Login (/login)', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Dengue Risk Overview' }),
     ).toBeInTheDocument();
+  });
+
+  it('sends an admin to their staff portal on login, not the citizen dashboard', async () => {
+    vi.spyOn(api, 'login').mockResolvedValue(demoAdmin);
+    const u = userEvent.setup();
+    renderApp('/login');
+    await u.type(await screen.findByLabelText('Email'), 'admin@b.com');
+    await u.type(screen.getByLabelText('Password'), 'rightpass');
+    await u.click(screen.getByRole('button', { name: 'Log in' }));
+    expect((await screen.findAllByRole('link', { name: 'Approvals' })).length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole('heading', { level: 1, name: 'Dengue Risk Overview' }),
+    ).toBeNull();
   });
 });
