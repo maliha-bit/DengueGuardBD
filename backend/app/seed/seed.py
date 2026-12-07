@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.db import async_session_maker, engine
 from app.models import (
     BedAvailability,
@@ -60,8 +61,6 @@ from app.seed.data import (
 )
 from app.services.security import hash_password
 from app.services.storage import get_storage
-
-DEMO_PASSWORD = "Demo@1234"
 
 DEMO_USERS = [
     {
@@ -195,7 +194,9 @@ async def build_geo(
 
 
 async def build_demo_users(session: AsyncSession, new_objects: list) -> dict[Role, User]:
-    password_hash = hash_password(DEMO_PASSWORD)
+    if not settings.demo_accounts_enabled:
+        return {}
+    password_hash = hash_password(settings.demo_password)
     existing = {u.email: u for u in await fetch_all(session, User)}
     users: dict[Role, User] = {}
     for u in DEMO_USERS:
@@ -558,7 +559,7 @@ async def build_donor_users(
                 name_bn=f"{first} ডোনার {i}",
                 email=email,
                 phone=f"+8801{rng.randint(100000000, 999999999)}",
-                password_hash=hash_password(DEMO_PASSWORD),
+                password_hash=hash_password(settings.demo_password),
                 role=Role.donor,
                 approval_status=ApprovalStatus.approved,
                 division_id=district.division_id,
@@ -752,24 +753,32 @@ async def run(reset_first: bool) -> None:
         session.add_all(phase_a)
         await session.flush()
 
-        # Phase B: rows that reference phase A rows.
+        # Phase B: rows that reference phase A rows. The demo-account-attributed rows
+        # (donor profile, breeding reports, health profile, lab reports) only make sense
+        # when demo accounts exist, so they're skipped along with build_demo_users when
+        # settings.demo_accounts_enabled is False.
         phase_b: list = []
         await build_bed_availability(session, hospitals, rng, phase_b)
         doctors = await build_doctor_rows(session, hospitals, rng, phase_b)
         await build_lab_tests(session, labs, phase_b)
-        await build_donor_profiles(session, users[Role.donor], donor_users, districts, rng, phase_b)
-        reports = await build_breeding_reports(
-            session, users[Role.citizen], districts, rng, phase_b
-        )
-        await build_health_profiles(session, users, phase_b)
-        await build_lab_reports(session, users, phase_b)
+        reports: list[BreedingReport] = []
+        if users:
+            await build_donor_profiles(
+                session, users[Role.donor], donor_users, districts, rng, phase_b
+            )
+            reports = await build_breeding_reports(
+                session, users[Role.citizen], districts, rng, phase_b
+            )
+            await build_health_profiles(session, users, phase_b)
+            await build_lab_reports(session, users, phase_b)
         session.add_all(phase_b)
         await session.flush()
 
         # Phase C: rows that reference phase B rows.
         phase_c: list = []
         await build_doctor_schedules_and_slots(session, doctors, rng, phase_c)
-        await build_report_status_history(session, reports, users[Role.citizen], phase_c)
+        if users:
+            await build_report_status_history(session, reports, users[Role.citizen], phase_c)
         await build_prevention_tasks(session, divisions, reports, phase_c)
         session.add_all(phase_c)
 
@@ -777,9 +786,12 @@ async def run(reset_first: bool) -> None:
 
     await engine.dispose()
 
-    print(f"\nSeed complete. Demo accounts (password: {DEMO_PASSWORD}):")
-    for u in DEMO_USERS:
-        print(f"  {u['role'].value:16s} {u['email']}")
+    if settings.demo_accounts_enabled:
+        print(f"\nSeed complete. Demo accounts (password: {settings.demo_password}):")
+        for u in DEMO_USERS:
+            print(f"  {u['role'].value:16s} {u['email']}")
+    else:
+        print("\nSeed complete. Demo accounts are disabled (DEMO_ACCOUNTS_ENABLED=false).")
 
 
 def parse_args() -> argparse.Namespace:

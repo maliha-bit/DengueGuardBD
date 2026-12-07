@@ -19,6 +19,13 @@ class Settings(BaseSettings):
     # Local disk path for uploaded lab report files (dev only — see Storage in
     # app/services/storage.py for the interface that lets this move to cloud storage).
     upload_dir: str = "var/uploads"
+    # Password the seed script hashes for every demo account (see app/seed/seed.py).
+    # Override on a real deployment so the public demo password isn't reused there.
+    demo_password: str = "Demo@1234"
+    # When False, a seed run creates no demo accounts at all. Only affects *future*
+    # seed runs -- it does not retroactively remove or lock out demo rows an earlier
+    # seed already created; re-seed with --reset (or delete those rows) for that.
+    demo_accounts_enabled: bool = True
 
     @property
     def cors_origins_list(self) -> list[str]:
