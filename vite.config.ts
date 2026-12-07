@@ -17,6 +17,7 @@ function vendorChunk(id: string): string | undefined {
   if (id.includes('/src/api/mock/')) return 'mock-data';
   if (!id.includes('node_modules')) return undefined;
   if (/node_modules\/(leaflet|react-leaflet|@react-leaflet)\//.test(id)) return 'vendor-leaflet';
+  if (/node_modules\/(three|@react-three)\//.test(id)) return 'vendor-three';
   if (
     /node_modules\/(recharts|d3-[^/]+|victory-vendor|internmap|decimal\.js-light|es-toolkit|immer|reselect|@reduxjs|redux|react-redux|use-sync-external-store|eventemitter3|tiny-invariant)\//.test(
       id,

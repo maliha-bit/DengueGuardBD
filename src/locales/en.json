@@ -223,6 +223,12 @@
       "chatbot": "Ask chatbot"
     }
   },
+  "intro": {
+    "tagline": "Dengue risk forecasts and care access for every division.",
+    "enter": "Enter",
+    "skip": "Skip intro",
+    "mosquitoLabel": "Rotating 3D mosquito illustration. Drag to rotate it, or press Enter to continue."
+  },
   "pages": {
     "comingSoonTitle": "Coming in a later phase",
     "comingSoonMessage": "This section is planned and will be built next.",
@@ -1458,6 +1464,12 @@
       "reportUpdates": "Breeding-site report updates",
       "reportUpdatesHint": "Get notified when a report you filed changes status.",
       "saveError": "Couldn't save your preferences. Try again."
+    },
+    "replayIntro": {
+      "title": "Intro animation",
+      "description": "Watch the animated mosquito intro again.",
+      "button": "Replay intro",
+      "unavailable": "Your device's settings skip the animated intro."
     },
     "healthRecord": {
       "title": "Health record",

@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Bell, KeyRound, Save, UserCog } from 'lucide-react';
+import { Bell, KeyRound, RotateCw, Save, UserCog } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import {
   useChangePassword,
@@ -19,6 +20,8 @@ import { PageHeader } from '@/components/PageHeader';
 import { QueryState } from '@/components/QueryState';
 import { Button, Card, Input, Select, SkeletonCard, Switch, useToast } from '@/components/ui';
 import { isValidBdMobile, normalizePhone } from '@/features/donors/donorUtils';
+import { canShowIntro } from '@/features/intro/introEligibility';
+import { requestIntroReplay } from '@/features/intro/introStorage';
 import { useLocale } from '@/lib/useLocale';
 import { HealthRecordSection } from './HealthRecordSection';
 
@@ -56,6 +59,7 @@ function ProfileScreen() {
               <div className="flex flex-col gap-4">
                 <PasswordCard />
                 <NotificationsCard prefs={data.notificationPrefs} />
+                <ReplayIntroCard />
               </div>
             </div>
             <HealthRecordSection role={data.role} />
@@ -336,6 +340,29 @@ function NotificationsCard({ prefs }: { prefs: NotificationPreferences }) {
           </div>
         ))}
       </div>
+    </Card>
+  );
+}
+
+function ReplayIntroCard() {
+  const { t } = useLocale();
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  const handleReplay = () => {
+    requestIntroReplay();
+    if (!canShowIntro()) {
+      toast({ tone: 'info', message: t('profile.replayIntro.unavailable') });
+    }
+    navigate('/');
+  };
+
+  return (
+    <Card title={t('profile.replayIntro.title')} titleAs="h2" icon={RotateCw}>
+      <p className="text-sm text-brand-muted">{t('profile.replayIntro.description')}</p>
+      <Button variant="secondary" leadingIcon={RotateCw} onClick={handleReplay} className="mt-3">
+        {t('profile.replayIntro.button')}
+      </Button>
     </Card>
   );
 }

@@ -126,4 +126,17 @@ describe('Profile (/profile)', () => {
       await screen.findByRole('link', { name: /Open health record|View reports/ }),
     ).toHaveAttribute('href', '/health-record');
   });
+
+  it('replaying the intro sends the user home (jsdom has no WebGL, so it stays skipped)', async () => {
+    const u = userEvent.setup();
+    renderApp('/profile');
+    await u.click(await screen.findByRole('button', { name: 'Replay intro' }));
+
+    expect(
+      await screen.findByText("Your device's settings skip the animated intro."),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mosquito Disease Risk Overview' }),
+    ).toBeInTheDocument();
+  });
 });

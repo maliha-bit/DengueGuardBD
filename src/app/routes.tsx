@@ -6,6 +6,7 @@ import { SkeletonCard } from '@/components/ui';
 import type { PlaceholderKey } from '@/features/placeholder/PlaceholderPage';
 // Bundled with the shell (not lazy): it must open even when nothing else can download.
 import OfflinePage from '@/features/offline/OfflinePage';
+import { IntroGate } from '@/features/intro/IntroGate';
 import { CitizenShell } from './CitizenShell';
 import { RouteError } from './RouteError';
 import { NAV_ITEMS, type NavKey } from './navigation';
@@ -156,7 +157,7 @@ export const routes: RouteObject[] = [
     element: <CitizenShell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: page(pages.dashboard) },
+      { index: true, element: <IntroGate>{page(pages.dashboard)}</IntroGate> },
       { path: 'risk', element: page(pages.risk) },
       { path: 'risk-map', element: <Navigate to="/risk" replace /> },
       { path: 'hospitals', element: page(pages.hospitals) },
