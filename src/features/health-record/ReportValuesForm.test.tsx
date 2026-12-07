@@ -1,5 +1,7 @@
-import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { mockApi } from '@/api/mock/handlers';
 import type { LabReport } from '@/api/types';
 import { renderWithProviders } from '@/test/render';
 import { ReportValuesForm } from './ReportValuesForm';
@@ -62,5 +64,30 @@ describe('ReportValuesForm prefill', () => {
       />,
     );
     expect(screen.getByLabelText('Platelet count value')).toHaveValue('200000');
+  });
+
+  it('does not save a scanned (prefilled) value until the user confirms by clicking Save', async () => {
+    const spy = vi.spyOn(mockApi, 'saveLabReportValues');
+    const u = userEvent.setup();
+    renderWithProviders(
+      <ReportValuesForm
+        report={report}
+        prefill={{
+          platelet_count: { testType: 'platelet_count', value: 95000, unit: '/µL' },
+        }}
+      />,
+    );
+
+    // The scanned value is shown for review, but nothing has been persisted yet.
+    expect(screen.getByLabelText('Platelet count value')).toHaveValue('95000');
+    expect(spy).not.toHaveBeenCalled();
+
+    await u.click(screen.getByRole('button', { name: 'Save values' }));
+
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    const [, values] = spy.mock.calls[0];
+    expect(values).toEqual([
+      expect.objectContaining({ testType: 'platelet_count', value: 95000 }),
+    ]);
   });
 });

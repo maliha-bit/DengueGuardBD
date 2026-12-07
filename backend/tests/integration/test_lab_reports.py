@@ -70,6 +70,17 @@ async def test_upload_rejects_fake_jpg(client):
     assert resp.status_code == 422
 
 
+async def test_upload_rejects_an_exe_renamed_with_an_image_extension(client):
+    tokens = await _register_and_login(client, "rep3b@example.com")
+    headers = {"Authorization": f"Bearer {tokens['accessToken']}"}
+    exe_bytes = b"MZ" + b"\x90\x00" * 32  # real PE/EXE magic bytes
+    resp = await _upload(
+        client, headers, filename="report.jpg", content=exe_bytes,
+        content_type="image/jpeg",
+    )
+    assert resp.status_code == 422
+
+
 async def test_user_cannot_see_or_delete_another_users_report(client):
     tokens1 = await _register_and_login(client, "rep4@example.com")
     headers1 = {"Authorization": f"Bearer {tokens1['accessToken']}"}

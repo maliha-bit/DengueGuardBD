@@ -157,6 +157,43 @@ describe('Symptom checker (/symptoms)', () => {
     expect(screen.queryByRole('checkbox', { name: /বান্দরবান/ })).not.toBeInTheDocument();
   });
 
+  it('shows malaria-specific warning signs and still offers the home care guide', async () => {
+    const u = user();
+    renderApp('/symptoms');
+    await u.click(screen.getByRole('button', { name: 'I understand' }));
+    await u.click(screen.getByRole('radio', { name: 'Malaria' }));
+    await u.click(screen.getByRole('button', { name: 'Next' }));
+    await u.click(screen.getByRole('radio', { name: '15 to 59 years' }));
+    await u.click(screen.getByRole('button', { name: 'Next' }));
+    await u.click(screen.getByRole('radio', { name: '1 to 2 days' }));
+    await u.click(screen.getByRole('button', { name: 'Next' }));
+    // No common symptoms ticked.
+    await u.click(screen.getByRole('button', { name: 'None of these, next' }));
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Repeated chills with very high fever' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'Confusion or difficulty staying awake' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Very little urine' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'Recent travel to Bandarban, Rangamati or Khagrachari',
+      }),
+    ).toBeInTheDocument();
+    // Dengue-only warning signs must not leak into the malaria question set.
+    expect(screen.queryByRole('checkbox', { name: 'Severe belly pain' })).not.toBeInTheDocument();
+
+    await u.click(screen.getByRole('button', { name: 'None of these, next' }));
+    await u.click(screen.getByRole('button', { name: 'See result' }));
+
+    expect(screen.getByRole('link', { name: /Home care guide/ })).toHaveAttribute(
+      'href',
+      '/home-care',
+    );
+  });
+
   it('the dashboard and old URL lead here', async () => {
     renderApp('/symptom-checker');
     await waitFor(() =>
