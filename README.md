@@ -333,7 +333,7 @@ Taken from git commit authorship (see `JOURNAL.md` for the day-by-day breakdown)
 | Member | Student ID | Contributions |
 | --- | --- | --- |
 | Maliha Rahman | 232-35-229 | Frontend (project scaffold, UI kit, all feature phases, staff portals, PWA/offline support, Playwright end-to-end tests, GitHub Pages deployment) and backend (FastAPI scaffold, database models/schemas, migrations) (to be confirmed) |
-| Safin Siddiqua | 232-35-435 | Dataset collection and exploratory data analysis (to be confirmed) |
+| Safin Siddiqua | 232-35-435 | Dataset collection, Machine Learning, Database, Chatbot |
 
 ## Tools used
 
