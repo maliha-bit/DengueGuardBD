@@ -1,7 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TriageAnswers } from './types';
-import { ApiError, http, REQUEST_TIMEOUT_MS } from './client';
+import { ApiError, http, REQUEST_TIMEOUT_MS, WAKE_REQUEST_TIMEOUT_MS } from './client';
 import { getAccessToken, onUnauthorized, setTokens } from './tokenStore';
+
+/** A fetch mock that only ever rejects, the way a real fetch does when its AbortSignal fires. */
+function hangingFetch(): (input: unknown, init?: RequestInit) => Promise<Response> {
+  return (_input, init) =>
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        reject(new DOMException('Aborted', 'AbortError'));
+      });
+    });
+}
 
 function okJsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -58,20 +68,125 @@ describe('client.ts real-mode fetch behavior', () => {
   it('rejects instead of hanging forever when fetch never settles', async () => {
     vi.useFakeTimers();
     // A real fetch rejects when its AbortSignal fires; a bare never-resolving Promise would not,
-    // so this mock honors the signal the way the real implementation does.
-    vi.spyOn(global, 'fetch').mockImplementation(
-      (_input, init) =>
-        new Promise((_resolve, reject) => {
-          (init as RequestInit)?.signal?.addEventListener('abort', () => {
-            reject(new DOMException('Aborted', 'AbortError'));
-          });
-        }),
-    );
+    // so this mock honors the signal the way the real implementation does. This is the server's
+    // first request in this suite's shared module instance (earlier tests already got a real
+    // response), so it's retried three times total at REQUEST_TIMEOUT_MS each, not WAKE_REQUEST_TIMEOUT_MS.
+    vi.spyOn(global, 'fetch').mockImplementation(hangingFetch());
     const promise = http('/whatever');
     const assertion = expect(promise).rejects.toThrow();
-    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 1000);
+    await vi.advanceTimersByTimeAsync((REQUEST_TIMEOUT_MS + 1000) * 3);
     await assertion;
     vi.useRealTimers();
+  }, 15_000);
+
+  it('retries a failed GET up to twice before succeeding', async () => {
+    vi.resetModules();
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockRejectedValueOnce(new TypeError('network error'))
+      .mockRejectedValueOnce(new TypeError('network error'))
+      .mockResolvedValueOnce(okJsonResponse({ ok: true }));
+    const { http: freshHttp } = await import('./client');
+    await expect(freshHttp('/whatever')).resolves.toEqual({ ok: true });
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives up after a GET fails three times in a row', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new TypeError('network error'));
+    const { http: freshHttp } = await import('./client');
+    await expect(freshHttp('/whatever')).rejects.toThrow();
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not retry a mutation (send/PATCH) on failure -- only GET is safe to repeat', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new TypeError('network error'));
+    const { api } = await import('./client');
+    await expect(
+      api.updateProfile({
+        name: 'Rafi',
+        email: 'rafi@example.com',
+        phone: '01700000000',
+        divisionId: 'dhaka',
+        districtId: 'dhaka-metro',
+      }),
+    ).rejects.toThrow();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits up to WAKE_REQUEST_TIMEOUT_MS, not the shorter steady-state timeout, on a module's first request", async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    vi.spyOn(global, 'fetch').mockImplementation(hangingFetch());
+    const { http: freshHttp } = await import('./client');
+    let settled = false;
+    void freshHttp('/whatever').catch(() => {
+      settled = true;
+    });
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 1000);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(3 * (WAKE_REQUEST_TIMEOUT_MS + 1000));
+    expect(settled).toBe(true);
+    vi.useRealTimers();
+  }, 15_000);
+
+  it('refreshes the access token on a 401 and retries the original GET with it', async () => {
+    vi.resetModules();
+    const tokenStore = await import('./tokenStore');
+    tokenStore.setTokens({ accessToken: 'expired', refreshToken: 'refresh-1' });
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(okJsonResponse({ accessToken: 'fresh-token' }))
+      .mockResolvedValueOnce(okJsonResponse({ ok: true }));
+    const { http: freshHttp } = await import('./client');
+    await expect(freshHttp('/whatever')).resolves.toEqual({ ok: true });
+    expect(fetchSpy.mock.calls[1]![0]).toContain('/auth/refresh');
+    const retryInit = fetchSpy.mock.calls[2]![1] as RequestInit;
+    expect(retryInit.headers).toMatchObject({ Authorization: 'Bearer fresh-token' });
+    expect(tokenStore.getAccessToken()).toBe('fresh-token');
+  });
+
+  it('falls back to clearing tokens (and sending the user to login) when the refresh itself fails', async () => {
+    vi.resetModules();
+    const tokenStore = await import('./tokenStore');
+    tokenStore.setTokens({ accessToken: 'expired', refreshToken: 'refresh-1' });
+    const handler = vi.fn();
+    tokenStore.onUnauthorized(handler);
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }));
+    const { ApiError: FreshApiError, http: freshHttp } = await import('./client');
+    await expect(freshHttp('/whatever')).rejects.toBeInstanceOf(FreshApiError);
+    expect(tokenStore.getAccessToken()).toBeNull();
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not attempt a refresh when there is no refresh token to use', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 401 }));
+    const { ApiError: FreshApiError, http: freshHttp } = await import('./client');
+    await expect(freshHttp('/whatever')).rejects.toBeInstanceOf(FreshApiError);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('warmUpServer pings /health once in real mode, without throwing', async () => {
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 200 }));
+    const { warmUpServer } = await import('./client');
+    expect(() => warmUpServer()).not.toThrow();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0]![0]).toContain('/health');
+  });
+
+  it('warmUpServer does nothing in mock mode', async () => {
+    vi.stubEnv('VITE_USE_MOCK', 'true');
+    vi.resetModules();
+    const fetchSpy = vi.spyOn(global, 'fetch');
+    const { warmUpServer } = await import('./client');
+    warmUpServer();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
 

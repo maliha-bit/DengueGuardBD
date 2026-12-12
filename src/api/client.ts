@@ -9,6 +9,7 @@ import {
   getAccessToken,
   getRefreshToken,
   notifyUnauthorized,
+  setRealUser,
   setTokens,
 } from './tokenStore';
 import type {
@@ -74,6 +75,18 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1';
  */
 export const REQUEST_TIMEOUT_MS = 20_000;
 
+/**
+ * Used instead of REQUEST_TIMEOUT_MS until a response (any status) has actually come back once
+ * in this page session -- the first request after a cold start is the one that has to outlast
+ * Render's ~60s wake-up, not every later one.
+ */
+export const WAKE_REQUEST_TIMEOUT_MS = 70_000;
+
+/** A GET is retried this many times (in addition to the first attempt) on a network/5xx failure. */
+const GET_RETRY_ATTEMPTS = 2;
+
+let serverConfirmedAwake = false;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -111,17 +124,73 @@ async function handleResponse<T>(response: Response): Promise<T> {
  */
 async function fetchWithTimeout(input: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeoutMs = serverConfirmedAwake ? REQUEST_TIMEOUT_MS : WAKE_REQUEST_TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(input, { ...init, signal: controller.signal });
+    const response = await fetch(input, { ...init, signal: controller.signal });
+    serverConfirmedAwake = true;
+    return response;
   } finally {
     clearTimeout(timer);
   }
 }
 
+let refreshPromise: Promise<string | null> | null = null;
+
+/** Exchanges the stored refresh token for a new access token; null if that isn't possible. */
+async function refreshAccessToken(): Promise<string | null> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return null;
+  refreshPromise ??= (async () => {
+    try {
+      const response = await fetchWithTimeout(`${BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (!response.ok) return null;
+      const data = (await response.json()) as { accessToken: string };
+      setTokens({ accessToken: data.accessToken, refreshToken });
+      return data.accessToken;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
+}
+
+/**
+ * Fetches with the current access token; on a 401, tries once to refresh it and replay the
+ * request before giving up. A refresh that fails (or no refresh token at all) returns the
+ * original 401 unchanged, so the caller's existing handling (clear tokens, send to login) runs.
+ */
+async function fetchAuthed(url: string, init: RequestInit): Promise<Response> {
+  const response = await fetchWithTimeout(url, init);
+  if (response.status !== 401) return response;
+  const newAccessToken = await refreshAccessToken();
+  if (!newAccessToken) return response;
+  const headers = { ...(init.headers as Record<string, string> | undefined) };
+  headers.Authorization = `Bearer ${newAccessToken}`;
+  return fetchWithTimeout(url, { ...init, headers });
+}
+
 export async function http<T>(path: string): Promise<T> {
-  const response = await fetchWithTimeout(`${BASE_URL}${path}`, { headers: authHeaders() });
-  return handleResponse<T>(response);
+  const url = `${BASE_URL}${path}`;
+  for (let attempt = 0; ; attempt++) {
+    let response: Response;
+    try {
+      response = await fetchAuthed(url, { headers: authHeaders() });
+    } catch (error) {
+      // Network failure or our own timeout abort -- retryable, unlike a definite HTTP error
+      // (handleResponse below), which retrying would just repeat.
+      if (attempt >= GET_RETRY_ATTEMPTS) throw error;
+      continue;
+    }
+    if (response.status >= 500 && attempt < GET_RETRY_ATTEMPTS) continue;
+    return await handleResponse<T>(response);
+  }
 }
 
 export async function send<T>(
@@ -129,7 +198,7 @@ export async function send<T>(
   method: 'PUT' | 'PATCH' | 'POST' | 'DELETE',
   body?: unknown,
 ): Promise<T> {
-  const response = await fetchWithTimeout(`${BASE_URL}${path}`, {
+  const response = await fetchAuthed(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(body ? { 'Content-Type': 'application/json' } : undefined),
     body: body ? JSON.stringify(body) : undefined,
@@ -138,12 +207,21 @@ export async function send<T>(
 }
 
 export async function sendForm<T>(path: string, method: 'POST', form: FormData): Promise<T> {
-  const response = await fetchWithTimeout(`${BASE_URL}${path}`, {
+  const response = await fetchAuthed(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(),
     body: form,
   });
   return handleResponse<T>(response);
+}
+
+/**
+ * Fire-and-forget ping sent once when the app loads, so Render's free instance starts waking
+ * up before the user's first real request needs it. Never awaited and never throws.
+ */
+export function warmUpServer(): void {
+  if (USE_MOCK) return;
+  void fetchWithTimeout(`${BASE_URL}/health`, {}).catch(() => {});
 }
 
 interface ProfileReadShape {
@@ -252,9 +330,17 @@ async function mapHospitalItem(item: HospitalListItemShape): Promise<HospitalSum
   };
 }
 
-/** Backend has no notificationPrefs field yet; default until that phase adds one. */
+/**
+ * Backend has no notificationPrefs field yet; default until that phase adds one.
+ *
+ * Also mirrors the result into tokenStore's `setRealUser`: the single point where a real
+ * ProfileRead becomes a `User`, for every path that produces one (login, /users/me, profile
+ * edits). Mock-pinned staff handlers running in real mode (`actorFor` in
+ * src/api/mock/staffHandlers.ts) read it back from there, since they have no React context of
+ * their own to get the signed-in user from.
+ */
 function mapProfileToUser(profile: ProfileReadShape): User {
-  return {
+  const user: User = {
     userId: profile.userId,
     name: profile.name,
     role: profile.role,
@@ -268,6 +354,8 @@ function mapProfileToUser(profile: ProfileReadShape): User {
     approvalStatus: profile.approvalStatus,
     organisationId: profile.organisationId,
   };
+  setRealUser(user);
+  return user;
 }
 
 export const api = {

@@ -6,6 +6,8 @@
 import { portalAccess } from '@/lib/access';
 import { toIsoDate } from '@/lib/format';
 import { distanceKm } from '@/lib/geo';
+import { USE_MOCK } from '../client';
+import { getRealUser } from '../tokenStore';
 import type {
   Analytics,
   AuditEntry,
@@ -56,8 +58,21 @@ const ROLE_LAB: Role[] = ['lab_staff'];
 const ROLE_AUTHORITY: Role[] = ['authority'];
 const ROLE_ADMIN: Role[] = ['admin'];
 
-/** Same rule as the RequireRole guard: right role and approved. */
+/**
+ * Same rule as the RequireRole guard: right role and approved. These handlers stay pinned to
+ * mock data even in real mode (no backend route yet for most of them), but the actor they check
+ * must not be: in real mode the mock's own fixed demo `currentUser` (always a citizen) would
+ * reject every real staff/admin account with FORBIDDEN, so this reads the real signed-in user
+ * (mirrored into tokenStore by client.ts's `mapProfileToUser`) instead.
+ */
 function actorFor(roles: Role[]): Actor {
+  if (!USE_MOCK) {
+    const real = getRealUser();
+    if (!real || portalAccess(real, true, roles) !== 'granted') {
+      throw new StaffError('FORBIDDEN');
+    }
+    return { name: real.name, role: real.role, userId: real.userId };
+  }
   const staff = mockStaffStore();
   const access = portalAccess(
     { role: currentUser.role, approvalStatus: staff.approvalOf(currentUser.userId) },
@@ -68,8 +83,10 @@ function actorFor(roles: Role[]): Actor {
   return { name: currentUser.name, role: currentUser.role, userId: currentUser.userId };
 }
 
-const myHospitalId = () => currentUser.organisationId ?? STAFF_HOSPITAL_ID;
-const myLabId = () => currentUser.organisationId ?? STAFF_LAB_ID;
+const myHospitalId = () =>
+  (USE_MOCK ? currentUser.organisationId : getRealUser()?.organisationId) ?? STAFF_HOSPITAL_ID;
+const myLabId = () =>
+  (USE_MOCK ? currentUser.organisationId : getRealUser()?.organisationId) ?? STAFF_LAB_ID;
 
 function staffHospital(): StaffHospital {
   const hospitalId = myHospitalId();
