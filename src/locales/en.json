@@ -71,7 +71,8 @@
     "emptyTitle": "Nothing here yet",
     "emptyMessage": "There is no data to show right now.",
     "errorTitle": "Something went wrong",
-    "errorMessage": "We couldn't load this. Check your connection and try again."
+    "errorMessage": "We couldn't load this. Check your connection and try again.",
+    "wakingServer": "Waking up the server, this can take up to a minute…"
   },
   "notFound": {
     "title": "Page not found",
